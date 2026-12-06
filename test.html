@@ -105,11 +105,12 @@ fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 10px; }
     <p id="advice"></p>
     <div class="domains" id="domains"></div>
     <p class="small">Ce test éclair ne couvre qu'une partie de l'épreuve (6 points d'automatismes sur 20, puis 14 points d'exercices rédigés).</p>
-    <h2 style="font-size:1.15rem">Pendant les vacances de Noël</h2>
-    <p>Stage en visio du 21 au 24 décembre, 4 matinées de 10h à 12h30, 6 élèves maximum. On reprend exactement ces notions, avec ton parcours (spé maths, sans spé ou techno).</p>
+    <h2 style="font-size:1.15rem">Pour continuer</h2>
+    <p>Révise avec les mini-cours ou entraîne-toi dans le jeu. Un accompagnement t'intéresse ? Écris-moi en message privé.</p>
     <div class="row">
-      <a class="btn primary" id="cta-stage" href="/" data-goatcounter-click="test-vers-stage">Voir le stage</a>
-      <a class="btn ghost" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ2Na5llZhoLQBbcyALgm1cF7P_PQ-jrCjjdpaJla6epzByFW4gX7H2bQ3GbXTa9SCMI2O2xfg-O" target="_blank" rel="noopener" data-goatcounter-click="test-vers-bilan">Bilan gratuit de 20 min</a>
+      <a class="btn primary" href="jeu/" data-goatcounter-click="test-vers-jeu">Jouer à Ninsū</a>
+      <a class="btn ghost" href="cours" data-goatcounter-click="test-vers-cours">Mini-cours</a>
+      <a class="btn ghost" href="./#contact" data-goatcounter-click="test-vers-contact">Me contacter</a>
     </div>
     <div class="row"><button class="btn ghost" id="share">Envoyer mon résultat à mes parents</button><button class="btn ghost" id="again">Refaire le test</button></div>
   </section>
@@ -205,7 +206,7 @@ function finish() {
 $("again").onclick = () => { show("intro"); };
 
 $("share").onclick = async () => {
-  const text = `J'ai eu ${window._score}/8 au test éclair de maths pour l'épreuve anticipée de première. Il y a un stage en visio pendant les vacances de Noël :`;
+  const text = `J'ai eu ${window._score}/8 au test éclair de maths pour l'épreuve anticipée de première. Pour réviser :`;
   const url = "https://senseidesmaths.com/";
   count("test-partage", "Résultat partagé");
   if (navigator.share) { try { await navigator.share({ text, url }); } catch (e) {} }
