@@ -28,3 +28,12 @@ details[open] summary{background:var(--blue);color:#fff}.corrige{background:#e3f
 footer{background:var(--night);color:#aab2c8;text-align:center;font-size:.92rem;padding:24px 14px;margin-top:30px}footer a{margin:0 8px;color:#fff;display:inline-block}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.tuile,.btn{transition:none;transform:none!important}}
 .defile{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}.defile img{width:min(75%,270px);height:auto;flex:none;scroll-snap-align:center;border-radius:12px;border:2px solid var(--ink)}
+header{position:relative;isolation:isolate;overflow:hidden}
+.duel{display:grid;grid-template-columns:1fr 1fr;max-width:520px;margin:6px -18px 14px;margin-inline:auto}
+.duel img{width:100%;height:200px;object-fit:cover}
+.duel img:first-child{object-position:35% top;-webkit-mask-image:linear-gradient(to right,#000 70%,transparent);mask-image:linear-gradient(to right,#000 70%,transparent)}
+.duel img:last-child{object-position:60% top;-webkit-mask-image:linear-gradient(to left,#000 70%,transparent);mask-image:linear-gradient(to left,#000 70%,transparent)}
+@media(min-width:1000px){.duel{display:none}
+header::before,header::after{content:"";position:absolute;top:0;bottom:0;width:calc(50% - 250px);background-size:cover;z-index:-1}
+header::before{left:0;background-image:url(img/ninja-bleu.webp);background-position:right 20%;-webkit-mask-image:linear-gradient(to right,#000 65%,transparent);mask-image:linear-gradient(to right,#000 65%,transparent)}
+header::after{right:0;background-image:url(img/ninja-rouge.webp);background-position:left 20%;-webkit-mask-image:linear-gradient(to left,#000 65%,transparent);mask-image:linear-gradient(to left,#000 65%,transparent)}}

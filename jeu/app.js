@@ -13,6 +13,9 @@ function noter(cle) { try { localStorage.setItem(cle, "1"); } catch { /* navigat
 
 const serieVictoires = () => Number(lire("ninsu-serie")) || 0;
 
+// Compteur anonyme (GoatCounter, présent seulement sur le site publié).
+function compter(nom) { window.goatcounter?.count?.({ path: nom, title: nom, event: true }); }
+
 // Crée un élément. Le texte passe toujours par textContent.
 function el(balise, attrs = {}, ...enfants) {
   const e = document.createElement(balise);
@@ -105,6 +108,7 @@ $("#btn-son").textContent = Son.muet ? "🔇" : "🔊";
 async function commencer() {
   etat = await api("solo", { equipe, difficulte });
   partie = etat.id;
+  compter("jeu-combat-commence");
   $("#accueil").hidden = true;
   $("#combat").hidden = false;
   if (!arene) {
@@ -319,13 +323,14 @@ async function resultat(r) {
 
   if (etat.phase === "fin") {
     noter("ninsu-fini");
+    compter("jeu-combat-fini");
     Son.musique("menu");
     debutant = false;
     Son.jouer(etat.vainqueur === 0 ? "victoire" : "defaite");
     const serie = etat.vainqueur === 0 ? serieVictoires() + 1 : 0;
     try { localStorage.setItem("ninsu-serie", serie); } catch { /* navigation privée */ }
     dire({ 0: `🏆 Victoire ! Série : ${serie} 🔥`, 1: "Défaite. Revanche ?", "-1": "Égalité." }[etat.vainqueur]);
-    pioche(bilan && correction(bilan), el("button", { classe: "principal gros", onclick: commencer }, "Rejouer"));
+    pioche(bilan && correction(bilan), el("button", { classe: "principal gros", onclick: () => { compter("jeu-rejouer"); commencer(); } }, "Rejouer"));
     return;
   }
   const continuer = el("button", { classe: "principal", onclick: menu }, "Continuer");
