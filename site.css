@@ -37,3 +37,6 @@ header{position:relative;isolation:isolate;overflow:hidden}
 header::before,header::after{content:"";position:absolute;top:0;bottom:0;width:calc(50% - 250px);background-size:cover;z-index:-1}
 header::before{left:0;background-image:url(img/ninja-bleu.webp);background-position:right 20%;-webkit-mask-image:linear-gradient(to right,#000 65%,transparent);mask-image:linear-gradient(to right,#000 65%,transparent)}
 header::after{right:0;background-image:url(img/ninja-rouge.webp);background-position:left 20%;-webkit-mask-image:linear-gradient(to left,#000 65%,transparent);mask-image:linear-gradient(to left,#000 65%,transparent)}}
+.tuile img{display:block;width:100%;height:170px;object-fit:cover;object-position:top;border-radius:8px;margin-bottom:8px}
+@media(prefers-reduced-motion:no-preference){.duel img{animation:aura 3s ease-in-out infinite alternate}.duel img:last-child{animation-delay:-1.5s}@keyframes aura{to{filter:brightness(1.25) saturate(1.2)}}
+header::before,header::after{animation:souffle 4s ease-in-out infinite alternate}header::after{animation-delay:-2s}@keyframes souffle{to{filter:brightness(1.25)}}}
