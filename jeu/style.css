@@ -1,0 +1,151 @@
+:root { --fond:#0d0a1a; --carte:#171230; --violet:#9b5cff; --cyan:#2ee6e6; --texte:#eeeaff; --gris:#9a93bd; --rouge:#ff5470; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin:0; background:var(--fond); color:var(--texte); font-family:system-ui,"Segoe UI",sans-serif; }
+body::before { content:""; position:fixed; inset:0; z-index:-1; background:linear-gradient(#0d0a1a33, #0d0a1acc), url("img/fond-dojo.webp") center 45% / cover; }
+.grille img { display:block; width:100%; height:130px; object-fit:contain; }
+main { max-width:860px; margin:0 auto; padding:12px; }
+h1 { text-align:center; letter-spacing:.4em; color:var(--cyan); text-shadow:0 0 18px var(--violet); margin:.4em 0; }
+h2 { font-size:1rem; color:var(--gris); text-align:center; }
+p { text-align:center; }
+.grille { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
+button { background:var(--carte); color:var(--texte); border:1px solid #3b3270; border-radius:10px; padding:10px 14px; font:inherit; cursor:pointer; }
+button:hover:not(:disabled), button.choisi { border-color:var(--cyan); box-shadow:0 0 10px #2ee6e655; }
+button:disabled { opacity:.4; cursor:default; }
+button.principal { display:block; margin:16px auto 0; background:var(--violet); border-color:var(--violet); min-width:200px; font-weight:700; }
+small { display:block; color:var(--gris); font-size:.75rem; }
+#barres { display:grid; grid-template-columns:1fr auto 1fr; gap:10px; align-items:start; }
+.camp.droite { text-align:right; }
+.pv { height:12px; background:#2a2350; border-radius:6px; overflow:hidden; margin:4px 0; }
+.pv i { display:block; height:100%; background:linear-gradient(90deg,var(--violet),var(--cyan)); transition:width .4s; }
+.droite .pv i { margin-left:auto; }
+.reserve { font-size:.75rem; color:var(--gris); }
+#manche { color:var(--gris); font-size:.85rem; padding-top:4px; }
+#scene { width:100%; aspect-ratio:800/420; max-height:44vh; margin:8px 0; overflow:hidden; }
+#scene canvas { display:block; }
+#message { min-height:1.5em; text-align:center; color:var(--cyan); white-space:pre-line; }
+#panneau { background:#171230ee; border-radius:12px; padding:14px; margin-top:8px; }
+.rangee { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:6px 0; }
+.enonce { font-size:1.35rem; white-space:pre-line; text-align:center; margin:6px 0 14px; line-height:1.5; }
+.champ { display:flex; gap:8px; align-items:center; justify-content:center; margin:8px 0; flex-wrap:wrap; }
+.champ input, .champ select { background:#0d0a1a; color:var(--texte); border:1px solid var(--violet); border-radius:8px; padding:8px 10px; font-size:1.1rem; width:min(260px,100%); }
+.correction div { white-space:pre-line; }
+.correction { border-left:3px solid var(--rouge); padding:6px 10px; margin:8px 0; }
+.correction.juste { border-color:var(--cyan); }
+.erreur { color:var(--rouge); text-align:center; min-height:1.2em; }
+@media (max-width:500px) {
+  #panneau { padding:8px; }
+  .rangee { gap:6px; margin:5px 0; }
+  .rangee button { flex:1 1 0; min-width:90px; padding:7px 4px; font-size:.9rem; }
+}
+
+#outils { display:flex; gap:6px; justify-content:flex-end; }
+#outils button { padding:4px 11px; }
+#titre { text-align:center; }
+#titre h1 { font-size:2.6rem; margin-top:6vh; }
+#titre img { display:block; margin:0 auto; max-height:42vh; max-width:100%; }
+button.gros { font-size:1.3rem; padding:16px 20px; }
+.grille { grid-template-columns:repeat(2,1fr); }
+.icone { display:block; font-size:1.6rem; line-height:1.2; }
+.rangee button.attaque { flex:1; max-width:340px; background:var(--violet); border-color:var(--violet); font-size:1.3rem; font-weight:700; }
+button.lien { display:block; margin:6px auto 0; background:none; border:0; color:var(--gris); }
+.ki { font-size:.85rem; }
+.reserve span { margin-right:4px; }
+.reserve span.ko { opacity:.2; filter:grayscale(1); }
+details { text-align:center; margin-top:8px; color:var(--gris); font-size:.8rem; }
+dialog { background:var(--carte); color:var(--texte); border:1px solid var(--violet); border-radius:14px; width:min(320px,90vw); text-align:center; }
+dialog::backdrop { background:#000a; }
+.etape { margin:14px 0; font-size:1.1rem; }
+.etape span { display:block; font-size:2.2rem; }
+#comment { display:block; margin:10px auto 0; }
+#titre img { animation:flotter 2.6s ease-in-out infinite alternate; }
+@keyframes flotter { to { transform:translateY(-10px); } }
+@media (prefers-reduced-motion: reduce) { #titre img { animation:none; } }
+
+.choix { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:8px; }
+.choix button { white-space:pre-line; min-height:52px; overflow-x:auto; padding:8px 4px; }
+.choix.une { grid-template-columns:1fr; }
+button.aide { display:block; margin:0 auto; padding:5px 14px; }
+.indice, .bonne, .correction div { white-space:pre-line; }
+.indice { border:1px dashed var(--cyan); border-radius:8px; padding:8px; margin:8px 0; text-align:center; }
+.enonce, .indice, .correction { overflow-wrap:anywhere; }
+.katex { font-size:1.05em; }
+#selection { color:var(--cyan); min-height:1.4em; }
+.grille button { border-width:3px; opacity:.6; }
+.grille button.choisi { opacity:1; background:#2b2160; }
+.marque { display:block; margin-top:4px; font-size:.8rem; font-weight:700; color:var(--gris); }
+.choisi .marque { color:var(--cyan); }
+#equipe-bas { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+.membre { background:var(--carte); border:2px solid #3b3270; border-radius:10px; text-align:center; padding:4px; font-size:.85rem; }
+.membre img { display:block; width:100%; height:54px; object-fit:contain; }
+.membre.actif { border-color:var(--cyan); background:#2b2160; }
+.membre.ko { opacity:.35; filter:grayscale(1); }
+
+.rangee button.attaque { flex:1 1 0; min-width:90px; font-size:1rem; }
+.rangee button.chargee { background:#b3402a; border-color:#ff7a45; }
+.surcharge { border-color:#ff7a45; }
+
+/* ---- Lisibilité : contrastes, tailles, tout tient dans l'écran ---- */
+:root { --gris:#c9c3e6; --violet:#7c3aed; }
+body::before { background:linear-gradient(#0d0a1a99, #0d0a1ae6), url("img/fond-dojo.webp") center 45% / cover; }
+main { padding:8px 10px; }
+small { font-size:.85rem; line-height:1.3; }
+button small, .rangee button.attaque small { color:inherit; }
+#outils { align-items:center; }
+#outils #menu-equipe { margin:0 auto 0 0; padding:4px 0; }
+body:not(:has(#combat:not([hidden]))) #menu-equipe { display:none; }
+#barres { margin-top:6px; }
+.camp { background:#171230f2; border:1px solid #3b3270; border-radius:10px; padding:6px 10px; min-width:0; }
+.camp strong { display:block; font-size:1.05rem; }
+.camp .qui { font-weight:700; letter-spacing:.05em; color:var(--cyan); font-size:.7rem; }
+.camp.droite .qui { color:#ff8fa3; }
+.pv { height:14px; }
+.chiffres { font-weight:700; font-size:.9rem; }
+#manche { align-self:center; font-size:.8rem; text-align:center; max-width:4.5em; }
+#scene { height:min(30vh, 300px); max-height:none; aspect-ratio:auto; margin:4px 0; }
+#equipe-bas .membre { display:flex; align-items:center; justify-content:center; gap:6px; }
+.membre img { width:34px; height:40px; flex:none; }
+.membre strong, .membre small { display:block; text-align:left; }
+#message { min-height:1.3em; font-weight:700; }
+#message:empty { min-height:0; }
+#panneau { background:#171230; padding:10px; margin-top:6px; }
+.rangee button.attaque, .rangee button.chargee { padding:8px 4px; }
+.rangee .icone { font-size:1.1rem; }
+.rangee button.attaque .icone { font-size:.85rem; }
+.titre-question { text-align:center; font-weight:700; }
+.enonce { font-size:1.4rem; margin:10px 0 14px; }
+.choix button { font-size:1.15rem; min-height:60px; border-width:2px; }
+.correction { font-size:1.05rem; }
+details { font-size:.9rem; }
+#combat.en-question #scene, #combat.en-question #equipe-bas, #combat.en-question #message:empty { display:none; }
+@media (max-width:500px) {
+  .camp { padding:5px 7px; }
+  .camp strong { font-size:.95rem; }
+  .chiffres { font-size:.8rem; }
+  #equipe-bas .membre { gap:3px; font-size:.8rem; }
+  .membre img { width:26px; }
+  .rangee button.attaque { min-width:0; font-size:.95rem; }
+}
+#equipe-bas .membre { display:grid; grid-template-columns:auto auto; justify-content:center; align-content:center; column-gap:4px; line-height:1.2; }
+.membre img { grid-row:span 2; align-self:center; }
+.membre strong, .membre small { white-space:nowrap; }
+@media (max-height:760px) { .grille img { height:96px; } #accueil h2 { margin:6px 0; } #accueil p { margin:6px 0; } #accueil .principal { margin-top:10px; } .marque { margin-top:0; } }
+@media (min-width:900px) and (min-height:700px) { body { font-size:18px; } .camp strong { font-size:1.2rem; } .chiffres { font-size:1rem; } }
+.intention { text-align:center; font-weight:700; border:1px solid #ff8fa3; border-radius:10px; padding:6px; background:#3a1830; }
+.souffle { text-align:center; font-weight:800; background:#a3182f; border-radius:10px; padding:6px; margin-bottom:6px; }
+.serie { font-weight:800; font-size:.85rem; color:#ffb454; }
+.choix button.retire { opacity:.15; text-decoration:line-through; }
+.rangee .aide { margin:0; flex:0 0 auto; }
+@media (max-height:760px) { #scene { height:20vh; } .camp small:last-child { display:none; } #panneau .titre-question { margin-top:4px; } }
+
+.rangee button.attaque { font-size:1.6rem; }
+.rangee button.attaque .icone { font-size:1rem; }
+
+/* combat : plus de place aux ninjas, une couleur par niveau */
+#scene { height:min(36vh, 340px); }
+.camp { padding:3px 8px; line-height:1.2; }
+.pv { height:9px; margin:2px 0; }
+.rangee button.n1 { background:#1d5fb8; border-color:#4da3ff; }
+.rangee button.n3 { background:#a3237a; border-color:#ff5ac4; }
+.rangee button.chargee { background:#b3402a; border-color:#ff7a45; }
+@media (max-height:760px) { #scene { height:29vh; } }

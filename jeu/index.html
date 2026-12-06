@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ninsū · Sensei des Maths</title>
+  <script data-goatcounter="https://senseidesmaths.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <p id="chargement" role="status">Chargement du jeu… (un peu long la première fois)</p>
+    <div id="outils">
+      <button id="menu-equipe" class="lien">← Menu</button>
+      <button id="btn-aide" aria-label="Comment jouer">?</button>
+      <button id="btn-son" aria-label="Couper ou remettre le son">🔊</button>
+    </div>
+
+    <section id="titre">
+      <h1>NINSŪ</h1>
+      <img src="img/raiko.webp" alt="">
+      <button id="jouer" class="principal gros">JOUER</button>
+      <button id="comment">Comment jouer</button>
+      <p><a href="../cours.html" style="color:#2ee6e6">Réviser le cours</a></p>
+    </section>
+
+    <section id="accueil" hidden>
+      <h2>Choisis tes 3 ninjas</h2>
+      <p id="selection" role="status" aria-live="polite"></p>
+      <div id="choix-equipe" class="grille"></div>
+      <h2>Difficulté</h2>
+      <div id="difficulte" class="rangee">
+        <button type="button" data-niveau="facile">Facile</button>
+        <button type="button" data-niveau="normal">Normal</button>
+        <button type="button" data-niveau="difficile">Difficile</button>
+      </div>
+      <button id="commencer" class="principal gros">COMBATTRE</button>
+    </section>
+
+    <dialog id="aide">
+      <div class="etape"><span>⚔️</span>Attaque</div>
+      <div class="etape"><span>🧮</span>Bonne réponse = gros coup</div>
+      <div class="etape"><span>🏆</span>Mets les 3 ninjas KO</div>
+      <form method="dialog"><button class="principal">Compris</button></form>
+    </dialog>
+
+    <section id="combat" hidden>
+      <div id="barres">
+        <div class="camp" id="camp0"></div>
+        <div id="manche"></div>
+        <div class="camp droite" id="camp1"></div>
+      </div>
+      <div id="scene"></div>
+      <div id="equipe-bas" aria-label="Ton équipe"></div>
+      <div id="message" role="status" aria-live="polite"></div>
+      <div id="panneau"></div>
+    </section>
+  </main>
+  <script src="vendor/phaser.min.js"></script>
+  <script src="vendor/katex/katex.min.js"></script>
+  <script src="son.js"></script>
+  <script src="scene.js"></script>
+  <script src="pont.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
