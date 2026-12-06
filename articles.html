@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Articles de maths · Sensei des Maths</title><meta name="description" content="Des idées de maths surprenantes, expliquées simplement avec des animations.">
+<link rel="canonical" href="https://senseidesmaths.com/articles">
+<meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="Articles de maths · Sensei des Maths"><meta property="og:description" content="Des idées de maths surprenantes, expliquées simplement avec des animations.">
+<meta property="og:url" content="https://senseidesmaths.com/articles"><meta property="og:image" content="https://senseidesmaths.com/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0c0f17"><link rel="icon" href="logo.jpg">
+<script data-goatcounter="https://senseidesmaths.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css"><style>
+.js .carte{opacity:0;transform:translateY(30px);transition:opacity .6s,transform .6s}.js .carte.vu{opacity:1;transform:none}
+input[type=range]{width:100%;accent-color:var(--red)}.gros{font-family:"Dela Gothic One",sans-serif;font-size:1.6rem;text-align:center;margin:8px 0}
+.barre{height:18px;background:var(--line);border-radius:99px;overflow:hidden}.barre i{display:block;height:100%;background:var(--red);transition:width .3s}
+.pop{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px;max-width:360px;margin:12px auto}.pop i{display:block;min-width:0;aspect-ratio:1;border-radius:50%;background:var(--line);transition:background .5s}
+.pop.vu i.mal{background:var(--red)}.pop.vu i.fp{background:#f0a020}
+.trace{stroke-dasharray:600;stroke-dashoffset:600}.vu .trace{animation:trace 2.5s ease forwards}@keyframes trace{to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.js .carte{opacity:1;transform:none;transition:none}.vu .trace{animation:none;stroke-dashoffset:0}}
+</style></head><body>
+<header><div class="brand"><img src="logo.jpg" alt="" width="40" height="40"><a href="./">Sensei des Maths</a></div><nav class="menu"><a href="./">Accueil</a><a href="jeu/">Jeu</a><a href="cours">Cours</a><a href="exercices">Exercices</a><a href="articles">Articles</a><a href="test">Test éclair</a><a href="./#contact">Contact</a></nav><h1>Les articles du Sensei</h1><p>Des maths qui surprennent. Touche les curseurs.</p></header><main>
+<article class="carte" id="pliage"><h2>📄 Plier une feuille jusqu'à la Lune</h2>
+<p>Une feuille fait environ 0,1 mm. Chaque pliage <b>double</b> l'épaisseur : après n pliages, 0,1 × 2<sup>n</sup> mm.</p>
+<label for="n">Nombre de pliages : <b id="nv">10</b></label><input type="range" id="n" min="0" max="45" value="10">
+<p class="gros" id="ep" aria-live="polite"></p><p id="rep" class="centre"></p>
+<p>En vrai, on ne dépasse pas une douzaine de pliages. Mais le calcul montre la force d'une <a href="cours#suites">suite géométrique</a> : 42 pliages suffiraient à dépasser la distance Terre-Lune.</p>
+<figure><svg viewBox="0 0 320 160" role="img" aria-label="Courbe exponentielle"><path d="M20 140H305M20 140V10" stroke="#141a2b" stroke-width="2" fill="none"/><path class="trace" d="M20 138C150 136 230 120 262 75S292 25 296 10" stroke="#d4202f" stroke-width="4" fill="none"/></svg><figcaption>Lent au début, puis explosif.</figcaption></figure></article>
+
+<article class="carte" id="anniversaires"><h2>🎂 Même anniversaire : 23 personnes suffisent</h2>
+<p>Dans un groupe, quelle chance que deux personnes soient nées le même jour ? On calcule le contraire : tous les jours sont différents.</p>
+<p class="f">P = 1 − (365/365) × (364/365) × … × ((365 − n + 1)/365)</p>
+<label for="g">Taille du groupe : <b id="gv">23</b></label><input type="range" id="g" min="2" max="70" value="23">
+<p class="gros" id="pa" aria-live="polite"></p><div class="barre"><i id="ba"></i></div>
+<p>Pourquoi si vite ? Avec 23 personnes, il y a 253 paires possibles. (On suppose les 365 jours équiprobables.)</p></article>
+
+<article class="carte" id="test"><h2>🩺 Test positif : es-tu vraiment malade ?</h2>
+<p>Sur 200 personnes, 4 sont malades (2 %). Le test détecte presque tous les malades, mais se trompe aussi sur environ 4 % des autres, soit à peu près 8 personnes.</p>
+<div class="pop" role="img" aria-label="200 personnes : 4 malades positifs et 8 faux positifs"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="fp"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="mal"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="fp"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="fp"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="mal"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="fp"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="fp"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="mal"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="fp"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="fp"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="mal"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="fp"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<p class="centre"><b style="color:#d4202f">● malades positifs : 4</b> &nbsp; <b style="color:#b56f00">● faux positifs : 8</b></p>
+<p class="piege">Parmi les 12 tests positifs, seuls 4 viennent de malades : environ 1 chance sur 3. C'est une <a href="exercices#probabilites">probabilité conditionnelle</a>.</p></article>
+
+<article class="carte" id="neuf"><h2>♾️ 0,999… est égal à 1</h2>
+<p>Pas « presque » : égal. Posons x = 0,999…</p>
+<p class="f">10x = 9,999…<br>10x − x = 9<br>9x = 9, donc x = 1</p>
+<p>Autre vue : 1/3 = 0,333…, et en multipliant par 3 on obtient 1 = 0,999…</p></article>
+
+<article class="carte" id="reviser"><h2>🧠 Réviser : teste-toi au lieu de relire</h2>
+<p>La recherche en psychologie montre que <b>se tester</b> fait mieux retenir à long terme que relire, même si relire donne l'impression de savoir.</p>
+<ul><li>Ferme le cours et réécris les formules de mémoire.</li><li>Refais un exercice avant de regarder le corrigé.</li><li>Reviens dessus quelques jours plus tard, puis une semaine après.</li></ul>
+<p class="centre"><a class="btn" href="exercices">Me tester sur des exercices</a><a class="btn bleu" href="jeu/">Jouer à Ninsū</a></p></article>
+</main><script>
+const $=id=>document.getElementById(id), fr=(x,d=1)=>x.toLocaleString("fr-FR",{maximumFractionDigits:d});
+function pli(){const n=+$("n").value, mm=0.1*2**n; $("nv").textContent=n;
+ $("ep").textContent=mm<10?fr(mm)+" mm":mm<1000?fr(mm/10)+" cm":mm<1e6?fr(mm/1000)+" m":fr(mm/1e6)+" km";
+ const m=mm/1000; $("rep").textContent=m>3.844e8?"🌙 Plus loin que la Lune !":m>1e5?"🚀 Dans l'espace":m>8849?"🏔️ Plus haut que l'Everest":m>330?"🗼 Plus haut que la tour Eiffel":m>1.7?"🧍 Plus haut que toi":"📏 Encore petit";}
+function anni(){const n=+$("g").value; let q=1; for(let i=0;i<n;i++) q*=(365-i)/365; $("gv").textContent=n;
+ $("pa").textContent=fr((1-q)*100)+" %"; $("ba").style.width=(1-q)*100+"%";}
+$("n").oninput=pli; $("g").oninput=anni; pli(); anni();
+if("IntersectionObserver" in window){document.documentElement.classList.add("js");
+ const o=new IntersectionObserver(l=>l.forEach(e=>{if(e.isIntersecting){e.target.classList.add("vu");o.unobserve(e.target)}}),{rootMargin:"0px 0px -60px 0px"});
+ document.querySelectorAll(".carte,.pop").forEach(e=>o.observe(e));}
+else document.querySelectorAll(".carte,.pop").forEach(e=>e.classList.add("vu"));
+</script><footer>Sensei des Maths<br><a href="./">Accueil</a><a href="jeu/">Jeu</a><a href="cours">Cours</a><a href="exercices">Exercices</a><a href="articles">Articles</a><a href="test">Test éclair</a><a href="mentions-legales.html">Mentions légales</a></footer></body></html>
