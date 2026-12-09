@@ -100,6 +100,7 @@ body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #cQuestion{font:700 clamp(20px,4vw,30px)/1.2 system-ui,-apple-system,'Segoe UI',sans-serif;margin:4px 0 10px}
 #cChoix{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #cChoix button{background:var(--case);color:var(--ink);min-height:40px;font:600 clamp(16px,3vw,22px) system-ui,-apple-system,'Segoe UI',sans-serif;box-shadow:0 3px 0 #0b0818}
+#cChoix button.attente{opacity:.5}#cChoix button:disabled{cursor:default}
 #cChoix button.ok{background:#1f6b45}#cChoix button.ko{background:#7a1820}
 @media(max-width:600px){.carte{width:31%;padding:5px 6px;font-size:10px;min-height:0}.carte b{font-size:10px}.cartes{gap:5px;margin-bottom:8px}#cChoix button{min-height:32px}.calcul{padding:6px 8px}#cQuestion{margin:2px 0 6px}}
 #cRetour{min-height:1.3em;margin:8px 0 0;font:500 clamp(12px,2vw,15px) system-ui,-apple-system,'Segoe UI',sans-serif}
@@ -110,7 +111,7 @@ footer{max-width:1000px;margin:0 auto;padding:0 16px 24px;font-size:12px;opacity
 <header>
   <a class="retour-site" href="../">← Sensei des Maths</a>
   <h1>Toits de lune</h1>
-  <p>Un ninja, quatre nuits, du calcul mental dans chaque parchemin.</p>
+  <p>Un ninja, quatre nuits, du calcul mental dans les parchemins dorés.</p>
 </header>
 <main class="boitier">
   <div class="ecran">
@@ -128,7 +129,7 @@ footer{max-width:1000px;margin:0 auto;padding:0 16px 24px;font-size:12px;opacity
     <div class="panneau" id="panneau">
       <div>
         <h2 id="pTitre">Toits de lune</h2>
-        <p id="pTexte">Kumo, le ninja, traverse la ville de nuit. Chaque parchemin cache un calcul mental : réponds juste pour gagner des mon, la monnaie des ninjas. Entre deux nuits, choisis un pouvoir. Au bout de chaque nuit, saute sur la lanterne qui porte la bonne réponse. Avec tes mon, débloque de nouveaux pouvoirs pour les parties suivantes. Duel : chaque calcul juste te donne un défi à lancer sur Hana (bouton Défi ou touche E) ; touchée, elle reste figée le temps de répondre. Elle t'en lance aussi : réponds juste pour le lui renvoyer.</p>
+        <p id="pTexte">Kumo, le ninja, traverse la ville de nuit. Les parchemins dorés cachent un calcul mental : réponds juste pour gagner des mon, la monnaie des ninjas. Les autres parchemins donnent quelques mon, sans s'arrêter. Entre deux nuits, choisis un pouvoir. Au bout de chaque nuit, saute sur la lanterne qui porte la bonne réponse. Avec tes mon, débloque de nouveaux pouvoirs pour les parties suivantes. Duel : chaque calcul juste te donne un défi à lancer sur Hana (bouton Défi ou touche E) ; touchée, elle reste figée le temps de répondre. Elle t'en lance aussi : réponds juste pour le lui renvoyer.</p>
         <div class="cartes" id="cartes" hidden></div>
         <div class="choixRival" id="choixRival"><span>Rival :</span><button data-r="aucun">aucun</button><button data-r="facile">facile</button><button data-r="moyen">moyen</button><button data-r="difficile">difficile</button></div>
         <div class="boutique" id="boutique"></div>
@@ -316,11 +317,11 @@ const SON={saut:()=>bip(330,.12,'square',660),double:()=>bip(500,.12,'square',90
 
 // ---------- Interface HTML ----------
 const $=id=>document.getElementById(id);
-const etat={niveau:0,vies:3,viesMax:3,total:0,sceaux:0,sceauxRival:0,mon:0,serie:0,pouvoirs:{},debut:0};
+const etat={niveau:0,vies:3,viesMax:3,total:0,sceaux:0,sceauxRival:0,mon:0,serie:0,erreurs:0,pouvoirs:{},debut:0};
 const lireLS=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},ecrireLS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const banque=()=>lireLS('tdl-mon',0),debloques=()=>lireLS('tdl-debloques',[]),pv=k=>etat.pouvoirs[k]||0;
 function nouvellePartie(){const vm=debloques().includes('coeurDepart')?4:3;
-  Object.assign(etat,{niveau:0,vies:vm,viesMax:vm,total:0,sceaux:0,sceauxRival:0,mon:0,serie:0,pouvoirs:{},debut:Date.now()})}
+  Object.assign(etat,{niveau:0,vies:vm,viesMax:vm,total:0,sceaux:0,sceauxRival:0,mon:0,serie:0,erreurs:0,pouvoirs:{},debut:Date.now()})}
 // Pouvoirs : un au choix entre deux nuits (sur 3 tirés au sort). Ceux qui ont un prix se débloquent avec les mon.
 const POUVOIRS={
  coeur:{nom:'Cœur de jade',txt:'+1 cœur, tout de suite.',cumul:true},
@@ -357,6 +358,8 @@ majChoixRival();
 const touches={g:false,d:false,s:false,x:false},appuis={s:false,x:false}; // appuis : un tap très court n'est jamais perdu
 const TACTILE=matchMedia('(pointer:coarse)').matches,AIDE_CALCUL=TACTILE?'touche la réponse':'touches 1 à 4';
 const RECHARGE_HANA={facile:[16000,22000],moyen:[11000,16000],difficile:[7000,11000]};
+// Rythme : au plus 3 parchemins à calcul par nuit (2 chez le gardien) et peu de défis de Hana, pour rester sous ~6 arrêts par nuit
+const LANCES_HANA={facile:0,moyen:2,difficile:3};
 function hud(s){$('hNiveau').textContent=`Nuit ${etat.niveau+1}/${NIVEAUX.length}`;
   $('hRouleaux').textContent=`Parchemins ${s?s.pris:0}/${s?s.nb:0} · ${etat.mon} mon`;
   const duel=!!(s&&s.rival);$('hDefis').hidden=!duel;if(duel)$('hDefis').textContent=`Défis ${s.defis}/3`;
@@ -501,7 +504,7 @@ class Nuit extends Phaser.Scene{
     this.moi=this.creerNinja('ninja',depart.x,depart.y);this.moi.gele=0;this.defis=0;appuis.s=appuis.x=false;this.vols=this.physics.add.group({allowGravity:false});this.ninjas=[this.moi];
     this.rival=null;this.fleche=this.add.image(0,0,'fleche').setScrollFactor(0).setDepth(7).setVisible(false);
     if(RIVAUX[niveauRival]){this.rival=this.creerNinja('rival',depart.x-14,depart.y);this.rival.s.setDepth(4);
-      Object.assign(this.rival,{decision:null,pense:Infinity,tenir:0,dernierX:depart.x,bloque:0,gele:0,bulle:null,recharge:ri(...RECHARGE_HANA[niveauRival])});this.ninjas.push(this.rival)}
+      Object.assign(this.rival,{decision:null,pense:Infinity,tenir:0,dernierX:depart.x,bloque:0,gele:0,bulle:null,lent:0,lances:LANCES_HANA[niveauRival],recharge:ri(...RECHARGE_HANA[niveauRival])});this.ninjas.push(this.rival)}
     for(const n of this.ninjas){const s=n.s;
       this.physics.add.collider(s,this.sol);
       this.physics.add.overlap(s,this.lanternes,(a,e)=>this.toucheLanterne(n,e));
@@ -509,6 +512,9 @@ class Nuit extends Phaser.Scene{
       this.physics.add.overlap(s,this.reponses,(a,l)=>this.choisir(n,l));
       this.physics.add.overlap(s,this.feux,(a,f)=>{f.destroy();this.blesse(n)});
       if(this.boss)this.physics.add.overlap(s,this.boss,()=>this.toucheBoss(n))}
+    {const rl=this.rouleaux.getChildren().slice().sort((a,b)=>a.x-b.x),nc=Math.min(rl.length,this.boss?2:3);
+     for(let i=0;i<nc;i++){const o=rl[Math.floor((i+.5)*rl.length/nc)];o.setData('calc',true).setTint(0xffd166).setScale(1.3)}}
+    this.repit=4000;
     this.physics.add.overlap(this.moi.s,this.rouleaux,(a,o)=>this.prendre(o));
     if(this.rival){this.physics.add.overlap(this.rival.s,this.vols,(a,v)=>{if(v.getData('cible')===this.rival)this.toucheHana(v)});
       this.physics.add.overlap(this.moi.s,this.vols,(a,v)=>{if(v.getData('cible')===this.moi)this.toucheMoi(v)})}
@@ -522,26 +528,33 @@ class Nuit extends Phaser.Scene{
     return{s,sauts:0,coyote:0,tampon:0,sautAvant:false,invincible:0,sur:{x,y},surClous:false,dehors:false}}
   bloc(b){const z=this.add.zone(b.c*16+b.w*8,b.r0*16+b.h*8,b.w*16,b.h*16);this.physics.add.existing(z,true);this.sol.add(z)}
   T(c,r){return(this.carte[r]||'')[c]||' '}
-  prendre(o){if(this.calculEnCours||this.fini)return;o.disableBody(true,true);this.pris++;etat.total++;SON.rouleau();hud(this);this.eclat(o.x,o.y,6);this.ouvrirCalcul()}
+  prendre(o){if(this.calculEnCours||this.fini)return;o.disableBody(true,true);this.pris++;etat.total++;SON.rouleau();this.eclat(o.x,o.y,6);
+    if(o.getData('calc')){hud(this);this.ouvrirCalcul();return}
+    const gain=Math.round(2*(1+.5*pv('bourse')));etat.mon+=gain;ecrireLS('tdl-mon',banque()+gain);hud(this);
+    const t=this.add.text(o.x,o.y-6,'+'+gain,{fontFamily:'Silkscreen,monospace',fontSize:'8px',color:'#ffd166'}).setOrigin(.5).setDepth(8).setResolution(4);
+    this.tweens.add({targets:t,y:o.y-20,alpha:0,duration:700,onComplete:()=>t.destroy()})}
   // Le parchemin s'ouvre : le jeu se fige le temps d'un calcul mental. Juste = des mon (plus en série).
   ouvrirCalcul(defi=false){const C=calcul(etat.niveau),box=$('cChoix');this.calculEnCours=true;this.physics.pause();
     document.querySelector('#calcul small').textContent=defi?`Défi de Hana ! Juste : il repart vers elle (${AIDE_CALCUL})`:`Parchemin · calcul mental (${AIDE_CALCUL})`;
     $('cQuestion').textContent=C.q+' = ?';$('cRetour').textContent='';box.textContent='';let fait=false;
-    const btns=C.opts.map(o=>{const b=document.createElement('button');b.textContent=o;return b});
-    const rep=i=>{if(fait)return;fait=true;const ok=C.opts[i]===C.bonne;
+    const btns=C.opts.map(o=>{const b=document.createElement('button');b.textContent=o;b.disabled=true;b.classList.add('attente');return b});
+    let pret=false;setTimeout(()=>{pret=true;btns.forEach(b=>{if(!fait){b.disabled=false;b.classList.remove('attente')}})},1000); // 1 s pour lire avant de répondre
+    const rep=i=>{if(fait||!pret)return;fait=true;const ok=C.opts[i]===C.bonne;btns.forEach(b=>b.classList.remove('attente'));
+      if(ok)etat.erreurs=0;else etat.erreurs++;
+      const souffle=!ok&&etat.erreurs>=2&&this.rival;if(souffle){this.repit=25000;this.rival.lent=10000;etat.erreurs=0}
       btns.forEach((b,j)=>{b.disabled=true;if(C.opts[j]===C.bonne)b.classList.add('ok');else if(j===i)b.classList.add('ko')});
-      if(defi){$('cRetour').textContent=ok?'Juste ! Le défi repart vers Hana.':`Raté : ${C.q} = ${C.bonne}. Kumo est sonné un instant.`;
+      if(defi){$('cRetour').textContent=(ok?'Juste ! Le défi repart vers Hana.':`Raté : ${C.q} = ${C.bonne}. Kumo est sonné un instant.`)+(souffle?' Hana te laisse souffler.':'');
         if(ok){bip(1046,.08);setTimeout(()=>bip(1568,.12),80)}else bip(220,.25,'triangle',110);
         setTimeout(()=>{this.fermerCalcul();if(this.fini)return;if(ok)this.lancer(this.moi,this.rival,true);else{this.moi.gele=1500;SON.aie()}},ok?700:1600);return}
       if(ok&&this.rival&&this.defis<3){this.defis++}
       if(ok){etat.serie++;this.justes++;const gain=Math.round((5+Math.min(5,etat.serie-1))*(1+.5*pv('bourse')));etat.mon+=gain;ecrireLS('tdl-mon',banque()+gain);
         $('cRetour').textContent=`Juste ! +${gain} mon`+(etat.serie>1?` · série de ${etat.serie}`:'')+(this.rival?' · +1 défi':'');bip(1046,.08);setTimeout(()=>bip(1568,.12),80)}
-      else{etat.serie=0;$('cRetour').textContent=`Raté : ${C.q} = ${C.bonne}. La série repart à zéro.`;bip(220,.25,'triangle',110)}
+      else{etat.serie=0;$('cRetour').textContent=`Raté : ${C.q} = ${C.bonne}. La série repart à zéro.`+(souffle?' Hana te laisse souffler.':'');bip(220,.25,'triangle',110)}
       hud(this);setTimeout(()=>this.fermerCalcul(),ok?700:1800)};
     btns.forEach((b,i)=>{b.onclick=()=>rep(i);box.appendChild(b)});
     this.toucheCalcul=e=>{const i='1234'.indexOf(e.key);if(i>=0&&i<btns.length){e.preventDefault();rep(i)}};
     window.addEventListener('keydown',this.toucheCalcul);$('calcul').hidden=false}
-  fermerCalcul(){window.removeEventListener('keydown',this.toucheCalcul);$('calcul').hidden=true;this.calculEnCours=false;if(!this.fini)this.physics.resume()}
+  fermerCalcul(){window.removeEventListener('keydown',this.toucheCalcul);$('calcul').hidden=true;this.calculEnCours=false;this.repit=Math.max(this.repit||0,6000);if(!this.fini)this.physics.resume()}
   // ---------- Duel de défis avec Hana ----------
   lancer(de,vers,fort){const a=de.s,v=this.vols.create(a.x,a.y-4,'rouleau');v.body.setAllowGravity(false);v.body.setSize(10,10);
     v.setTint(fort?0xffb08a:0x8ab8ff).setDepth(6).setData({cible:vers,vie:fort?3200:2600,vit:fort?270:125,guide:fort?12:1.6});
@@ -558,8 +571,9 @@ class Nuit extends Phaser.Scene{
       v.body.velocity.x+=(dx/d*vit-v.body.velocity.x)*k;v.body.velocity.y+=(dy/d*vit-v.body.velocity.y)*k});
     if(n.gele>0){n.gele-=dt;n.s.setAlpha(Math.floor(this.time.now/90)%2?.5:1);if(n.bulle)n.bulle.setPosition(n.s.x,n.s.y-12);
       if(n.gele<=0){n.s.setAlpha(1);if(n.bulle){n.bulle.destroy();n.bulle=null}}}
-    if(!this.question&&!this.fini&&n.gele<=0){n.recharge-=dt;
-      if(n.recharge<=0&&Math.abs(n.s.x-this.moi.s.x)<200&&this.moi.invincible<=0){n.recharge=ri(...RECHARGE_HANA[niveauRival]);this.lancer(n,this.moi,false)}}
+    this.repit-=dt;if(n.lent>0)n.lent-=dt;
+    if(!this.question&&!this.fini&&n.gele<=0&&n.lances>0){n.recharge-=dt;
+      if(n.recharge<=0&&this.repit<=0&&Math.abs(n.s.x-this.moi.s.x)<200&&this.moi.invincible<=0){n.recharge=ri(...RECHARGE_HANA[niveauRival]);n.lances--;this.lancer(n,this.moi,false)}}
     if(this.moi.gele>0){this.moi.gele-=dt;this.moi.s.setAlpha(Math.floor(this.time.now/90)%2?.5:1);if(this.moi.gele<=0)this.moi.s.setAlpha(1)}}
   eclat(x,y,n,cle='etincelle'){for(let i=0;i<n;i++){const s=this.add.image(x,y,cle).setDepth(6),a=i/n*Math.PI*2;
     this.tweens.add({targets:s,x:x+Math.cos(a)*14,y:y+Math.sin(a)*14,alpha:0,duration:350,onComplete:()=>s.destroy()})}}
@@ -679,7 +693,7 @@ class Nuit extends Phaser.Scene{
       saut:k.SPACE.isDown||k.UP.isDown||k.Z.isDown||k.W.isDown||touches.s,appui:tapSaut},t,dt,100*(1+.15*pv('vent')));
     if(this.moi.gele>0)this.moi.s.setAlpha(Math.floor(t/90)%2?.5:1);
     if(this.rival&&!this.fini){const fige=this.rival.gele>0;
-      this.piloter(this.rival,fige?{g:false,d:false,saut:false}:this.cerveau(this.rival,dt),t,dt,100*RIVAUX[niveauRival].vit);
+      this.piloter(this.rival,fige?{g:false,d:false,saut:false}:this.cerveau(this.rival,dt),t,dt,100*RIVAUX[niveauRival].vit*(this.rival.lent>0?.75:1));
       if(fige)this.rival.s.setAlpha(Math.floor(t/90)%2?.5:1)}
   }
 }
