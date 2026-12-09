@@ -33,6 +33,7 @@ header p{margin:0;font-size:13px;opacity:.75}
 #jeu canvas{display:block;width:100%!important;height:100%!important;image-rendering:pixelated}
 .hud{position:absolute;inset:10px 10px auto;display:flex;justify-content:space-between;gap:8px;padding:8px 12px;pointer-events:none;font-size:clamp(11px,1.8vw,16px);text-shadow:2px 2px 0 #000}
 .coeurs{color:var(--laque);letter-spacing:2px}
+.hud span{white-space:nowrap}@media(max-width:600px){.hud{font-size:9px;gap:4px}}
 .panneau{position:absolute;inset:10px;display:grid;place-items:center;background:#0d0a1ecc;text-align:center;padding:16px}
 .panneau[hidden]{display:none}
 .panneau h2{margin:0 0 6px;font-size:clamp(22px,4.5vw,40px);line-height:1.05;color:var(--lune);text-shadow:3px 3px 0 var(--laque)}
@@ -49,6 +50,8 @@ button:focus-visible{outline:3px solid var(--lune);outline-offset:3px}
 .tactile button{width:74px;height:64px;background:var(--case);color:var(--ink);font-size:22px;box-shadow:0 4px 0 #0b0818}
 .tactile button.on{background:var(--laque)}
 .tactile .saut{width:110px;background:#3a2f6e;font-size:16px}
+.tactile .defi{width:84px;background:#1f4bb3;font-size:14px}.tactile button[hidden]{display:none}
+.tactile .defi.vide{opacity:.35}
 @media (pointer:coarse){.tactile{display:flex}.clavier{display:none}}
 body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .ecranPlein{display:none;background:var(--case);color:var(--ink);padding:6px 12px;min-height:36px;font-size:13px}
@@ -62,7 +65,7 @@ body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   .aide{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);padding:0;gap:6px;z-index:5;opacity:.7}
   .tactile{position:absolute;inset:auto 0 10px;padding:0 12px;z-index:4;pointer-events:none}
   .tactile button{pointer-events:auto;opacity:.55;width:64px;height:56px}
-  .tactile .saut{width:90px}
+  .tactile .saut{width:90px}.tactile .defi{width:72px}
   .hud{inset:4px 4px auto}
   .panneau,.etiquettes{inset:0}
   .boitier:has(.panneau:not([hidden])) .tactile,.boitier:has(.calcul:not([hidden])) .tactile{display:none}
@@ -115,6 +118,7 @@ footer{max-width:1000px;margin:0 auto;padding:0 16px 24px;font-size:12px;opacity
     <div class="hud" aria-live="polite">
       <span id="hNiveau">Nuit 1/4</span>
       <span id="hRouleaux">Parchemins 0/0</span>
+      <span id="hDefis" hidden></span>
       <span id="hBoss" hidden></span>
       <span class="coeurs" id="hVies">♥♥♥</span>
     </div>
@@ -124,7 +128,7 @@ footer{max-width:1000px;margin:0 auto;padding:0 16px 24px;font-size:12px;opacity
     <div class="panneau" id="panneau">
       <div>
         <h2 id="pTitre">Toits de lune</h2>
-        <p id="pTexte">Kumo, le ninja, traverse la ville de nuit. Chaque parchemin cache un calcul mental : réponds juste pour gagner des mon, la monnaie des ninjas. Entre deux nuits, choisis un pouvoir. Au bout de chaque nuit, saute sur la lanterne qui porte la bonne réponse. Avec tes mon, débloque de nouveaux pouvoirs pour les parties suivantes.</p>
+        <p id="pTexte">Kumo, le ninja, traverse la ville de nuit. Chaque parchemin cache un calcul mental : réponds juste pour gagner des mon, la monnaie des ninjas. Entre deux nuits, choisis un pouvoir. Au bout de chaque nuit, saute sur la lanterne qui porte la bonne réponse. Avec tes mon, débloque de nouveaux pouvoirs pour les parties suivantes. Duel : chaque calcul juste te donne un défi à lancer sur Hana (bouton Défi ou touche E) ; touchée, elle reste figée le temps de répondre. Elle t'en lance aussi : réponds juste pour le lui renvoyer.</p>
         <div class="cartes" id="cartes" hidden></div>
         <div class="choixRival" id="choixRival"><span>Rival :</span><button data-r="aucun">aucun</button><button data-r="facile">facile</button><button data-r="moyen">moyen</button><button data-r="difficile">difficile</button></div>
         <div class="boutique" id="boutique"></div>
@@ -133,13 +137,13 @@ footer{max-width:1000px;margin:0 auto;padding:0 16px 24px;font-size:12px;opacity
     </div>
   </div>
   <div class="aide">
-    <span class="clavier"><b>← →</b> ou <b>Q D</b> pour courir · <b>Espace</b>, <b>↑</b> ou <b>Z</b> pour sauter (deux fois en l'air) · <b>1 à 4</b> pour les calculs</span>
+    <span class="clavier"><b>← →</b> ou <b>Q D</b> pour courir · <b>Espace</b>, <b>↑</b> ou <b>Z</b> pour sauter (deux fois en l'air) · <b>E</b> pour lancer un défi à Hana · <b>1 à 4</b> pour les calculs</span>
     <span><button class="ecranPlein" id="ecranPlein">Plein écran</button> <button class="son" id="son" aria-pressed="true">Son : oui</button></span>
   </div>
   <p class="tourne">Tourne ton téléphone à l'horizontale pour un écran plus grand.</p>
   <div class="tactile" aria-hidden="true">
     <div><button data-k="g">◀</button><button data-k="d">▶</button></div>
-    <button class="saut" data-k="s">Saut</button>
+    <div><button class="defi" data-k="x" hidden>Défi</button><button class="saut" data-k="s">Saut</button></div>
   </div>
 </main>
 <footer id="record"></footer>
@@ -350,9 +354,13 @@ let niveauRival='moyen';try{if(localStorage.getItem('tdl-rival')in RIVAUX)niveau
 function majChoixRival(){document.querySelectorAll('#choixRival button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===niveauRival))}
 document.querySelectorAll('#choixRival button').forEach(b=>b.onclick=()=>{niveauRival=b.dataset.r;majChoixRival();try{localStorage.setItem('tdl-rival',niveauRival)}catch(e){}});
 majChoixRival();
-const touches={g:false,d:false,s:false};
+const touches={g:false,d:false,s:false,x:false},appuis={s:false,x:false}; // appuis : un tap très court n'est jamais perdu
+const TACTILE=matchMedia('(pointer:coarse)').matches,AIDE_CALCUL=TACTILE?'touche la réponse':'touches 1 à 4';
+const RECHARGE_HANA={facile:[16000,22000],moyen:[11000,16000],difficile:[7000,11000]};
 function hud(s){$('hNiveau').textContent=`Nuit ${etat.niveau+1}/${NIVEAUX.length}`;
-  $('hRouleaux').textContent=`Parchemins ${s?s.pris:0}/${s?s.nb:0} · ${etat.mon} mon`;$('hVies').textContent='♥'.repeat(Math.max(0,etat.vies))+'♡'.repeat(Math.max(0,etat.viesMax-etat.vies))}
+  $('hRouleaux').textContent=`Parchemins ${s?s.pris:0}/${s?s.nb:0} · ${etat.mon} mon`;
+  const duel=!!(s&&s.rival);$('hDefis').hidden=!duel;if(duel)$('hDefis').textContent=`Défis ${s.defis}/3`;
+  const bd=document.querySelector('.tactile .defi');bd.hidden=!duel;bd.classList.toggle('vide',!duel||s.defis<1);$('hVies').textContent='♥'.repeat(Math.max(0,etat.vies))+'♡'.repeat(Math.max(0,etat.viesMax-etat.vies))}
 function panneau(titre,texte,bouton,action,choix=false){$('choixRival').hidden=!choix;$('boutique').hidden=!choix;if(choix)majBoutique();$('cartes').hidden=true;$('pBouton').hidden=false;$('pTitre').textContent=titre;$('pTexte').textContent=texte;$('pBouton').textContent=bouton;
   $('panneau').hidden=false;$('pBouton').onclick=()=>{$('panneau').hidden=true;action()};$('pBouton').focus()}
 function record(){try{const r=JSON.parse(localStorage.getItem('tdl-record')||'null');
@@ -366,16 +374,20 @@ $('son').textContent='Son : '+(sonOn?'oui':'non');
  const maj=()=>{const actifs=new Set(doigts.values());for(const k in touches)touches[k]=actifs.has(k);
    zone.querySelectorAll('button').forEach(b=>b.classList.toggle('on',actifs.has(b.dataset.k)))};
  const sous=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);const b=el&&el.closest&&el.closest('.tactile button');return b?b.dataset.k:null};
- zone.addEventListener('pointerdown',e=>{e.preventDefault();doigts.set(e.pointerId,sous(e));maj()});
+ zone.addEventListener('pointerdown',e=>{e.preventDefault();const k=sous(e);doigts.set(e.pointerId,k);if(k in appuis)appuis[k]=true;maj()});
  zone.addEventListener('pointermove',e=>{if(!doigts.has(e.pointerId))return;const k=sous(e);if(k!==doigts.get(e.pointerId)){doigts.set(e.pointerId,k);maj()}});
  ['pointerup','pointercancel'].forEach(ev=>zone.addEventListener(ev,e=>{doigts.delete(e.pointerId);maj()}));
  zone.addEventListener('contextmenu',e=>e.preventDefault());
+ // Toucher l'écran du jeu fait aussi sauter (tant que le doigt reste posé)
+ const ecranJeu=$('jeu');ecranJeu.style.touchAction='none';
+ ecranJeu.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;e.preventDefault();doigts.set(e.pointerId,'s');appuis.s=true;maj()});
+ ['pointerup','pointercancel'].forEach(ev=>ecranJeu.addEventListener(ev,e=>{if(doigts.delete(e.pointerId))maj()}));
  window.addEventListener('blur',()=>{doigts.clear();maj()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){doigts.clear();maj()}});}
 $('ecranPlein').onclick=async()=>{const d=document.documentElement;
   try{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
     await(d.requestFullscreen||d.webkitRequestFullscreen).call(d);if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape').catch(()=>{})}catch(e){}};
-if(matchMedia('(pointer:coarse)').matches){const n=document.querySelector('#calcul small');if(n)n.textContent='Parchemin · calcul mental (touche la réponse)'}
+document.querySelector('#calcul small').textContent=`Parchemin · calcul mental (${AIDE_CALCUL})`;
 
 
 // ---------- Questions de maths (QCM à 4 choix, programme de Première spé) ----------
@@ -486,10 +498,10 @@ class Nuit extends Phaser.Scene{
     if(this.boss){this.reponses.getChildren().forEach(l=>{l.setVisible(false);l.body.enable=false});this.hudBoss(3)}
     // Les ninjas
     this.physics.world.setBounds(0,0,L,H+64);this.physics.world.checkCollision.down=false;
-    this.moi=this.creerNinja('ninja',depart.x,depart.y);this.ninjas=[this.moi];
+    this.moi=this.creerNinja('ninja',depart.x,depart.y);this.moi.gele=0;this.defis=0;appuis.s=appuis.x=false;this.vols=this.physics.add.group({allowGravity:false});this.ninjas=[this.moi];
     this.rival=null;this.fleche=this.add.image(0,0,'fleche').setScrollFactor(0).setDepth(7).setVisible(false);
     if(RIVAUX[niveauRival]){this.rival=this.creerNinja('rival',depart.x-14,depart.y);this.rival.s.setDepth(4);
-      Object.assign(this.rival,{decision:null,pense:Infinity,tenir:0,dernierX:depart.x,bloque:0});this.ninjas.push(this.rival)}
+      Object.assign(this.rival,{decision:null,pense:Infinity,tenir:0,dernierX:depart.x,bloque:0,gele:0,bulle:null,recharge:ri(...RECHARGE_HANA[niveauRival])});this.ninjas.push(this.rival)}
     for(const n of this.ninjas){const s=n.s;
       this.physics.add.collider(s,this.sol);
       this.physics.add.overlap(s,this.lanternes,(a,e)=>this.toucheLanterne(n,e));
@@ -498,9 +510,11 @@ class Nuit extends Phaser.Scene{
       this.physics.add.overlap(s,this.feux,(a,f)=>{f.destroy();this.blesse(n)});
       if(this.boss)this.physics.add.overlap(s,this.boss,()=>this.toucheBoss(n))}
     this.physics.add.overlap(this.moi.s,this.rouleaux,(a,o)=>this.prendre(o));
+    if(this.rival){this.physics.add.overlap(this.rival.s,this.vols,(a,v)=>{if(v.getData('cible')===this.rival)this.toucheHana(v)});
+      this.physics.add.overlap(this.moi.s,this.vols,(a,v)=>{if(v.getData('cible')===this.moi)this.toucheMoi(v)})}
     this.physics.add.collider(this.feux,this.sol,f=>f.destroy());
     const cam=this.cameras.main;cam.setBounds(0,0,L,H);cam.startFollow(this.moi.s,true,.12,.12);cam.setDeadzone(40,30);
-    this.clavier=this.input.keyboard.addKeys('LEFT,RIGHT,UP,SPACE,Q,A,D,Z,W');
+    this.clavier=this.input.keyboard.addKeys('LEFT,RIGHT,UP,SPACE,Q,A,D,Z,W,E,X');
     this.fini=false;cam.fadeIn(300);hud(this);
   }
   creerNinja(cle,x,y){const s=this.physics.add.sprite(x,y,cle).play(cle+'-repos');
@@ -510,19 +524,43 @@ class Nuit extends Phaser.Scene{
   T(c,r){return(this.carte[r]||'')[c]||' '}
   prendre(o){if(this.calculEnCours||this.fini)return;o.disableBody(true,true);this.pris++;etat.total++;SON.rouleau();hud(this);this.eclat(o.x,o.y,6);this.ouvrirCalcul()}
   // Le parchemin s'ouvre : le jeu se fige le temps d'un calcul mental. Juste = des mon (plus en série).
-  ouvrirCalcul(){const C=calcul(etat.niveau),box=$('cChoix');this.calculEnCours=true;this.physics.pause();
+  ouvrirCalcul(defi=false){const C=calcul(etat.niveau),box=$('cChoix');this.calculEnCours=true;this.physics.pause();
+    document.querySelector('#calcul small').textContent=defi?`Défi de Hana ! Juste : il repart vers elle (${AIDE_CALCUL})`:`Parchemin · calcul mental (${AIDE_CALCUL})`;
     $('cQuestion').textContent=C.q+' = ?';$('cRetour').textContent='';box.textContent='';let fait=false;
     const btns=C.opts.map(o=>{const b=document.createElement('button');b.textContent=o;return b});
     const rep=i=>{if(fait)return;fait=true;const ok=C.opts[i]===C.bonne;
       btns.forEach((b,j)=>{b.disabled=true;if(C.opts[j]===C.bonne)b.classList.add('ok');else if(j===i)b.classList.add('ko')});
+      if(defi){$('cRetour').textContent=ok?'Juste ! Le défi repart vers Hana.':`Raté : ${C.q} = ${C.bonne}. Kumo est sonné un instant.`;
+        if(ok){bip(1046,.08);setTimeout(()=>bip(1568,.12),80)}else bip(220,.25,'triangle',110);
+        setTimeout(()=>{this.fermerCalcul();if(this.fini)return;if(ok)this.lancer(this.moi,this.rival,true);else{this.moi.gele=1500;SON.aie()}},ok?700:1600);return}
+      if(ok&&this.rival&&this.defis<3){this.defis++}
       if(ok){etat.serie++;this.justes++;const gain=Math.round((5+Math.min(5,etat.serie-1))*(1+.5*pv('bourse')));etat.mon+=gain;ecrireLS('tdl-mon',banque()+gain);
-        $('cRetour').textContent=`Juste ! +${gain} mon`+(etat.serie>1?` · série de ${etat.serie}`:'');bip(1046,.08);setTimeout(()=>bip(1568,.12),80)}
+        $('cRetour').textContent=`Juste ! +${gain} mon`+(etat.serie>1?` · série de ${etat.serie}`:'')+(this.rival?' · +1 défi':'');bip(1046,.08);setTimeout(()=>bip(1568,.12),80)}
       else{etat.serie=0;$('cRetour').textContent=`Raté : ${C.q} = ${C.bonne}. La série repart à zéro.`;bip(220,.25,'triangle',110)}
       hud(this);setTimeout(()=>this.fermerCalcul(),ok?700:1800)};
     btns.forEach((b,i)=>{b.onclick=()=>rep(i);box.appendChild(b)});
     this.toucheCalcul=e=>{const i='1234'.indexOf(e.key);if(i>=0&&i<btns.length){e.preventDefault();rep(i)}};
     window.addEventListener('keydown',this.toucheCalcul);$('calcul').hidden=false}
   fermerCalcul(){window.removeEventListener('keydown',this.toucheCalcul);$('calcul').hidden=true;this.calculEnCours=false;if(!this.fini)this.physics.resume()}
+  // ---------- Duel de défis avec Hana ----------
+  lancer(de,vers,fort){const a=de.s,v=this.vols.create(a.x,a.y-4,'rouleau');v.body.setAllowGravity(false);v.body.setSize(10,10);
+    v.setTint(fort?0xffb08a:0x8ab8ff).setDepth(6).setData({cible:vers,vie:fort?3200:2600,vit:fort?270:125,guide:fort?12:1.6});
+    const dx=vers.s.x-a.x,dy=vers.s.y-a.y,d=Math.hypot(dx,dy)||1;v.setVelocity(dx/d*v.getData('vit'),dy/d*v.getData('vit'));
+    if(fort)bip(700,.1,'square',1200,.06);else SON.feu();this.eclat(a.x,a.y,4)}
+  toucheHana(v){const n=this.rival;v.destroy();this.eclat(n.s.x,n.s.y,8);SON.ecrase();
+    const juste=Math.random()<RIVAUX[niveauRival].juste;n.gele=juste?1700:3300;n.s.setVelocity(0,n.s.body.velocity.y);
+    if(n.bulle)n.bulle.destroy();n.bulle=this.add.text(n.s.x,n.s.y-14,'?',{fontFamily:'Silkscreen,monospace',fontSize:'8px',color:'#ffe9a8',backgroundColor:'#0d0a1e',padding:{x:2,y:1}}).setOrigin(.5,1).setDepth(8).setResolution(4);
+    this.time.delayedCall(900,()=>{if(n.bulle)n.bulle.setText(juste?'juste !':'raté !').setColor(juste?'#59d993':'#ff8a9a')})}
+  toucheMoi(v){v.destroy();if(this.fini||this.calculEnCours||this.moi.invincible>0)return;SON.rouleau();this.ouvrirCalcul(true)}
+  majDuel(dt){if(!this.rival)return;const n=this.rival;
+    this.vols.getChildren().slice().forEach(v=>{const vie=v.getData('vie')-dt;if(vie<=0){v.destroy();return}v.setData('vie',vie);v.angle+=dt*.8;
+      const c=v.getData('cible').s,dx=c.x-v.x,dy=c.y-v.y,d=Math.hypot(dx,dy)||1,vit=v.getData('vit'),k=Math.min(1,v.getData('guide')*dt/1000);
+      v.body.velocity.x+=(dx/d*vit-v.body.velocity.x)*k;v.body.velocity.y+=(dy/d*vit-v.body.velocity.y)*k});
+    if(n.gele>0){n.gele-=dt;n.s.setAlpha(Math.floor(this.time.now/90)%2?.5:1);if(n.bulle)n.bulle.setPosition(n.s.x,n.s.y-12);
+      if(n.gele<=0){n.s.setAlpha(1);if(n.bulle){n.bulle.destroy();n.bulle=null}}}
+    if(!this.question&&!this.fini&&n.gele<=0){n.recharge-=dt;
+      if(n.recharge<=0&&Math.abs(n.s.x-this.moi.s.x)<200&&this.moi.invincible<=0){n.recharge=ri(...RECHARGE_HANA[niveauRival]);this.lancer(n,this.moi,false)}}
+    if(this.moi.gele>0){this.moi.gele-=dt;this.moi.s.setAlpha(Math.floor(this.time.now/90)%2?.5:1);if(this.moi.gele<=0)this.moi.s.setAlpha(1)}}
   eclat(x,y,n,cle='etincelle'){for(let i=0;i<n;i++){const s=this.add.image(x,y,cle).setDepth(6),a=i/n*Math.PI*2;
     this.tweens.add({targets:s,x:x+Math.cos(a)*14,y:y+Math.sin(a)*14,alpha:0,duration:350,onComplete:()=>s.destroy()})}}
   tombe(n,haut){const j=n.s;return j.body.velocity.y>0&&j.body.bottom<haut}
@@ -632,10 +670,17 @@ class Nuit extends Phaser.Scene{
     if(this.rival){const r=this.rival.s,sx=r.x-cam.scrollX,hors=sx<0||sx>320;this.fleche.setVisible(hors&&!this.fini);
       if(hors)this.fleche.setPosition(sx<0?5:315,Phaser.Math.Clamp(r.y-cam.scrollY,24,180)).setFlipX(sx<0)}
     if(this.fini)return;
-    const k=this.clavier;
-    this.piloter(this.moi,{g:k.LEFT.isDown||k.Q.isDown||k.A.isDown||touches.g,d:k.RIGHT.isDown||k.D.isDown||touches.d,
-      saut:k.SPACE.isDown||k.UP.isDown||k.Z.isDown||k.W.isDown||touches.s},t,dt,100*(1+.15*pv('vent')));
-    if(this.rival&&!this.fini)this.piloter(this.rival,this.cerveau(this.rival,dt),t,dt,100*RIVAUX[niveauRival].vit);
+    const k=this.clavier,JD=Phaser.Input.Keyboard.JustDown;
+    this.majDuel(dt);
+    const lance=JD(k.E)||JD(k.X)||appuis.x;appuis.x=false;const tapSaut=appuis.s;appuis.s=false;
+    if(lance&&this.rival&&this.moi.gele<=0){if(this.defis>0){this.defis--;this.lancer(this.moi,this.rival,true);hud(this)}else bip(140,.1,'square')}
+    const sonne=this.moi.gele>0;
+    this.piloter(this.moi,sonne?{g:false,d:false,saut:false}:{g:k.LEFT.isDown||k.Q.isDown||k.A.isDown||touches.g,d:k.RIGHT.isDown||k.D.isDown||touches.d,
+      saut:k.SPACE.isDown||k.UP.isDown||k.Z.isDown||k.W.isDown||touches.s,appui:tapSaut},t,dt,100*(1+.15*pv('vent')));
+    if(this.moi.gele>0)this.moi.s.setAlpha(Math.floor(t/90)%2?.5:1);
+    if(this.rival&&!this.fini){const fige=this.rival.gele>0;
+      this.piloter(this.rival,fige?{g:false,d:false,saut:false}:this.cerveau(this.rival,dt),t,dt,100*RIVAUX[niveauRival].vit);
+      if(fige)this.rival.s.setAlpha(Math.floor(t/90)%2?.5:1)}
   }
 }
 
