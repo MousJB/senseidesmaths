@@ -111,7 +111,7 @@ footer{max-width:1000px;margin:0 auto;padding:0 16px 24px;font-size:12px;opacity
 <header>
   <a class="retour-site" href="../">← Sensei des Maths</a>
   <h1>Toits de lune</h1>
-  <p>Un ninja, quatre nuits, du calcul mental dans les parchemins dorés.</p>
+  <p>Un ninja, quatre nuits, du calcul mental dans chaque parchemin.</p>
 </header>
 <main class="boitier">
   <div class="ecran">
@@ -129,7 +129,7 @@ footer{max-width:1000px;margin:0 auto;padding:0 16px 24px;font-size:12px;opacity
     <div class="panneau" id="panneau">
       <div>
         <h2 id="pTitre">Toits de lune</h2>
-        <p id="pTexte">Kumo, le ninja, traverse la ville de nuit. Les parchemins dorés cachent un calcul mental : réponds juste pour gagner des mon, la monnaie des ninjas. Les autres parchemins donnent quelques mon, sans s'arrêter. Entre deux nuits, choisis un pouvoir. Au bout de chaque nuit, saute sur la lanterne qui porte la bonne réponse. Avec tes mon, débloque de nouveaux pouvoirs pour les parties suivantes. Duel : chaque calcul juste te donne un défi à lancer sur Hana (bouton Défi ou touche E) ; touchée, elle reste figée le temps de répondre. Elle t'en lance aussi : réponds juste pour le lui renvoyer.</p>
+        <p id="pTexte">Kumo, le ninja, traverse la ville de nuit. Chaque parchemin cache un calcul mental : réponds juste pour gagner des mon, la monnaie des ninjas. Entre deux nuits, choisis un pouvoir. Au bout de chaque nuit, saute sur la lanterne qui porte la bonne réponse. Avec tes mon, débloque de nouveaux pouvoirs pour les parties suivantes. Duel : chaque calcul juste te donne un défi à lancer sur Hana (bouton Défi ou touche E) ; touchée, elle reste figée le temps de répondre. Elle t'en lance aussi : réponds juste pour le lui renvoyer.</p>
         <div class="cartes" id="cartes" hidden></div>
         <div class="choixRival" id="choixRival"><span>Rival :</span><button data-r="aucun">aucun</button><button data-r="facile">facile</button><button data-r="moyen">moyen</button><button data-r="difficile">difficile</button></div>
         <div class="boutique" id="boutique"></div>
@@ -358,7 +358,7 @@ majChoixRival();
 const touches={g:false,d:false,s:false,x:false},appuis={s:false,x:false}; // appuis : un tap très court n'est jamais perdu
 const TACTILE=matchMedia('(pointer:coarse)').matches,AIDE_CALCUL=TACTILE?'touche la réponse':'touches 1 à 4';
 const RECHARGE_HANA={facile:[16000,22000],moyen:[11000,16000],difficile:[7000,11000]};
-// Rythme : au plus 3 parchemins à calcul par nuit (2 chez le gardien) et peu de défis de Hana, pour rester sous ~6 arrêts par nuit
+// Peu de défis de Hana par nuit : chaque parchemin arrête déjà le jeu pour un calcul
 const LANCES_HANA={facile:0,moyen:2,difficile:3};
 function hud(s){$('hNiveau').textContent=`Nuit ${etat.niveau+1}/${NIVEAUX.length}`;
   $('hRouleaux').textContent=`Parchemins ${s?s.pris:0}/${s?s.nb:0} · ${etat.mon} mon`;
@@ -512,8 +512,6 @@ class Nuit extends Phaser.Scene{
       this.physics.add.overlap(s,this.reponses,(a,l)=>this.choisir(n,l));
       this.physics.add.overlap(s,this.feux,(a,f)=>{f.destroy();this.blesse(n)});
       if(this.boss)this.physics.add.overlap(s,this.boss,()=>this.toucheBoss(n))}
-    {const rl=this.rouleaux.getChildren().slice().sort((a,b)=>a.x-b.x),nc=Math.min(rl.length,this.boss?2:3);
-     for(let i=0;i<nc;i++){const o=rl[Math.floor((i+.5)*rl.length/nc)];o.setData('calc',true).setTint(0xffd166).setScale(1.3)}}
     this.repit=4000;
     this.physics.add.overlap(this.moi.s,this.rouleaux,(a,o)=>this.prendre(o));
     if(this.rival){this.physics.add.overlap(this.rival.s,this.vols,(a,v)=>{if(v.getData('cible')===this.rival)this.toucheHana(v)});
@@ -528,11 +526,7 @@ class Nuit extends Phaser.Scene{
     return{s,sauts:0,coyote:0,tampon:0,sautAvant:false,invincible:0,sur:{x,y},surClous:false,dehors:false}}
   bloc(b){const z=this.add.zone(b.c*16+b.w*8,b.r0*16+b.h*8,b.w*16,b.h*16);this.physics.add.existing(z,true);this.sol.add(z)}
   T(c,r){return(this.carte[r]||'')[c]||' '}
-  prendre(o){if(this.calculEnCours||this.fini)return;o.disableBody(true,true);this.pris++;etat.total++;SON.rouleau();this.eclat(o.x,o.y,6);
-    if(o.getData('calc')){hud(this);this.ouvrirCalcul();return}
-    const gain=Math.round(2*(1+.5*pv('bourse')));etat.mon+=gain;ecrireLS('tdl-mon',banque()+gain);hud(this);
-    const t=this.add.text(o.x,o.y-6,'+'+gain,{fontFamily:'Silkscreen,monospace',fontSize:'8px',color:'#ffd166'}).setOrigin(.5).setDepth(8).setResolution(4);
-    this.tweens.add({targets:t,y:o.y-20,alpha:0,duration:700,onComplete:()=>t.destroy()})}
+  prendre(o){if(this.calculEnCours||this.fini)return;o.disableBody(true,true);this.pris++;etat.total++;SON.rouleau();hud(this);this.eclat(o.x,o.y,6);this.ouvrirCalcul()}
   // Le parchemin s'ouvre : le jeu se fige le temps d'un calcul mental. Juste = des mon (plus en série).
   ouvrirCalcul(defi=false){const C=calcul(etat.niveau),box=$('cChoix');this.calculEnCours=true;this.physics.pause();
     document.querySelector('#calcul small').textContent=defi?`Défi de Hana ! Juste : il repart vers elle (${AIDE_CALCUL})`:`Parchemin · calcul mental (${AIDE_CALCUL})`;
