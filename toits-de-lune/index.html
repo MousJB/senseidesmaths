@@ -8,7 +8,8 @@
 <link rel="canonical" href="https://senseidesmaths.com/toits-de-lune/">
 <meta property="og:type" content="website"><meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Toits de lune · Sensei des Maths"><meta property="og:description" content="Jeu de plateforme en pixel art : un ninja traverse la ville de nuit, ramasse des parchemins, s'envoie des défis avec sa rivale, choisit des pouvoirs et répond à une question de maths de Première en sautant sur la bonne lanterne.">
-<meta property="og:url" content="https://senseidesmaths.com/toits-de-lune/"><meta property="og:image" content="https://senseidesmaths.com/og.jpg">
+<meta property="og:url" content="https://senseidesmaths.com/toits-de-lune/"><meta property="og:image" content="https://senseidesmaths.com/toits-de-lune/images/partage.jpg">
+<meta property="og:image:width" content="1080"><meta property="og:image:height" content="1080"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#110d24"><link rel="icon" href="../logo.jpg">
 <script data-goatcounter="https://senseidesmaths.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <meta name="claude:search" content="Toits de lune est un petit jeu de plateforme en pixel art : un ninja court et saute de toit en toit sous la lune, ramasse des parchemins pour gagner des mon (une monnaie), s'envoie des défis avec sa rivale, choisit des pouvoirs entre les nuits, débloque de nouveaux pouvoirs d'une partie à l'autre, évite des lanternes hantées, en course contre une ninja rivale pilotée par l'ordinateur. Quatre nuits dont un combat contre un gardien, une question de maths à chaque fin de nuit, à laquelle on répond en sautant sur la lanterne qui porte la bonne réponse, double saut, commandes clavier et tactiles. Ambiance rétro 16 bits, ville japonaise de nuit.">
@@ -36,6 +37,10 @@ header p{margin:0;font-size:13px;opacity:.75}
 .hud span{white-space:nowrap}@media(max-width:600px){.hud{font-size:9px;gap:4px}}
 .panneau{position:absolute;inset:10px;display:grid;place-items:center;background:#0d0a1ecc;text-align:center;padding:16px}
 .panneau[hidden]{display:none}
+.panneau.titre{background:linear-gradient(90deg,#0d0a1e 30%,#0d0a1ecc 48%,#0d0a1e33 75%),linear-gradient(#0d0a1e00 60%,#0d0a1ecc),url(images/titre.webp) right center/auto 100% no-repeat,#0d0a1e}
+.panneau.aube{background:linear-gradient(#0d0a1ecc,#0d0a1e99 45%,#0d0a1ee6),url(images/nuits/aube.webp) center/cover,#0d0a1e}
+.panneau.aube p{text-shadow:0 1px 3px #000,0 0 8px #0d0a1e}
+.panneau.titre p{text-shadow:0 1px 3px #000,0 0 8px #0d0a1e}
 .panneau h2{margin:0 0 6px;font-size:clamp(22px,4.5vw,40px);line-height:1.05;color:var(--lune);text-shadow:3px 3px 0 var(--laque)}
 .panneau p{margin:0 0 14px;font-size:clamp(12px,1.9vw,16px);max-width:46ch}
 button{font:inherit;cursor:pointer;border:0;border-radius:4px}
@@ -126,7 +131,7 @@ footer{max-width:1000px;margin:0 auto;padding:0 16px 24px;font-size:12px;opacity
     <div class="etiquettes" id="etiquettes"></div>
     <div class="calcul" id="calcul" hidden role="dialog" aria-label="Calcul mental"><small>Défi de Hana (touches 1 à 4)</small><div id="cQuestion"></div><div id="cChoix"></div><p id="cRetour" aria-live="polite"></p></div>
     <div class="banniere" id="banniere" hidden><small id="bTheme"></small><span id="bQuestion"></span></div>
-    <div class="panneau" id="panneau">
+    <div class="panneau titre" id="panneau">
       <div>
         <h2 id="pTitre">Toits de lune</h2>
         <p id="pTexte">Kumo, le ninja, traverse la ville de nuit et ramasse des parchemins : ils donnent des mon, la monnaie des ninjas. Tous les deux parchemins, tu gagnes un défi à lancer sur Hana (bouton Défi ou touche E) : touchée, elle reste figée le temps de répondre. Elle t'en lance aussi : saute pour les esquiver, sinon Kumo est sonné un instant. Entre deux nuits, choisis un pouvoir. Au bout de chaque nuit, saute sur la lanterne qui porte la bonne réponse. Avec tes mon, débloque de nouveaux pouvoirs pour les parties suivantes.</p>
@@ -363,7 +368,7 @@ function hud(s){$('hNiveau').textContent=`Nuit ${etat.niveau+1}/${NIVEAUX.length
   $('hRouleaux').textContent=`Parchemins ${s?s.pris:0}/${s?s.nb:0} · ${etat.mon} mon`;
   const duel=!!(s&&s.rival);$('hDefis').hidden=!duel;if(duel)$('hDefis').textContent=`Défis ${s.defis}/3`;
   const bd=document.querySelector('.tactile .defi');bd.hidden=!duel;bd.classList.toggle('vide',!duel||s.defis<1);$('hVies').textContent='♥'.repeat(Math.max(0,etat.vies))+'♡'.repeat(Math.max(0,etat.viesMax-etat.vies))}
-function panneau(titre,texte,bouton,action,choix=false){$('choixRival').hidden=!choix;$('boutique').hidden=!choix;if(choix)majBoutique();$('cartes').hidden=true;$('pBouton').hidden=false;$('pTitre').textContent=titre;$('pTexte').textContent=texte;$('pBouton').textContent=bouton;
+function panneau(titre,texte,bouton,action,choix=false){$('panneau').classList.remove('titre','aube');$('choixRival').hidden=!choix;$('boutique').hidden=!choix;if(choix)majBoutique();$('cartes').hidden=true;$('pBouton').hidden=false;$('pTitre').textContent=titre;$('pTexte').textContent=texte;$('pBouton').textContent=bouton;
   $('panneau').hidden=false;$('pBouton').onclick=()=>{$('panneau').hidden=true;action()};$('pBouton').focus()}
 function record(){try{const r=JSON.parse(localStorage.getItem('tdl-record')||'null');
   $('record').textContent=r?`Ton record : ${r.rouleaux} parchemins, ${r.sceaux??0} sceaux, en ${r.temps} s.`:''}catch(e){}}
@@ -453,6 +458,8 @@ function calcul(niv){const gens=[CALCULS[0],CALCULS[0].concat(CALCULS[1]),CALCUL
 // Pour un vrai multijoueur, il suffira de remplacer le cerveau par les commandes reçues de l'autre joueur.
 class Nuit extends Phaser.Scene{
   constructor(){super('nuit')}
+  // Fonds peints : un par nuit (images/nuits). S'ils manquent, le ciel dessiné en code reste.
+  preload(){this.load.on('loaderror',()=>{});for(let i=1;i<=NIVEAUX.length;i++)if(!this.textures.exists('fond'+i))this.load.image('fond'+i,`images/nuits/nuit${i}.webp`)}
   create(){
     if(!this.textures.exists('ninja')){fabriquerTextures(this);
       for(const cle of ['ninja','rival']){
@@ -462,9 +469,12 @@ class Nuit extends Phaser.Scene{
     const gR=NIVEAUX[etat.niveau].findIndex(l=>l.includes('G')),gC=NIVEAUX[etat.niveau][gR].indexOf('G'),SALLE=22;
     const carte=NIVEAUX[etat.niveau].map((l,r)=>{l=l.padEnd(gC+SALLE,' ');const bloc=r>gR&&l[gC]==='#'?'#':' ';return l.slice(0,gC)+bloc.repeat(SALLE)+l.slice(gC+SALLE)}),L=Math.max(...carte.map(l=>l.length))*16,H=carte.length*16;
     this.carte=carte;this.L=L;
-    this.add.image(0,0,'ciel').setOrigin(0).setScrollFactor(0);
+    const fond='fond'+(etat.niveau+1);
+    if(this.textures.exists(fond)){const f=this.add.image(0,0,fond).setOrigin(0);f.setScrollFactor(Math.max(0,Math.min(1,(f.width-320)/Math.max(1,L-320))),0);
+      this.v1=null}
+    else{this.add.image(0,0,'ciel').setOrigin(0).setScrollFactor(0);
     this.add.image(250,40,'lune').setScrollFactor(0);
-    this.v1=this.add.tileSprite(0,0,320,192,'ville1').setOrigin(0).setScrollFactor(0);
+    this.v1=this.add.tileSprite(0,0,320,192,'ville1').setOrigin(0).setScrollFactor(0)}
     this.v2=this.add.tileSprite(0,0,320,192,'ville2').setOrigin(0).setScrollFactor(0);
     this.sol=this.physics.add.staticGroup();this.rouleaux=this.physics.add.group({allowGravity:false});
     this.lanternes=this.physics.add.group({allowGravity:false});this.clous=this.physics.add.staticGroup();
@@ -621,7 +631,7 @@ class Nuit extends Phaser.Scene{
         localStorage.setItem('tdl-record',JSON.stringify({rouleaux:etat.total,sceaux:etat.sceaux,temps}))}catch(e){}
     record();
     const duel=RIVAUX[niveauRival]?` Duel des sceaux : toi ${etat.sceaux}, Hana ${etat.sceauxRival}.`:'';
-    panneau('Le gardien est vaincu !',`${sceau} Kumo a traversé la ville : ${etat.total} parchemins, ${etat.mon} mon, ${etat.sceaux} sceau${etat.sceaux>1?'x':''} sur ${NIVEAUX.length}, en ${temps} secondes.${duel}`,'Rejouer',()=>{nouvellePartie();this.scene.restart()},true)}
+    panneau('Le gardien est vaincu !',`${sceau} Kumo a traversé la ville : ${etat.total} parchemins, ${etat.mon} mon, ${etat.sceaux} sceau${etat.sceaux>1?'x':''} sur ${NIVEAUX.length}, en ${temps} secondes.${duel}`,'Rejouer',()=>{nouvellePartie();this.scene.restart()},true);$('panneau').classList.add('aube')}
   // Fait réapparaître un ninja sur le premier toit libre à partir de la colonne c0
   teleporter(n,c0){for(let c=c0;c<c0+14;c++)for(let r=2;r<this.carte.length;r++){const ch=this.T(c,r);
       if((ch==='#'||ch==='=')&&this.T(c,r-1)===' '&&this.T(c,r-2)===' '){this.eclat(n.s.x,n.s.y,8);n.s.setPosition(c*16+8,r*16-8);n.s.setVelocity(0,0);
@@ -668,7 +678,7 @@ class Nuit extends Phaser.Scene{
     if(n.invincible>0){n.invincible-=dt;j.setAlpha(Math.floor(t/80)%2?.35:1)}else j.setAlpha(1);
     if(j.y>this.physics.world.bounds.height-40)this.blesse(n,true)}
   update(t,dt){
-    const cam=this.cameras.main;this.v1.tilePositionX=cam.scrollX*.15;this.v2.tilePositionX=cam.scrollX*.35;
+    const cam=this.cameras.main;if(this.v1)this.v1.tilePositionX=cam.scrollX*.15;this.v2.tilePositionX=cam.scrollX*.35;
     if(this.calculEnCours)return;
     if(pv('aimant'))this.rouleaux.getChildren().forEach(o=>{if(!o.active)return;const dx=this.moi.s.x-o.x,dy=this.moi.s.y-o.y,d=Math.hypot(dx,dy);
       if(d<56&&d>1){this.tweens.killTweensOf(o);const p=Math.min(d,dt*.12);o.x+=dx/d*p;o.y+=dy/d*p;o.body.updateFromGameObject()}});
@@ -705,6 +715,8 @@ const jeu=new Phaser.Game({type:Phaser.AUTO,parent:'jeu',width:320,height:192,pi
   physics:{default:'arcade',arcade:{gravity:{y:640}}},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},
   scene:[]});
 $('pBouton').onclick=()=>{$('panneau').hidden=true;bip(1,.01);nouvellePartie();
+  const nTest=+new URLSearchParams(location.search).get('nuit');if(nTest>=1&&nTest<=NIVEAUX.length)etat.niveau=nTest-1; // test : ?nuit=3
+ 
   jeu.scene.add('nuit',Nuit,true);$('jeu').focus?.()};
 window.addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault()});
 }
