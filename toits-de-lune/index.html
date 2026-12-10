@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Toits de lune · Sensei des Maths</title>
-<meta name="description" content="Jeu de plateforme en pixel art : un ninja traverse la ville de nuit, résout des calculs mentaux pour gagner des mon, choisit des pouvoirs et répond à une question de maths de Première en sautant sur la bonne lanterne.">
+<meta name="description" content="Jeu de plateforme en pixel art : un ninja traverse la ville de nuit, ramasse des parchemins, s'envoie des défis de calcul mental avec sa rivale, choisit des pouvoirs et répond à une question de maths de Première en sautant sur la bonne lanterne.">
 <link rel="canonical" href="https://senseidesmaths.com/toits-de-lune/">
 <meta property="og:type" content="website"><meta property="og:locale" content="fr_FR">
-<meta property="og:title" content="Toits de lune · Sensei des Maths"><meta property="og:description" content="Jeu de plateforme en pixel art : un ninja traverse la ville de nuit, résout des calculs mentaux pour gagner des mon, choisit des pouvoirs et répond à une question de maths de Première en sautant sur la bonne lanterne.">
+<meta property="og:title" content="Toits de lune · Sensei des Maths"><meta property="og:description" content="Jeu de plateforme en pixel art : un ninja traverse la ville de nuit, ramasse des parchemins, s'envoie des défis de calcul mental avec sa rivale, choisit des pouvoirs et répond à une question de maths de Première en sautant sur la bonne lanterne.">
 <meta property="og:url" content="https://senseidesmaths.com/toits-de-lune/"><meta property="og:image" content="https://senseidesmaths.com/og.jpg">
 <meta name="theme-color" content="#110d24"><link rel="icon" href="../logo.jpg">
 <script data-goatcounter="https://senseidesmaths.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<meta name="claude:search" content="Toits de lune est un petit jeu de plateforme en pixel art : un ninja court et saute de toit en toit sous la lune, ramasse des parchemins qui cachent des calculs mentaux pour gagner des mon (une monnaie), choisit des pouvoirs entre les nuits, débloque de nouveaux pouvoirs d'une partie à l'autre, évite des lanternes hantées, en course contre une ninja rivale pilotée par l'ordinateur. Quatre nuits dont un combat contre un gardien, une question de maths à chaque fin de nuit, à laquelle on répond en sautant sur la lanterne qui porte la bonne réponse, double saut, commandes clavier et tactiles. Ambiance rétro 16 bits, ville japonaise de nuit.">
+<meta name="claude:search" content="Toits de lune est un petit jeu de plateforme en pixel art : un ninja court et saute de toit en toit sous la lune, ramasse des parchemins pour gagner des mon (une monnaie), s'envoie des défis de calcul mental avec sa rivale, choisit des pouvoirs entre les nuits, débloque de nouveaux pouvoirs d'une partie à l'autre, évite des lanternes hantées, en course contre une ninja rivale pilotée par l'ordinateur. Quatre nuits dont un combat contre un gardien, une question de maths à chaque fin de nuit, à laquelle on répond en sautant sur la lanterne qui porte la bonne réponse, double saut, commandes clavier et tactiles. Ambiance rétro 16 bits, ville japonaise de nuit.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -111,7 +111,7 @@ footer{max-width:1000px;margin:0 auto;padding:0 16px 24px;font-size:12px;opacity
 <header>
   <a class="retour-site" href="../">← Sensei des Maths</a>
   <h1>Toits de lune</h1>
-  <p>Un ninja, quatre nuits, du calcul mental dans chaque parchemin.</p>
+  <p>Un ninja, quatre nuits, des défis de calcul mental contre Hana.</p>
 </header>
 <main class="boitier">
   <div class="ecran">
@@ -124,12 +124,12 @@ footer{max-width:1000px;margin:0 auto;padding:0 16px 24px;font-size:12px;opacity
       <span class="coeurs" id="hVies">♥♥♥</span>
     </div>
     <div class="etiquettes" id="etiquettes"></div>
-    <div class="calcul" id="calcul" hidden role="dialog" aria-label="Calcul mental"><small>Parchemin · calcul mental (touches 1 à 4)</small><div id="cQuestion"></div><div id="cChoix"></div><p id="cRetour" aria-live="polite"></p></div>
+    <div class="calcul" id="calcul" hidden role="dialog" aria-label="Calcul mental"><small>Défi de Hana (touches 1 à 4)</small><div id="cQuestion"></div><div id="cChoix"></div><p id="cRetour" aria-live="polite"></p></div>
     <div class="banniere" id="banniere" hidden><small id="bTheme"></small><span id="bQuestion"></span></div>
     <div class="panneau" id="panneau">
       <div>
         <h2 id="pTitre">Toits de lune</h2>
-        <p id="pTexte">Kumo, le ninja, traverse la ville de nuit. Chaque parchemin cache un calcul mental : réponds juste pour gagner des mon, la monnaie des ninjas. Entre deux nuits, choisis un pouvoir. Au bout de chaque nuit, saute sur la lanterne qui porte la bonne réponse. Avec tes mon, débloque de nouveaux pouvoirs pour les parties suivantes. Duel : chaque calcul juste te donne un défi à lancer sur Hana (bouton Défi ou touche E) ; touchée, elle reste figée le temps de répondre. Elle t'en lance aussi : réponds juste pour le lui renvoyer.</p>
+        <p id="pTexte">Kumo, le ninja, traverse la ville de nuit et ramasse des parchemins : ils donnent des mon, la monnaie des ninjas. Tous les deux parchemins, tu gagnes un défi à lancer sur Hana (bouton Défi ou touche E) : touchée, elle reste figée le temps de répondre. Elle t'en lance aussi : réponds juste au calcul pour le lui renvoyer. Entre deux nuits, choisis un pouvoir. Au bout de chaque nuit, saute sur la lanterne qui porte la bonne réponse. Avec tes mon, débloque de nouveaux pouvoirs pour les parties suivantes.</p>
         <div class="cartes" id="cartes" hidden></div>
         <div class="choixRival" id="choixRival"><span>Rival :</span><button data-r="aucun">aucun</button><button data-r="facile">facile</button><button data-r="moyen">moyen</button><button data-r="difficile">difficile</button></div>
         <div class="boutique" id="boutique"></div>
@@ -358,8 +358,8 @@ majChoixRival();
 const touches={g:false,d:false,s:false,x:false},appuis={s:false,x:false}; // appuis : un tap très court n'est jamais perdu
 const TACTILE=matchMedia('(pointer:coarse)').matches,AIDE_CALCUL=TACTILE?'touche la réponse':'touches 1 à 4';
 const RECHARGE_HANA={facile:[16000,22000],moyen:[11000,16000],difficile:[7000,11000]};
-// Peu de défis de Hana par nuit : chaque parchemin arrête déjà le jeu pour un calcul
-const LANCES_HANA={facile:0,moyen:2,difficile:3};
+// Défis de Hana par nuit : ce sont les seuls calculs pendant la course
+const LANCES_HANA={facile:1,moyen:3,difficile:4};
 function hud(s){$('hNiveau').textContent=`Nuit ${etat.niveau+1}/${NIVEAUX.length}`;
   $('hRouleaux').textContent=`Parchemins ${s?s.pris:0}/${s?s.nb:0} · ${etat.mon} mon`;
   const duel=!!(s&&s.rival);$('hDefis').hidden=!duel;if(duel)$('hDefis').textContent=`Défis ${s.defis}/3`;
@@ -526,10 +526,15 @@ class Nuit extends Phaser.Scene{
     return{s,sauts:0,coyote:0,tampon:0,sautAvant:false,invincible:0,sur:{x,y},surClous:false,dehors:false}}
   bloc(b){const z=this.add.zone(b.c*16+b.w*8,b.r0*16+b.h*8,b.w*16,b.h*16);this.physics.add.existing(z,true);this.sol.add(z)}
   T(c,r){return(this.carte[r]||'')[c]||' '}
-  prendre(o){if(this.calculEnCours||this.fini)return;o.disableBody(true,true);this.pris++;etat.total++;SON.rouleau();hud(this);this.eclat(o.x,o.y,6);this.ouvrirCalcul()}
-  // Le parchemin s'ouvre : le jeu se fige le temps d'un calcul mental. Juste = des mon (plus en série).
+  // Un parchemin ne fige plus le jeu : des mon tout de suite, et un défi tous les deux parchemins
+  prendre(o){if(this.calculEnCours||this.fini)return;o.disableBody(true,true);this.pris++;etat.total++;SON.rouleau();this.eclat(o.x,o.y,6);
+    const gain=Math.round(5*(1+.5*pv('bourse')));etat.mon+=gain;ecrireLS('tdl-mon',banque()+gain);
+    const defi=this.rival&&this.pris%2===0&&this.defis<3;if(defi)this.defis++;hud(this);
+    const t=this.add.text(o.x,o.y-6,'+'+gain+(defi?' +1 défi':''),{fontFamily:'Silkscreen,monospace',fontSize:'8px',color:'#ffd166'}).setOrigin(.5).setDepth(8).setResolution(4);
+    this.tweens.add({targets:t,y:o.y-22,alpha:0,duration:900,onComplete:()=>t.destroy()})}
+  // Défi de Hana : le jeu se fige le temps d'un calcul mental. Juste = des mon (plus en série) et le défi repart vers elle.
   ouvrirCalcul(defi=false){const C=calcul(etat.niveau),box=$('cChoix');this.calculEnCours=true;this.physics.pause();
-    document.querySelector('#calcul small').textContent=defi?`Défi de Hana ! Juste : il repart vers elle (${AIDE_CALCUL})`:`Parchemin · calcul mental (${AIDE_CALCUL})`;
+    document.querySelector('#calcul small').textContent=`Défi de Hana ! Juste : il repart vers elle (${AIDE_CALCUL})`;
     $('cQuestion').textContent=C.q+' = ?';$('cRetour').textContent='';box.textContent='';let fait=false;
     const btns=C.opts.map(o=>{const b=document.createElement('button');b.textContent=o;b.disabled=true;b.classList.add('attente');return b});
     let pret=false;setTimeout(()=>{pret=true;btns.forEach(b=>{if(!fait){b.disabled=false;b.classList.remove('attente')}})},1000); // 1 s pour lire avant de répondre
@@ -537,7 +542,8 @@ class Nuit extends Phaser.Scene{
       if(ok)etat.erreurs=0;else etat.erreurs++;
       const souffle=!ok&&etat.erreurs>=2&&this.rival;if(souffle){this.repit=25000;this.rival.lent=10000;etat.erreurs=0}
       btns.forEach((b,j)=>{b.disabled=true;if(C.opts[j]===C.bonne)b.classList.add('ok');else if(j===i)b.classList.add('ko')});
-      if(defi){$('cRetour').textContent=(ok?'Juste ! Le défi repart vers Hana.':`Raté : ${C.q} = ${C.bonne}. Kumo est sonné un instant.`)+(souffle?' Hana te laisse souffler.':'');
+      if(defi){let gain=0;if(ok){etat.serie++;this.justes++;gain=Math.round((5+Math.min(5,etat.serie-1))*(1+.5*pv('bourse')));etat.mon+=gain;ecrireLS('tdl-mon',banque()+gain)}else etat.serie=0;hud(this);
+        $('cRetour').textContent=(ok?`Juste ! +${gain} mon, le défi repart vers Hana.`:`Raté : ${C.q} = ${C.bonne}. Kumo est sonné un instant.`)+(souffle?' Hana te laisse souffler.':'');
         if(ok){bip(1046,.08);setTimeout(()=>bip(1568,.12),80)}else bip(220,.25,'triangle',110);
         setTimeout(()=>{this.fermerCalcul();if(this.fini)return;if(ok)this.lancer(this.moi,this.rival,true);else{this.moi.gele=1500;SON.aie()}},ok?700:1600);return}
       if(ok&&this.rival&&this.defis<3){this.defis++}
@@ -605,7 +611,7 @@ class Nuit extends Phaser.Scene{
     setTimeout(()=>this.bilan(res),1100)}
   bilan(res){$('banniere').hidden=true;const fin=etat.niveau>=NIVEAUX.length-1,Q=this.Q;
     const sceau=(res==='ok'?'Bonne lanterne, sceau obtenu ! ':res==='rival'?`Hana a sauté la première sur la bonne lanterne : ${Q.bonne}. `:`Pas la bonne lanterne. La bonne réponse : ${Q.bonne}. `)+Q.expl;
-    if(!fin){choixPouvoir(`Nuit ${etat.niveau+1} terminée`,`${sceau} Parchemins : ${this.pris} sur ${this.nb}, dont ${this.justes} calculs justes. ${etat.mon} mon gagnés.`,()=>{etat.niveau++;this.scene.restart()});return}
+    if(!fin){choixPouvoir(`Nuit ${etat.niveau+1} terminée`,`${sceau} Parchemins : ${this.pris} sur ${this.nb}.${this.rival?` Défis de Hana renvoyés : ${this.justes}.`:''} ${etat.mon} mon gagnés.`,()=>{etat.niveau++;this.scene.restart()});return}
     const temps=Math.round((Date.now()-etat.debut)/1000);
     try{const r=JSON.parse(localStorage.getItem('tdl-record')||'null'),rs=r?(r.sceaux??0):-1;
       if(!r||etat.sceaux>rs||(etat.sceaux===rs&&(etat.total>r.rouleaux||(etat.total===r.rouleaux&&temps<r.temps))))
