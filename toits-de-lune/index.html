@@ -139,7 +139,7 @@ footer{max-width:1000px;margin:0 auto;padding:0 16px 24px;font-size:12px;opacity
     <div class="panneau titre" id="panneau">
       <div>
         <h2 id="pTitre">Toits de lune</h2>
-        <p id="pTexte">Kumo, le ninja, traverse la ville de nuit et ramasse des parchemins : ils donnent des mon, la monnaie des ninjas. Tous les deux parchemins, tu gagnes un défi à lancer sur Hana (bouton Défi ou touche E) : touchée, elle reste figée le temps de répondre. Elle t'en lance aussi : saute pour les esquiver, sinon Kumo est sonné un instant. Entre deux nuits, choisis un pouvoir. Au bout de chaque nuit, saute sur la lanterne qui porte la bonne réponse. Avec tes mon, débloque de nouveaux pouvoirs pour les parties suivantes.</p>
+        <p id="pTexte">Kumo, le ninja, traverse la ville de nuit et ramasse des parchemins : ils donnent des mon, la monnaie des ninjas. Sur le chemin, attrape la lanterne bleue qui porte la bonne réponse : mon en bonus, série et un défi de plus. Tous les deux parchemins, tu gagnes aussi un défi à lancer sur Hana (bouton Défi ou touche E) : touchée, elle reste figée le temps de répondre. Elle t'en lance aussi : saute pour les esquiver, sinon Kumo est sonné un instant. Entre deux nuits, choisis un pouvoir. Au bout de chaque nuit, saute sur la lanterne qui porte la bonne réponse. Avec tes mon, débloque de nouveaux pouvoirs pour les parties suivantes.</p>
         <div class="cartes" id="cartes" hidden></div>
         <div class="choixRival" id="choixRival"><span>Rival :</span><button data-r="aucun">aucun</button><button data-r="facile">facile</button><button data-r="moyen">moyen</button><button data-r="difficile">difficile</button></div>
         <div class="boutique" id="boutique"></div>
@@ -529,6 +529,18 @@ class Nuit extends Phaser.Scene{
       if(this.boss)this.physics.add.overlap(s,this.boss,()=>this.toucheBoss(n))}
     this.repit=4000;
     this.physics.add.overlap(this.moi.s,this.rouleaux,(a,o)=>this.prendre(o));
+    // Mini-défis en course : une question flotte au-dessus du chemin, on attrape la bonne lanterne sans s'arrêter
+    this.minis=this.physics.add.group({allowGravity:false});
+    if(!this.boss)[.3,.65].forEach(f=>{for(let c=Math.floor(gC*f);c<Math.floor(gC*f)+14;c++){const r=this.solLibre(c);
+      if(r<0||this.solLibre(c+3)!==r||this.T(c,r-3)!==' '||this.T(c+3,r-3)!==' ')continue;
+      const C=calcul(etat.niveau),opts=melanger([C.bonne,C.opts.find(o=>o!==C.bonne)]),y=r*16-30;
+      const q=this.add.text(c*16+32,y-20,C.q+' = ?',{fontFamily:'Silkscreen,monospace',fontSize:'8px',color:'#ffe9a8',backgroundColor:'#0d0a1e',padding:{x:3,y:1}}).setOrigin(.5).setDepth(8).setResolution(4);
+      const g={q,lants:[],fait:false,bonne:C.bonne};
+      opts.forEach((o,i)=>{const x=(c+3*i)*16+8,l=this.minis.create(x,y,'lanterne').play('vole').setTint(0xc4ecff).setDepth(5);l.body.setSize(14,14);
+        const lab=this.add.text(x,y+12,o,{fontFamily:'Silkscreen,monospace',fontSize:'8px',color:'#ffffff',backgroundColor:'#1b2547',padding:{x:2,y:0}}).setOrigin(.5,0).setDepth(8).setResolution(4);
+        l.setData({g,txt:o,lab});g.lants.push(l);this.tweens.add({targets:[l,lab],y:'-=3',duration:600,yoyo:true,repeat:-1,ease:'Sine.inOut',delay:i*150})});
+      break}});
+    this.physics.add.overlap(this.moi.s,this.minis,(a,l)=>this.miniChoix(l));
     if(this.rival){this.physics.add.overlap(this.rival.s,this.vols,(a,v)=>{if(v.getData('cible')===this.rival)this.toucheHana(v)});
       this.physics.add.overlap(this.moi.s,this.vols,(a,v)=>{if(v.getData('cible')===this.moi)this.toucheMoi(v)})}
     this.physics.add.collider(this.feux,this.sol,f=>f.destroy());
@@ -541,6 +553,20 @@ class Nuit extends Phaser.Scene{
     return{s,sauts:0,coyote:0,tampon:0,sautAvant:false,invincible:0,sur:{x,y},surClous:false,dehors:false}}
   bloc(b){const z=this.add.zone(b.c*16+b.w*8,b.r0*16+b.h*8,b.w*16,b.h*16);this.physics.add.existing(z,true);this.sol.add(z)}
   T(c,r){return(this.carte[r]||'')[c]||' '}
+  // Premier toit libre (deux cases vides au-dessus) dans la colonne c, sinon -1
+  solLibre(c){for(let r=2;r<this.carte.length;r++){const ch=this.T(c,r);if((ch==='#'||ch==='=')&&this.T(c,r-1)===' '&&this.T(c,r-2)===' ')return r}return -1}
+  miniChoix(l){const g=l.getData('g');if(!g||g.fait||this.fini)return;g.fait=true;const ok=l.getData('txt')===g.bonne;
+    g.lants.forEach(x=>{const b=x.getData('txt')===g.bonne,lab=x.getData('lab');x.body.enable=false;this.tweens.killTweensOf([x,lab]);
+      x.setTint(b?0x66ff99:0xff5555);lab.setColor(b?'#59d993':'#ff8a9a');if(!b&&x!==l)x.setAlpha(.4);
+      this.tweens.add({targets:[x,lab],alpha:0,delay:1000,duration:400,onComplete:()=>{x.destroy();lab.destroy()}})});
+    this.tweens.add({targets:g.q,alpha:0,delay:1000,duration:400,onComplete:()=>g.q.destroy()});
+    let msg;
+    if(ok){etat.serie++;this.justes++;const gain=Math.round((5+Math.min(5,etat.serie-1))*(1+.5*pv('bourse')));etat.mon+=gain;ecrireLS('tdl-mon',banque()+gain);
+      const defi=this.rival&&this.defis<3;if(defi)this.defis++;this.eclat(l.x,l.y,12);bip(1046,.08);setTimeout(()=>bip(1568,.12),80);
+      msg=`Juste ! +${gain}`+(etat.serie>1?` · série ${etat.serie}`:'')+(defi?' · +1 défi':'')}
+    else{etat.serie=0;SON.aie();this.moi.gele=600;this.moi.s.setVelocityX(0);msg=`Raté : ${g.bonne}`}
+    hud(this);const t=this.add.text(l.x,l.y-28,msg,{fontFamily:'Silkscreen,monospace',fontSize:'8px',color:ok?'#59d993':'#ff8a9a',backgroundColor:'#0d0a1e',padding:{x:2,y:1}}).setOrigin(.5).setDepth(9).setResolution(4);
+    this.tweens.add({targets:t,y:t.y-14,alpha:0,delay:700,duration:700,onComplete:()=>t.destroy()})}
   // Un parchemin ne fige plus le jeu : des mon tout de suite, et un défi tous les deux parchemins
   prendre(o){if(this.calculEnCours||this.fini)return;o.disableBody(true,true);this.pris++;etat.total++;SON.rouleau();this.eclat(o.x,o.y,6);
     const gain=Math.round(5*(1+.5*pv('bourse')));etat.mon+=gain;ecrireLS('tdl-mon',banque()+gain);
