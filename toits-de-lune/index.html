@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Toits de lune · Sensei des Maths</title>
-<meta name="description" content="Jeu de plateforme en pixel art : un ninja traverse la ville de nuit, ramasse des parchemins, s'envoie des défis avec sa rivale, choisit des pouvoirs et répond à une question de maths de Première en sautant sur la bonne lanterne.">
+<meta name="description" content="Jeu de plateforme en pixel art : un ninja traverse la ville de nuit, ramasse des parchemins, s'envoie des défis avec sa rivale, choisit des pouvoirs et répond à des questions de maths de Première (chapitre au choix) en sautant sur la bonne lanterne. Avec un défi du jour.">
 <link rel="canonical" href="https://senseidesmaths.com/toits-de-lune/">
 <meta property="og:type" content="website"><meta property="og:locale" content="fr_FR">
-<meta property="og:title" content="Toits de lune · Sensei des Maths"><meta property="og:description" content="Jeu de plateforme en pixel art : un ninja traverse la ville de nuit, ramasse des parchemins, s'envoie des défis avec sa rivale, choisit des pouvoirs et répond à une question de maths de Première en sautant sur la bonne lanterne.">
+<meta property="og:title" content="Toits de lune · Sensei des Maths"><meta property="og:description" content="Jeu de plateforme en pixel art : un ninja traverse la ville de nuit, ramasse des parchemins, s'envoie des défis avec sa rivale, choisit des pouvoirs et répond à des questions de maths de Première (chapitre au choix) en sautant sur la bonne lanterne. Avec un défi du jour.">
 <meta property="og:url" content="https://senseidesmaths.com/toits-de-lune/"><meta property="og:image" content="https://senseidesmaths.com/toits-de-lune/images/partage.jpg">
 <meta property="og:image:width" content="1080"><meta property="og:image:height" content="1080"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#110d24"><link rel="icon" href="../logo.jpg">
@@ -89,8 +89,14 @@ body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 @media(max-width:600px){.etiquettes{inset:6px}.banniere{top:auto;bottom:calc(100% + 8px);width:100%}}
 .choixRival{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin:0 0 14px;font-size:13px}
 .choixRival[hidden]{display:none}
+.go.jour{background:var(--case);color:var(--lune);box-shadow:0 4px 0 #0b0818;font-size:15px;margin:0 0 0 8px}
+.go.jour[hidden]{display:none}
+.boutons{margin:0 0 14px}
+.recap{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;margin:0 auto 12px;padding:8px 10px;max-width:62ch;max-height:32vh;overflow:auto;text-align:left;font-size:12px;line-height:1.35;background:#0d0a1ecc;border:1px solid var(--laque);border-radius:4px}
+.recap[hidden]{display:none}.recap>b{color:var(--lune)}.recap div{margin:5px 0}.recap div small{display:block;opacity:.8}
 .choixRival button{background:var(--case);color:var(--ink);padding:6px 10px;min-height:36px;font-size:13px}
 .choixRival button[aria-pressed=true]{background:#3d7bff;color:#fff}
+.choixRival i{display:inline-block;width:24px;height:22px;background-size:192px 22px;image-rendering:pixelated;vertical-align:middle;margin:-4px 4px -4px -2px}
 .panneau{display:flex;overflow:auto}.panneau>div{margin:auto}
 .cartes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 12px}
 .cartes[hidden],.boutique[hidden]{display:none}
@@ -121,13 +127,13 @@ footer{max-width:1000px;margin:0 auto;padding:0 16px 24px;font-size:12px;opacity
 <header>
   <a class="retour-site" href="../">← Sensei des Maths</a>
   <h1>Toits de lune</h1>
-  <p>Un ninja, quatre nuits, une course de défis contre Hana.</p>
+  <p>Un ninja, cinq nuits, des lanternes à réponses et une course de défis contre Hana.</p>
 </header>
 <main class="boitier">
   <div class="ecran">
     <div id="jeu"></div>
     <div class="hud" aria-live="polite">
-      <span id="hNiveau">Nuit 1/4</span>
+      <span id="hNiveau">Nuit 1/5</span>
       <span id="hRouleaux">Parchemins 0/0</span>
       <span id="hDefis" hidden></span>
       <span id="hBoss" hidden></span>
@@ -139,11 +145,15 @@ footer{max-width:1000px;margin:0 auto;padding:0 16px 24px;font-size:12px;opacity
     <div class="panneau titre" id="panneau">
       <div>
         <h2 id="pTitre">Toits de lune</h2>
-        <p id="pTexte">Kumo, le ninja, traverse la ville de nuit et ramasse des parchemins : ils donnent des mon, la monnaie des ninjas. Sur le chemin, attrape la lanterne bleue qui porte la bonne réponse : mon en bonus, série et un défi de plus. Tous les deux parchemins, tu gagnes aussi un défi à lancer sur Hana (bouton Défi ou touche E) : touchée, elle reste figée le temps de répondre. Elle t'en lance aussi : saute pour les esquiver, sinon Kumo est sonné un instant. Entre deux nuits, choisis un pouvoir. Au bout de chaque nuit, saute sur la lanterne qui porte la bonne réponse. Avec tes mon, débloque de nouveaux pouvoirs pour les parties suivantes.</p>
+        <p id="pTexte">Choisis ton ninja : il traverse cinq nuits sur les toits. Au milieu et au bout de chaque nuit, une porte : saute sur la lanterne qui porte la bonne réponse. Ramasse des parchemins (des mon), lance des défis à Hana (bouton Défi ou touche E) et esquive les siens. Les questions s'adaptent à toi : elles deviennent plus dures quand tu enchaînes les bonnes réponses. Choisis ton chapitre, ou tente le défi du jour : le même pour tout le monde.</p>
+        <div class="boutons"><button class="go" id="pBouton">Jouer</button><button class="go jour" id="bJour">Défi du jour</button><button class="go jour" id="pPartage" hidden>Partager mon score</button></div>
+        <div class="recap" id="recap" hidden></div>
         <div class="cartes" id="cartes" hidden></div>
+        <div class="choixRival" id="choixChap"><span>Chapitre :</span><button data-c="prog">parcours</button><button data-c="auto">automatismes</button><button data-c="deg">second degré</button><button data-c="der">dérivation</button><button data-c="sui">suites</button><button data-c="prob">probabilités</button><button data-c="fon">fonctions et exp</button><button data-c="tout">tout</button></div>
         <div class="choixRival" id="choixRival"><span>Rival :</span><button data-r="aucun">aucun</button><button data-r="facile">facile</button><button data-r="moyen">moyen</button><button data-r="difficile">difficile</button></div>
+        <div class="choixRival" id="choixNinja"><span>Ninja :</span><button data-n="kumo">Kumo</button><button data-n="momo">Momo</button><button data-n="yoru">Yoru</button><button data-n="kitsu">Kitsu</button></div>
         <div class="boutique" id="boutique"></div>
-        <button class="go" id="pBouton">Jouer</button>
+        
       </div>
     </div>
   </div>
@@ -190,6 +200,8 @@ const LANTERNE=[
 const ROULEAU=[
 "................","................","...kkkkkkkkkk...","..kRppppppppRk..","..kRpkkpkkppRk..",
 "..kRppppppppRk..","..kRpkpkkkppRk..","..kRppppppppRk..","...kkkkkkkkkk...","................"];
+// Variante de la tête : l'écharpe flotte à l'horizontale (course, saut)
+const TETE_B=TETE.map((l,i)=>i===4?'rrRk'+l.slice(4):i===5?'...k'+l.slice(4):l);
 const CLOUS=["","","","","","","","","","......k.........",".....kgk....k...","....kgGgk..kgk..","...kgGGGgkkgGgk.","..kgGGGGGgkGGGgk","kkkkkkkkkkkkkkkk","GGGGGGGGGGGGGGGG"];
 
 function toile(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
@@ -198,11 +210,11 @@ function peindre(ctx,lignes,ox,oy,pal=PAL){lignes.forEach((l,y)=>{for(let x=0;x<
 function fabriquerTextures(scene){
   const T=scene.textures;
   // Ninja : 8 images (debout×2, course×4, saut, chute)
-  const poses=[['debout',0],['debout',1],['c1',0],['c2',1],['c3',0],['c2',1],['saut',0],['c1',0]];
+  const poses=[['debout',0,TETE],['debout',1,TETE],['c1',0,TETE],['c2',1,TETE_B],['c3',0,TETE],['c2',1,TETE_B],['saut',0,TETE_B],['c1',0,TETE_B]];
   let c,x;
   for(const [cle,pal] of [['ninja',PAL],['rival',{...PAL,n:'#cfc9e6',m:'#f4f0ff',r:'#3d7bff',R:'#1f4bb3'}]]){
     c=toile(16*poses.length,16);x=c.getContext('2d');
-    poses.forEach(([j,dy],i)=>peindre(x,TETE.concat(JAMBES[j]),i*16,dy,pal));
+    poses.forEach(([j,dy,tete],i)=>peindre(x,tete.concat(JAMBES[j]),i*16,dy,pal));
     T.addSpriteSheet(cle,c,{frameWidth:16,frameHeight:16})}
   c=toile(6,7);x=c.getContext('2d');x.fillStyle='#3d7bff';for(let i=0;i<4;i++)x.fillRect(i,i,1,7-2*i);T.addCanvas('fleche',c);
   // Lanterne : 2 images (la seconde décalée, pompon qui bouge)
@@ -213,15 +225,34 @@ function fabriquerTextures(scene){
   c=toile(16,16);peindre(c.getContext('2d'),CLOUS,0,0);T.addCanvas('clous',c);
   // Tuiles de toit : dessus (tuiles bleues) et dessous (mur de bois et plâtre)
   c=toile(16,16);x=c.getContext('2d');
-  x.fillStyle='#2a3a66';x.fillRect(0,0,16,16);x.fillStyle='#3f5794';x.fillRect(0,0,16,3);
-  x.fillStyle='#7f9ad6';x.fillRect(0,0,16,1);x.fillStyle='#1b2547';
-  for(let i=0;i<16;i+=4){x.fillRect(i,3,1,13)}for(let y=7;y<16;y+=4){x.fillRect(0,y,16,1)}
-  x.fillStyle='#4a64a8';for(let i=1;i<16;i+=4){x.fillRect(i,4,2,1);x.fillRect(i,8,2,1);x.fillRect(i,12,2,1)}
+  const px=(col,a,b,w=1,h=1)=>{x.fillStyle=col;x.fillRect(a,b,w,h)};
+  px('#22305a',0,0,16,16);px('#9fb5ea',0,0,16,1);px('#5b78c0',0,1,16,1);px('#3f5794',0,2,16,1);px('#141c38',0,3,16,1);
+  for(let i=0;i<16;i+=4)for(let y=4;y<16;y+=4){px('#2f4378',i,y,1,3);px('#5b78c0',i+1,y,1,3);px('#3f5794',i+2,y,1,3);px('#141c38',i+3,y,1,4);
+    px('#8fa8e0',i+1,y,2,1);px('#141c38',i,y+3,3,1)}
   T.addCanvas('toit',c);
+  // Bout d'avant-toit relevé (posé hors de la tuile, décor seulement)
+  c=toile(8,6);peindre(c.getContext('2d'),["k.......","lk......","llkkkkkk",".lbbbbbb","..kddddd","...kkkkk"],0,0,{k:'#141c38',l:'#9fb5ea',b:'#5b78c0',d:'#2f4378'});T.addCanvas('avant',c);
+  c=toile(16,5);peindre(c.getContext('2d'),[".wwwwwwwwwwwwww.","wwwwwwwwwwwwwwww","wcwwwcwwwwcwwwcw","w.c..w...c.w..w.","..........w....."],0,0,{w:'#f4f6ff',c:'#b9c8ee'});T.addCanvas('neige',c);
   c=toile(16,16);x=c.getContext('2d');
   x.fillStyle='#d9cfb8';x.fillRect(0,0,16,16);x.fillStyle='#4a2f2a';x.fillRect(0,0,16,2);x.fillRect(0,0,2,16);
   x.fillRect(0,8,16,1);x.fillStyle='#b8ab90';x.fillRect(2,2,14,1);x.fillRect(9,9,1,7);
   T.addCanvas('mur',c);
+  c=toile(16,16);x=c.getContext('2d');x.drawImage(T.get('mur').getSourceImage(),0,0);
+  x.fillStyle='#4a2f2a';x.fillRect(4,4,8,7);x.fillStyle='#ffcf6a';x.fillRect(5,5,6,5);x.fillStyle='#ffe9a8';x.fillRect(5,5,2,2);
+  x.fillStyle='#c98f3a';x.fillRect(8,5,1,5);x.fillRect(5,7,6,1);T.addCanvas('fenetre',c);
+  // Porte du milieu (16×48) : deux montants, un shoji et un sceau rouge
+  c=toile(16,48);x=c.getContext('2d');
+  x.fillStyle='#3d2216';x.fillRect(1,0,4,48);x.fillRect(11,0,4,48);x.fillRect(0,0,16,4);x.fillStyle='#a8643a';x.fillRect(2,0,2,48);x.fillRect(12,0,2,48);x.fillRect(0,1,16,1);
+  x.fillStyle='#f4e3b5';x.fillRect(5,6,6,40);x.fillStyle='#c9b68a';for(let y=12;y<46;y+=8)x.fillRect(5,y,6,1);x.fillRect(8,6,1,40);
+  x.fillStyle='#e0393e';x.fillRect(6,22,4,6);x.fillRect(5,23,6,4);x.fillStyle='#ffd166';x.fillRect(7,24,2,2);T.addCanvas('barriere',c);
+  // Halo de lanterne (tramé, façon pixel art)
+  c=toile(24,24);x=c.getContext('2d');
+  for(let j=0;j<24;j++)for(let i=0;i<24;i++){const r=Math.hypot(i-11.5,j-11.5)/12;if(r>=1||(r>.6&&(i+j)%2))continue;
+    x.fillStyle=`rgba(255,196,110,${((1-r)**1.5*.7).toFixed(2)})`;x.fillRect(i,j,1,1)}
+  T.addCanvas('halo',c);
+  for(const [cle,w,h,l] of [['petale',3,2,["pP.",".pP"]],['flocon',2,2,["ww","ww"]],['feufollet',3,3,[".b.","bwb",".b."]],
+    ['scintille',3,3,[".w.","wyw",".w."]],['braise',2,2,["oy","Oo"]],['poussiere',3,3,[".g.","ggg",".g."]]]){
+    c=toile(w,h);peindre(c.getContext('2d'),l,0,0,{p:'#ffb7d0',P:'#ff8fb8',w:'#f4f6ff',b:'#8ff0ff',y:'#ffe9a8',o:'#ff8a3d',O:'#b8461a',g:'#c9c2e6'});T.addCanvas(cle,c)}
   c=toile(16,16);x=c.getContext('2d');
   x.fillStyle='#6b3d26';x.fillRect(0,0,16,4);x.fillStyle='#a8643a';x.fillRect(0,0,16,1);
   x.fillStyle='#3d2216';x.fillRect(0,3,16,1);x.fillRect(2,4,2,3);x.fillRect(12,4,2,3);
@@ -301,6 +332,18 @@ const NIVEAUX=[[
 "#####  ^^^^^^^^^^^^^^^#####^^^^^^^^^^^######^^^^^^^^^^^^^^^###^^^^^^^^^^^^^^^^####",
 "################################################################################"],[
 "",
+"                o                    ###             #   o",
+"               ###                # o###             #  ###",
+"            #o ###                #  ###             #o ###",
+"            #  ###                #o ###             #  ###",
+"            # o###                #  ###   o o       #  ###",
+"            #  ###       o        #  ###   ====      #  ###  o     o",
+"               ###            e      ###                ###     e",
+"   P           ###                   ###                ###           G",
+"########################   #################################################",
+"########################   #################################################",
+"########################   #################################################"],[
+"",
 "",
 "",
 "",
@@ -312,6 +355,10 @@ const NIVEAUX=[[
 "################################",
 "################################",
 "################################"]];
+
+// Porte à lanternes au milieu de chaque nuit (sauf le gardien) : [colonne, rangée du sol]
+const MILIEUX=[[36,9],[40,6],[44,6],[48,9],null],LARG_M=20;
+const FONDS=['nuit1','nuit2','nuit3','nuit5','nuit4'];
 
 // ---------- Son 8 bits ----------
 let audio=null,sonOn=true;
@@ -325,17 +372,46 @@ const SON={saut:()=>bip(330,.12,'square',660),double:()=>bip(500,.12,'square',90
   rouleau:()=>{bip(880,.08);setTimeout(()=>bip(1320,.1),70)},ecrase:()=>bip(220,.18,'triangle',60,.15),
   aie:()=>bip(160,.35,'sawtooth',50,.1),feu:()=>bip(300,.15,'triangle',120,.06),gagne:()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>bip(f,.16,'square',0,.07),i*110))};
 
+// Musique : une boucle par nuit. Chaque caractère est un pas (double croche) : '.' silence, sinon un degré de GAMME.
+const GAMME=[0,2,3,7,8,12,14,15,19,20,24,26,27];
+const MUSIQUES=[
+ {bpm:92,base:220,mel:'4.3.4.5.3...2...0.2.3.4.2.1.0...',basse:'0.......0.......3.......2.......'},
+ {bpm:84,base:196,mel:'7...6.5.4...3...4.5.6.5.4.3.2...',basse:'0.......2.......3.......0.......'},
+ {bpm:100,base:207.65,mel:'0.1.0.4.3...1...0.1.0.5.4.3.1...',basse:'0...0...1...1...0...0...3...2...'},
+ {bpm:112,base:233.08,mel:'4.5.7.5.4.5.3.2.4.5.7.8.7.5.4...',basse:'0...3...2...4...0...3...4...2...'},
+ {bpm:132,base:196,mel:'0.0.3.0.4.0.3.2.0.0.3.0.5.4.3.1.',basse:'0.0.0.0.1.1.1.1.0.0.0.0.3.3.2.2.'}];
+const musique={timer:null,gain:null,
+  jouer(n){this.stop();if(!sonOn)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+    this.M=MUSIQUES[Math.min(n,MUSIQUES.length-1)];this.gain=audio.createGain();this.gain.gain.value=.035;this.gain.connect(audio.destination);
+    this.pas=0;this.t=audio.currentTime+.15;this.timer=setInterval(()=>this.avancer(),60)},
+  avancer(){const M=this.M,d=60/M.bpm/4;
+    while(this.t<audio.currentTime+.25){const i=this.pas%32,m=M.mel[i],b=M.basse[i],f=k=>M.base*2**(GAMME[+('0x'+k)]/12);
+      if(m&&m!=='.')this.note(f(m)*2,d*1.7,'square',.55);
+      if(b&&b!=='.')this.note(f(b)/2,d*3.2,'triangle',1);
+      if(i%8===4)this.note(110,.05,'square',.18);
+      this.t+=d;this.pas++}},
+  note(f,d,type,v){const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=f;
+    g.gain.setValueAtTime(v,this.t);g.gain.exponentialRampToValueAtTime(.001,this.t+d);o.connect(g).connect(this.gain);o.start(this.t);o.stop(this.t+d+.02)},
+  stop(){clearInterval(this.timer);this.timer=null;const g=this.gain;this.gain=null;
+    if(g){try{g.gain.setTargetAtTime(0,audio.currentTime,.08)}catch(e){}setTimeout(()=>g.disconnect(),500)}}};
+
 // ---------- Interface HTML ----------
 const $=id=>document.getElementById(id);
-const etat={niveau:0,vies:3,viesMax:3,total:0,sceaux:0,sceauxRival:0,mon:0,serie:0,erreurs:0,pouvoirs:{},debut:0};
+const etat={niveau:0,vies:3,viesMax:3,total:0,sceaux:0,sceauxRival:0,mon:0,serie:0,erreurs:0,pouvoirs:{},debut:0,jour:null,bonnes:0,questions:0,ratees:[],vues:new Set(),palier:1,suiteQ:0};
 const lireLS=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},ecrireLS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const banque=()=>lireLS('tdl-mon',0),debloques=()=>lireLS('tdl-debloques',[]),pv=k=>etat.pouvoirs[k]||0;
-function nouvellePartie(){const vm=debloques().includes('coeurDepart')?4:3;
-  Object.assign(etat,{niveau:0,vies:vm,viesMax:vm,total:0,sceaux:0,sceauxRival:0,mon:0,serie:0,erreurs:0,pouvoirs:{},debut:Date.now()})}
+// jour : défi du jour (mêmes questions pour tous, 3 cœurs, pouvoirs de base, Hana en moyen)
+function nouvellePartie(jour=null){const vm=!jour&&debloques().includes('coeurDepart')?4:3;niveauRival=jour?'moyen':rivalChoisi;
+  Object.assign(etat,{niveau:0,vies:vm,viesMax:vm,total:0,sceaux:0,sceauxRival:0,mon:0,serie:0,erreurs:0,pouvoirs:{},debut:Date.now(),jour,bonnes:0,questions:0,ratees:[],vues:new Set(),palier:1,suiteQ:0})}
+const aujourdhui=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+// Score du défi du jour : 100 par bonne lanterne, 10 par parchemin, bonus de vitesse
+const scoreJour=temps=>etat.bonnes*100+etat.total*10+Math.max(0,600-temps);
+function majJour(){const r=lireLS('tdl-jour',null),b=$('bJour');
+  b.textContent=r&&r.date===aujourdhui()?`Défi du jour · ton score : ${r.score}`:'Défi du jour';}
 // Pouvoirs : un au choix entre deux nuits (sur 3 tirés au sort). Ceux qui ont un prix se débloquent avec les mon.
 const POUVOIRS={
  coeur:{nom:'Cœur de jade',txt:'+1 cœur, tout de suite.',cumul:true},
- vent:{nom:'Pieds de vent',txt:'Kumo court 15 % plus vite.',cumul:true},
+ vent:{nom:'Pieds de vent',txt:'Tu cours 15 % plus vite.',cumul:true},
  bourse:{nom:"Bourse d'or",txt:'+50 % de mon par parchemin.',cumul:true},
  triple:{nom:'Triple saut',txt:'Un saut de plus en l\u2019air.',prix:60},
  aimant:{nom:'Aimant',txt:'Les parchemins proches viennent à toi.',prix:80},
@@ -352,33 +428,53 @@ function majBoutique(){const b=$('boutique'),d=debloques(),m=banque();b.textCont
     bt.onclick=()=>{if(banque()<P.prix||debloques().includes(cle))return;ecrireLS('tdl-mon',banque()-P.prix);ecrireLS('tdl-debloques',[...debloques(),cle]);
       bip(1046,.08);setTimeout(()=>bip(1568,.12),80);majBoutique()};box.appendChild(bt)}}
 function choixPouvoir(titre,texte,suite){const d=debloques();
-  const pool=Object.keys(POUVOIRS).filter(k=>(!POUVOIRS[k].prix||d.includes(k))&&(POUVOIRS[k].cumul||!pv(k)));
+  const pool=Object.keys(POUVOIRS).filter(k=>(!POUVOIRS[k].prix||(!etat.jour&&d.includes(k)))&&(POUVOIRS[k].cumul||!pv(k)));
+  if(etat.jour)RND=graine(etat.jour+'|pouvoir|'+etat.niveau);const tirage=melanger(pool).slice(0,3);RND=null;
   panneau(titre,texte+' Choisis un pouvoir pour la suite :','',()=>{});$('pBouton').hidden=true;
   const c=$('cartes');c.textContent='';c.hidden=false;
-  melanger(pool).slice(0,3).forEach(k=>{const P=POUVOIRS[k],n=pv(k),b=carte(P.nom+(n?` (niv. ${n+1})`:''),P.txt);
+  tirage.forEach(k=>{const P=POUVOIRS[k],n=pv(k),b=carte(P.nom+(n?` (niv. ${n+1})`:''),P.txt);
     b.onclick=()=>{etat.pouvoirs[k]=n+1;if(k==='coeur'){etat.viesMax++;etat.vies++}SON.gagne();$('panneau').hidden=true;c.hidden=true;suite()};c.appendChild(b)});
   c.querySelector('button').focus()}
 // Rival piloté par l'ordinateur : vitesse, temps de réflexion (ms) et probabilité de bonne réponse
 const RIVAUX={aucun:null,facile:{vit:.82,pense:[8000,11000],juste:.5},moyen:{vit:.92,pense:[5000,8000],juste:.7},difficile:{vit:1,pense:[3000,5000],juste:.9}};
-let niveauRival='moyen';try{if(localStorage.getItem('tdl-rival')in RIVAUX)niveauRival=localStorage.getItem('tdl-rival')}catch(e){}
-function majChoixRival(){document.querySelectorAll('#choixRival button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===niveauRival))}
-document.querySelectorAll('#choixRival button').forEach(b=>b.onclick=()=>{niveauRival=b.dataset.r;majChoixRival();try{localStorage.setItem('tdl-rival',niveauRival)}catch(e){}});
+const CHAPITRES={prog:'parcours',auto:0,deg:1,der:2,sui:3,prob:4,fon:5,tout:'tout'};
+let chapitre='prog';try{if(localStorage.getItem('tdl-chap')in CHAPITRES)chapitre=localStorage.getItem('tdl-chap')}catch(e){}
+let rivalChoisi='moyen';try{if(localStorage.getItem('tdl-rival')in RIVAUX)rivalChoisi=localStorage.getItem('tdl-rival')}catch(e){}
+let niveauRival=rivalChoisi;
+function majChoixRival(){document.querySelectorAll('#choixRival button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===rivalChoisi));
+  document.querySelectorAll('#choixChap button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===chapitre))}
+document.querySelectorAll('#choixRival button').forEach(b=>b.onclick=()=>{rivalChoisi=niveauRival=b.dataset.r;majChoixRival();try{localStorage.setItem('tdl-rival',rivalChoisi)}catch(e){}});
+document.querySelectorAll('#choixChap button').forEach(b=>b.onclick=()=>{chapitre=b.dataset.c;majChoixRival();try{localStorage.setItem('tdl-chap',chapitre)}catch(e){}});
 majChoixRival();
+// Ninja joué : Kumo (dessiné en code) ou un des trois persos en images (24×22 : repos×2, course×4, saut, chute)
+const PERSOS={kumo:{nom:'Kumo'},momo:{nom:'Momo',img:'data:image/png;base64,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'},yoru:{nom:'Yoru',img:'data:image/png;base64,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'},kitsu:{nom:'Kitsu',img:'data:image/png;base64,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'}};
+let ninja='kumo';try{if(localStorage.getItem('tdl-ninja')in PERSOS)ninja=localStorage.getItem('tdl-ninja')}catch(e){}
+const nomNinja=()=>PERSOS[ninja].nom;
+function majNinja(){document.querySelectorAll('#choixNinja button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===ninja))}
+document.querySelectorAll('#choixNinja button').forEach(b=>{const P=PERSOS[b.dataset.n];if(P.img){const i=document.createElement('i');i.style.backgroundImage=`url(${P.img})`;b.prepend(i)}
+  b.onclick=()=>{ninja=b.dataset.n;majNinja();try{localStorage.setItem('tdl-ninja',ninja)}catch(e){}}});
+majNinja();
 const touches={g:false,d:false,s:false,x:false},appuis={s:false,x:false}; // appuis : un tap très court n'est jamais perdu
 const TACTILE=matchMedia('(pointer:coarse)').matches,AIDE_CALCUL=TACTILE?'touche la réponse':'touches 1 à 4';
 const RECHARGE_HANA={facile:[16000,22000],moyen:[11000,16000],difficile:[7000,11000]};
 // Défis de Hana par nuit (chacun sonne Kumo un instant)
 const LANCES_HANA={facile:1,moyen:3,difficile:4};
-function hud(s){$('hNiveau').textContent=`Nuit ${etat.niveau+1}/${NIVEAUX.length}`;
+function hud(s){$('hNiveau').textContent=`Nuit ${etat.niveau+1}/${NIVEAUX.length}`+(etat.jour?' · défi du jour':'');
   $('hRouleaux').textContent=`Parchemins ${s?s.pris:0}/${s?s.nb:0} · ${etat.mon} mon`;
   const duel=!!(s&&s.rival);$('hDefis').hidden=!duel;if(duel)$('hDefis').textContent=`Défis ${s.defis}/3`;
   const bd=document.querySelector('.tactile .defi');bd.hidden=!duel;bd.classList.toggle('vide',!duel||s.defis<1);$('hVies').textContent='♥'.repeat(Math.max(0,etat.vies))+'♡'.repeat(Math.max(0,etat.viesMax-etat.vies))}
-function panneau(titre,texte,bouton,action,choix=false){$('panneau').classList.remove('titre','aube');$('choixRival').hidden=!choix;$('boutique').hidden=!choix;if(choix)majBoutique();$('cartes').hidden=true;$('pBouton').hidden=false;$('pTitre').textContent=titre;$('pTexte').textContent=texte;$('pBouton').textContent=bouton;
+function panneau(titre,texte,bouton,action,choix=false){musique.stop();$('panneau').classList.remove('titre','aube');$('choixRival').hidden=!choix;$('choixChap').hidden=!choix;$('choixNinja').hidden=!choix;$('bJour').hidden=!choix;if(choix)majJour();$('recap').hidden=true;$('pPartage').hidden=true;$('boutique').hidden=!choix;if(choix)majBoutique();$('cartes').hidden=true;$('pBouton').hidden=false;$('pTitre').textContent=titre;$('pTexte').textContent=texte;$('pBouton').textContent=bouton;
   $('panneau').hidden=false;$('pBouton').onclick=()=>{$('panneau').hidden=true;action()};$('pBouton').focus()}
+// Questions ratées de la partie, avec leur correction
+function montrerRecap(){const r=$('recap');r.textContent='';if(!etat.ratees.length)return;
+  const t=document.createElement('b');t.textContent=`À revoir (${etat.ratees.length}) :`;r.appendChild(t);
+  for(const q of etat.ratees){const li=document.createElement('div'),a=document.createElement('span');a.textContent=q.q+' → ';
+    const b=document.createElement('b');b.textContent=q.bonne;const e=document.createElement('small');e.textContent=q.expl;li.append(a,b,e);r.appendChild(li)}
+  r.hidden=false}
 function record(){try{const r=JSON.parse(localStorage.getItem('tdl-record')||'null');
   $('record').textContent=r?`Ton record : ${r.rouleaux} parchemins, ${r.sceaux??0} sceaux, en ${r.temps} s.`:''}catch(e){}}
-record();majBoutique();
-$('son').onclick=()=>{sonOn=!sonOn;$('son').textContent='Son : '+(sonOn?'oui':'non');$('son').setAttribute('aria-pressed',sonOn);
+record();majBoutique();majJour();
+$('son').onclick=()=>{sonOn=!sonOn;if(!sonOn)musique.stop();else{const sc=jeu.scene.getScene('nuit');if(sc&&sc.sys.isActive()&&!sc.fini)musique.jouer(etat.niveau)}$('son').textContent='Son : '+(sonOn?'oui':'non');$('son').setAttribute('aria-pressed',sonOn);
   try{localStorage.setItem('tdl-son',sonOn?'1':'0')}catch(e){}};
 $('son').textContent='Son : '+(sonOn?'oui':'non');
 // Tactile : chaque doigt est suivi ; glisser de ◀ à ▶ change de direction sans lever le doigt
@@ -403,39 +499,209 @@ document.querySelector('#calcul small').textContent=`Défi de Hana (${AIDE_CALCU
 
 
 // ---------- Questions de maths (QCM à 4 choix, programme de Première spé) ----------
-const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
+// Chaque modèle a un niveau : 1 connaissances et automatismes, 2 application, 3 raisonnement.
+// Le niveau suit l'élève : deux bonnes réponses de suite le font monter, une erreur le fait baisser.
+let RND=null;const hasard=()=>RND?RND():Math.random();
+function graine(t){let h=1779033703^t.length;for(let i=0;i<t.length;i++){h=Math.imul(h^t.charCodeAt(i),3432918353);h=h<<13|h>>>19}
+  return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
+const ri=(a,b)=>a+Math.floor(hasard()*(b-a+1)),pick=a=>a[Math.floor(hasard()*a.length)];
+const nz=(a,b)=>{let v;do{v=ri(a,b)}while(!v);return v};
 const nb=n=>String(Math.round(n*1000)/1000).replace('-','−').replace('.',',');
-const sup=n=>String(n).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]??c).join(''),sub=n=>String(n).split('').map(c=>'₀₁₂₃₄₅₆₇₈₉'[c]??c).join('');
+const SUP={0:'⁰',1:'¹',2:'²',3:'³',4:'⁴',5:'⁵',6:'⁶',7:'⁷',8:'⁸',9:'⁹','-':'⁻','−':'⁻','+':'⁺',x:'ˣ',n:'ⁿ'};
+const sup=n=>String(n).split('').map(c=>SUP[c]??c).join(''),sub=n=>String(n).split('').map(c=>'₀₁₂₃₄₅₆₇₈₉'[c]??c).join('');
 function poly(...cs){let out='';const deg=cs.length-1;
   cs.forEach((c,i)=>{if(!c)return;const pu=deg-i,a=Math.abs(c),corps=pu===0?String(a):(a===1?'':a)+'x'+(pu>1?sup(pu):'');
     out+=out===''?(c<0?'−':'')+corps:(c<0?' − ':' + ')+corps});return out||'0'}
-const THEMES=[
- {nom:'Automatismes',gens:[
-  ()=>{const p=pick([5,10,15,20,30,40]);return{q:`Augmenter une quantité de ${p} %, c'est la multiplier par…`,bonne:nb(1+p/100),pieges:[nb(p/100),nb(1-p/100),nb(1+p/10)],expl:`On garde 100 % et on ajoute ${p} % : 1 + ${p}/100 = ${nb(1+p/100)}.`}},
-  ()=>{const a=ri(2,5),b=ri(2,5);return{q:`2${sup(a)} × 2${sup(b)} = ?`,bonne:'2'+sup(a+b),pieges:['2'+sup(a*b),'4'+sup(a+b),'4'+sup(a*b)],expl:`Même base : on additionne les exposants, ${a} + ${b} = ${a+b}.`}},
-  ()=>{const a=ri(3,9);return{q:`(−${a})² = ?`,bonne:String(a*a),pieges:[nb(-a*a),nb(-2*a),String(2*a)],expl:`(−${a}) × (−${a}) = ${a*a} : un carré n'est jamais négatif.`}},
-  ()=>{const p=pick([10,20,30,50]),t=p*p/100;return{q:`Une baisse de ${p} % suivie d'une hausse de ${p} % donne une évolution de…`,bonne:`−${nb(t)} %`,pieges:['0 %',`+${nb(t)} %`,`−${2*p} %`],expl:`On multiplie les coefficients : ${nb(1-p/100)} × ${nb(1+p/100)} = ${nb(1-t/100)}, soit −${nb(t)} %.`}}]},
- {nom:'Second degré',gens:[
-  ()=>{let a,b,c;do{a=pick([1,2,-1,3]);b=ri(-6,6);c=ri(-5,5)}while(!b||!c);const D=b*b-4*a*c;
-   return{q:`Discriminant de ${poly(a,b,c)} ?`,bonne:nb(D),pieges:[nb(b*b+4*a*c),nb(-b*b-4*a*c),nb(b-4*a*c)],expl:`Δ = b² − 4ac = (${nb(b)})² − 4 × (${nb(a)}) × (${nb(c)}) = ${nb(D)}.`}},
-  ()=>{const D=pick([-7,-1,0,4,13]),n=D<0?0:D===0?1:2,L=['Aucune','Une seule','Deux','Une infinité'];
-   return{q:`Si Δ = ${nb(D)}, combien l'équation ax² + bx + c = 0 a-t-elle de solutions réelles ?`,bonne:L[n],pieges:L.filter((_,i)=>i!==n),expl:D<0?'Δ < 0 : aucune solution réelle.':D===0?'Δ = 0 : une seule solution, x = −b/(2a).':'Δ > 0 : deux solutions distinctes.'}},
-  ()=>{const k=ri(2,4),r=ri(1,6),t=ri(1,6);return{q:`Solutions de ${k}(x − ${r})(x + ${t}) = 0 ?`,bonne:`${r} et −${t}`,pieges:[`−${r} et ${t}`,`${r} et ${t}`,`${k}, ${r} et −${t}`],expl:`Un produit est nul si l'un des facteurs est nul : x − ${r} = 0 ou x + ${t} = 0.`}},
-  ()=>{const a=pick([1,2,-1]);let h;do{h=ri(-4,4)}while(!h);const b=-2*a*h,c=ri(-5,5);
-   return{q:`Abscisse du sommet de la parabole y = ${poly(a,b,c)} ?`,bonne:nb(h),pieges:[nb(-h),nb(2*h),nb(-2*h)],expl:`x = −b/(2a) = ${nb(-b)}/${nb(2*a)} = ${nb(h)}.`}}]},
- {nom:'Dérivation',gens:[
-  ()=>{const n=ri(3,7);return{q:`Si f(x) = x${sup(n)}, alors f′(x) = ?`,bonne:`${n}x${sup(n-1)}`,pieges:[`${n}x${sup(n)}`,`x${sup(n-1)}`,`${n-1}x${sup(n)}`],expl:`(xⁿ)′ = n·xⁿ⁻¹ : l'exposant descend devant et baisse de 1.`}},
-  ()=>{let a,b,c;do{a=ri(2,5)*pick([1,-1]);b=ri(-7,7);c=ri(1,9)}while(!b);return{q:`Si f(x) = ${poly(a,b,c)}, alors f′(x) = ?`,bonne:poly(2*a,b),pieges:[poly(a,b),poly(2*a,b+c),poly(2*a,0)],expl:`On dérive terme à terme : (${poly(a,0,0)})′ = ${poly(2*a,0)}, (${poly(b,0)})′ = ${nb(b)}, la constante ${c} disparaît.`}},
-  ()=>{const a=ri(1,4),b=ri(-5,5),c=ri(-4,4),x0=ri(-3,3);return{q:`f(x) = ${poly(a,b,c)}. Que vaut f′(${nb(x0)}) ?`,bonne:nb(2*a*x0+b),pieges:[nb(a*x0*x0+b*x0+c),nb(a*x0+b),nb(2*a*x0)],expl:`f′(x) = ${poly(2*a,b)}, donc f′(${nb(x0)}) = ${nb(2*a*x0+b)}.`}},
-  ()=>({q:"Si f′(x) > 0 pour tout x d'un intervalle I, alors f est…",bonne:'croissante sur I',pieges:['décroissante sur I','positive sur I','constante sur I'],expl:'Le signe de la dérivée donne le sens de variation : f′ > 0 donc f croissante.'})]}];
-THEMES.push({nom:'Le gardien',gens:[
-  ()=>{const u=ri(1,9),r=ri(2,6),n=ri(5,12);return{q:`Suite arithmétique : u₀ = ${u}, raison ${r}. Que vaut u${sub(n)} ?`,bonne:String(u+n*r),pieges:[String(u+(n-1)*r),String(n*r),String(u+n*r+r)],expl:`uₙ = u₀ + n·r = ${u} + ${n} × ${r} = ${u+n*r}.`}},
-  ()=>{const u=ri(1,5),q=pick([2,3]),n=ri(3,4);return{q:`Suite géométrique : u₀ = ${u}, raison ${q}. Que vaut u${sub(n)} ?`,bonne:String(u*q**n),pieges:[String(u*q**(n-1)),String(u+n*q),String(u*q*n)],expl:`uₙ = u₀ × qⁿ = ${u} × ${q}${sup(n)} = ${u*q**n}.`}},
-  ...THEMES[1].gens,...THEMES[2].gens]});
-function melanger(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function question(niv){const th=THEMES[Math.min(niv,THEMES.length-1)];
-  const ins=x=>x.replace(/ %/g,'\u00a0%');
-  for(;;){const g=pick(th.gens)(),o=[g.bonne,...g.pieges].map(ins);if(new Set(o).size===4)return{q:ins(g.q),expl:ins(g.expl),bonne:ins(g.bonne),opts:melanger(o),theme:th.nom}}}
+const pgcd=(a,b)=>b?pgcd(b,a%b):Math.abs(a);
+const fr=(p,q)=>{if(q<0){p=-p;q=-q}const d=pgcd(p,q)||1;p/=d;q/=d;return q===1?nb(p):nb(p)+'/'+q};
+const par=v=>v<0?'('+nb(v)+')':nb(v);                       // −3 → (−3) dans un produit
+const coef=c=>c===1?'':c===-1?'−':nb(c);
+const ex=t=>'e'+sup(String(t).replace(/ /g,''));            // ex('2x − 4') → e²ˣ⁻⁴
+const canon=(a,h,k)=>coef(a)+`(x ${h<0?'+':'−'} ${Math.abs(h)})²`+(k?(k<0?' − ':' + ')+Math.abs(k):'');
+const bar=x=>x+'̄';
+const N=(niv,g)=>Object.assign(g,{niv});
+
+const AUTO={nom:'Automatismes',gens:[
+  N(1,()=>{const p=pick([10,15,20,25,30,40,50,75]),v=pick([40,60,80,120,200,300,400]),r=p*v/100;
+    return{q:`Combien font ${p} % de ${v} ?`,bonne:nb(r),pieges:[nb(p*v/10),nb(v-r),nb(v+p)],expl:`${p} % de ${v} = ${nb(p/100)} × ${v} = ${nb(r)}.`}}),
+  N(1,()=>{const p=pick([5,10,20,25,30,50]),v=pick([40,60,80,120,200]),r=v*(1+p/100);
+    return{q:`Augmenter ${v} de ${p} % donne…`,bonne:nb(r),pieges:[nb(v+p),nb(v*p/100),nb(v*(1-p/100))],expl:`On ajoute ${p} % de ${v}, soit ${nb(v*p/100)} : ${v} × ${nb(1+p/100)} = ${nb(r)}.`}}),
+  N(1,()=>{const p=pick([5,10,15,20,30,40]);return{q:`Augmenter une quantité de ${p} %, c'est la multiplier par…`,bonne:nb(1+p/100),pieges:[nb(p/100),nb(1-p/100),nb(1+p/10)],expl:`On garde 100 % et on ajoute ${p} % : 1 + ${p}/100 = ${nb(1+p/100)}.`}}),
+  N(1,()=>{const a=ri(2,5),b=ri(2,5);return{q:`2${sup(a)} × 2${sup(b)} = ?`,bonne:'2'+sup(a+b),pieges:['2'+sup(a*b),'4'+sup(a+b),'4'+sup(a*b)],expl:`Même base : on additionne les exposants, ${a} + ${b} = ${a+b}.`}}),
+  N(1,()=>{const a=ri(3,9);return{q:`(−${a})² = ?`,bonne:String(a*a),pieges:[nb(-a*a),nb(-2*a),String(2*a)],expl:`(−${a}) × (−${a}) = ${a*a} : un carré n'est jamais négatif.`}}),
+  N(1,()=>{const a=ri(2,9),b=ri(2,9);return{q:`√${a*a} + √${b*b} = ?`,bonne:nb(a+b),pieges:[`√${a*a+b*b}`,nb(a*b),nb(a*a+b*b)],expl:`√${a*a} = ${a} et √${b*b} = ${b}, donc la somme vaut ${a+b}.`}}),
+  N(1,()=>{const [p,q]=pick([[2,3],[3,4],[3,5],[2,5],[4,5],[5,6],[3,7],[5,8]]),k=ri(2,6);
+    return{q:`Simplifier ${p*k}/${q*k}.`,bonne:`${p}/${q}`,pieges:[`${q}/${p}`,`${p*k}/${q}`,`${p}/${q*k}`],expl:`On divise en haut et en bas par ${k} : ${p*k}/${q*k} = ${p}/${q}.`}}),
+  N(1,()=>{const b=pick([2,3,4,5]),m=pick([2,3]),d=b*m,a=ri(1,b-1),c=ri(1,d-1);
+    return{q:`${a}/${b} + ${c}/${d} = ?`,bonne:fr(a*m+c,d),pieges:[`${a+c}/${b+d}`,fr(a+c,d),fr(a*c,b*d)],expl:`Même dénominateur : ${a}/${b} = ${a*m}/${d}, puis ${a*m}/${d} + ${c}/${d} = ${a*m+c}/${d}${pgcd(a*m+c,d)>1?' = '+fr(a*m+c,d):''}.`}}),
+  N(1,()=>{const k=ri(2,6),a=nz(-7,7);
+    return{q:`Développer ${k}(${poly(1,a)}).`,bonne:poly(k,k*a),pieges:[poly(k,a),poly(1,k*a),poly(k,k+a)],expl:`On multiplie chaque terme par ${k} : ${k} × x + ${k} × ${par(a)} = ${poly(k,k*a)}.`}}),
+  N(1,()=>{const a=ri(2,6),x=nz(-5,9),b=nz(-9,9),c=a*x+b;
+    return{q:`Résoudre ${poly(a,b)} = ${nb(c)}.`,bonne:`x = ${nb(x)}`,pieges:[`x = ${fr(c+b,a)}`,`x = ${nb(c-b)}`,`x = ${nb(-x)}`],expl:`${poly(a,0)} = ${nb(c)} ${b<0?'+':'−'} ${Math.abs(b)} = ${nb(c-b)}, puis x = ${nb(c-b)} ÷ ${a} = ${nb(x)}.`}}),
+  N(1,()=>{const k=ri(2,5),a=ri(1,6),m=nz(-4,6),c=k*m;
+    return{q:`Résoudre ${k}(x − ${a}) = ${nb(c)}.`,bonne:`x = ${nb(a+m)}`,pieges:[`x = ${nb(m)}`,`x = ${nb(c+a)}`,`x = ${nb(m-a)}`],expl:`On divise par ${k} : x − ${a} = ${nb(m)}, donc x = ${nb(a+m)}.`}}),
+  N(2,()=>{const a=nz(-6,6);
+    return{q:`Développer (${poly(1,a)})².`,bonne:poly(1,2*a,a*a),pieges:[poly(1,0,a*a),poly(1,a,a*a),poly(1,2*a,-a*a)],expl:`Identité remarquable : x² + 2 × x × ${par(a)} + ${par(a)}² = ${poly(1,2*a,a*a)}. On n'oublie pas le double produit.`}}),
+  N(2,()=>{const a=ri(2,9);
+    return{q:`Factoriser x² − ${a*a}.`,bonne:`(x − ${a})(x + ${a})`,pieges:[`(x − ${a})²`,`(x + ${a})²`,`x(x − ${a*a})`],expl:`a² − b² = (a − b)(a + b), avec ${a*a} = ${a}².`}}),
+  N(2,()=>{const p=pick([10,20,30,50]),t=p*p/100,h=hasard()<.5;
+    return{q:`Une ${h?'hausse':'baisse'} de ${p} % suivie d'une ${h?'baisse':'hausse'} de ${p} % donne une évolution de…`,bonne:`−${nb(t)} %`,pieges:['0 %',`+${nb(t)} %`,`−${2*p} %`],expl:`On multiplie les coefficients : ${nb(1+p/100)} × ${nb(1-p/100)} = ${nb(1-t/100)}, soit −${nb(t)} %.`}}),
+  N(2,()=>{const p=pick([10,20,30,50]),t=(1+p/100)**2*100-100;
+    return{q:`Un prix augmente de ${p} % deux années de suite. Évolution totale ?`,bonne:`+${nb(t)} %`,pieges:[`+${2*p} %`,`+${nb(p*p/100)} %`,`+${p} %`],expl:`On multiplie les coefficients : ${nb(1+p/100)} × ${nb(1+p/100)} = ${nb(1+t/100)}, soit +${nb(t)} %.`}}),
+  N(2,()=>{const a=ri(2,4),b=ri(2,4);return{q:`(2${sup(a)})${sup(b)} = ?`,bonne:'2'+sup(a*b),pieges:['2'+sup(a+b),'4'+sup(a*b),'2'+sup(a**b)],expl:`Puissance de puissance : on multiplie les exposants, ${a} × ${b} = ${a*b}.`}}),
+  N(3,()=>{const [p,b]=pick([[25,20],[100,50],[60,37.5],[150,60],[300,75]]);
+    return{q:`Un prix augmente de ${p} %. Quelle baisse le ramène à sa valeur de départ ?`,bonne:`−${nb(b)} %`,pieges:[`−${p} %`,`−${nb(p/2)} %`,`−${nb(100-b)} %`],expl:`Il faut diviser par ${nb(1+p/100)}, c'est-à-dire multiplier par ${nb(1/(1+p/100))} : une baisse de ${nb(b)} %, pas de ${p} %.`}}),
+  N(3,()=>({q:'Vrai ou faux : pour tous réels a et b, (a + b)² = a² + b².',bonne:'Faux en général',pieges:['Toujours vrai','Vrai si a, b > 0','Vrai si a = b'],expl:'(a + b)² = a² + 2ab + b². Par exemple (1 + 1)² = 4, et non 2.'})),
+  N(3,()=>{const [a,b]=pick([[9,16],[36,64],[25,144],[64,36],[144,25]]),s=Math.sqrt(a+b);
+    return{q:`√(${a} + ${b}) = ?`,bonne:nb(s),pieges:[nb(Math.sqrt(a)+Math.sqrt(b)),nb(a+b),nb(Math.sqrt(a)*Math.sqrt(b))],expl:`On calcule d'abord sous la racine : √${a+b} = ${nb(s)}. Attention, √(a + b) n'est pas √a + √b.`}})]};
+
+const desordre=(a,b,c)=>`${nb(c)} ${b<0?'−':'+'} ${Math.abs(b)===1?'':Math.abs(b)}x ${a<0?'−':'+'} ${Math.abs(a)===1?'':Math.abs(a)}x²`;
+const DEG={nom:'Second degré',gens:[
+  N(1,()=>{const a=pick([1,2,3,-1,-2]),b=nz(-6,6),c=nz(-9,9),v={a,b,c},k=pick(['a','b','c']);
+    return{q:`f(x) = ${desordre(a,b,c)}. Que vaut ${k} dans l'écriture ax² + bx + c ?`,bonne:nb(v[k]),pieges:[nb(-v[k]),...['a','b','c'].filter(z=>z!==k).map(z=>nb(v[z]))],expl:`On remet dans l'ordre : f(x) = ${poly(a,b,c)}, donc a = ${nb(a)}, b = ${nb(b)} et c = ${nb(c)}.`}}),
+  N(1,()=>{let a,b,c;do{a=pick([1,2,-1,3]);b=ri(-6,6);c=ri(-5,5)}while(!b||!c);const D=b*b-4*a*c;
+    return{q:`Discriminant de ${poly(a,b,c)} ?`,bonne:nb(D),pieges:[nb(b*b+4*a*c),nb(-b*b-4*a*c),nb(b-4*a*c)],expl:`Δ = b² − 4ac = ${par(b)}² − 4 × ${par(a)} × ${par(c)} = ${nb(D)}.`}}),
+  N(1,()=>{const D=pick([-7,-1,0,4,13]),n=D<0?0:D===0?1:2,L=['Aucune','Une seule','Deux','Une infinité'];
+    return{q:`Si Δ = ${nb(D)}, combien l'équation ax² + bx + c = 0 a-t-elle de solutions réelles ?`,bonne:L[n],pieges:L.filter((_,i)=>i!==n),expl:D<0?'Δ < 0 : aucune solution réelle.':D===0?'Δ = 0 : une seule solution, x = −b/(2a).':'Δ > 0 : deux solutions distinctes.'}}),
+  N(1,()=>{const k=ri(2,4),r=ri(1,6);let t;do{t=ri(1,6)}while(t===r);return{q:`Solutions de ${k}(x − ${r})(x + ${t}) = 0 ?`,bonne:`${r} et −${t}`,pieges:[`−${r} et ${t}`,`${r} et ${t}`,`${k}, ${r} et −${t}`],expl:`Un produit est nul si l'un des facteurs est nul : x − ${r} = 0 ou x + ${t} = 0.`}}),
+  N(1,()=>{const a=ri(2,9);return{q:`Solutions de x² − ${a*a} = 0 ?`,bonne:`−${a} et ${a}`,pieges:[`${a} seulement`,`−${a*a} et ${a*a}`,'Aucune'],expl:`x² = ${a*a}, donc x = ${a} ou x = −${a} : les deux ont pour carré ${a*a}.`}}),
+  N(1,()=>{let a,b,c;do{a=pick([1,2,3,-1,-2,-3]);b=ri(-5,5);c=ri(-5,5)}while(!c);const O=['le haut','le bas','la gauche','la droite'],bon=a>0?O[0]:O[1];
+    return{q:`La parabole y = ${poly(a,b,c)} est tournée vers…`,bonne:bon,pieges:O.filter(o=>o!==bon),expl:`C'est le signe de a qui compte : a = ${nb(a)} ${a>0?'> 0, la parabole est tournée vers le haut (∪)':'< 0, la parabole est tournée vers le bas (∩)'}.`}}),
+  N(2,()=>{let r,s;do{r=ri(-6,6);s=ri(-6,6)}while(r>=s||!r||!s);
+    return{q:`Solutions de ${poly(1,-(r+s),r*s)} = 0 ?`,bonne:`${nb(r)} et ${nb(s)}`,pieges:[`${nb(-s)} et ${nb(-r)}`,`${nb(r+s)} et ${nb(r*s)}`,`${nb(r)} et ${nb(-s)}`],expl:`Δ = ${nb((r-s)**2)} > 0, x = (${nb(r+s)} ± ${Math.abs(r-s)}) ÷ 2 : on trouve ${nb(r)} et ${nb(s)} (somme ${nb(r+s)}, produit ${nb(r*s)}).`}}),
+  N(2,()=>{const a=pick([1,2,-1]),h=nz(-4,4),b=-2*a*h,c=ri(-5,5);
+    return{q:`Abscisse du sommet de la parabole y = ${poly(a,b,c)} ?`,bonne:nb(h),pieges:[nb(-h),nb(2*h),nb(-2*h)],expl:`x = −b/(2a) = ${nb(-b)}/${par(2*a)} = ${nb(h)}.`}}),
+  N(2,()=>{const a=pick([1,2,-1,3]),h=nz(-5,5),k=nz(-6,6);
+    return{q:`Sommet de la parabole y = ${canon(a,h,k)} ?`,bonne:`(${nb(h)} ; ${nb(k)})`,pieges:[`(${nb(-h)} ; ${nb(k)})`,`(${nb(k)} ; ${nb(h)})`,`(${nb(h)} ; ${nb(-k)})`],expl:`Forme canonique a(x − α)² + β : le sommet est (α ; β) = (${nb(h)} ; ${nb(k)}). Attention au signe dans la parenthèse.`}}),
+  N(2,()=>{const k=pick([1,2,3,-1,-2]);let r,s;do{r=ri(-5,5);s=ri(-5,5)}while(r>=s);const f=x=>x?`(${poly(1,-x)})`:'x';
+    return{q:`f(x) = ${coef(k)}${r?f(r)+f(s):'x'+f(s)}. Pour x entre ${nb(r)} et ${nb(s)}, f(x) est…`,bonne:k>0?'négatif':'positif',pieges:[k>0?'positif':'négatif','nul','de signe variable'],expl:`Un trinôme est du signe de a à l'extérieur des racines et du signe contraire entre elles. Ici a = ${nb(k)}.`}}),
+  N(2,()=>{let a,b,c,D;do{a=pick([1,2,-1,3]);b=ri(-6,6);c=ri(-6,6);D=b*b-4*a*c}while(!c);const n=String(D<0?0:D===0?1:2);
+    return{q:`En combien de points la parabole y = ${poly(a,b,c)} coupe-t-elle l'axe des abscisses ?`,bonne:n,pieges:['0','1','2','3'].filter(x=>x!==n),expl:`Δ = ${nb(D)} ${D<0?'< 0 : aucun point.':D===0?'= 0 : un seul point, le sommet.':'> 0 : deux points.'}`}}),
+  N(3,()=>{const h=nz(-5,5),b=-2*h;
+    return{q:`Pour quelle valeur de m le trinôme ${poly(1,b,0)} + m a-t-il une racine double ?`,bonne:`m = ${h*h}`,pieges:[`m = ${nb(-h*h)}`,`m = ${b*b}`,`m = ${nb(b)}`],expl:`Racine double ⇔ Δ = 0 : ${par(b)}² − 4m = 0, donc m = ${b*b} ÷ 4 = ${h*h}.`}}),
+  N(3,()=>{const h=nz(-4,4),k=nz(-6,6),c=h*h+k;
+    return{q:`Forme canonique de ${poly(1,-2*h,c)} ?`,bonne:canon(1,h,k),pieges:[canon(1,-h,k),canon(1,h,c),canon(1,h,k+2*h*h)],expl:`${poly(1,-2*h,0)} = ${canon(1,h,0)} − ${h*h}, donc ${poly(1,-2*h,c)} = ${canon(1,h,k)}.`}}),
+  N(3,()=>{const pos=hasard()<.5;
+    return{q:`f(x) = ax² + bx + c avec a ${pos?'>':'<'} 0 et Δ < 0. Le signe de f(x) est…`,bonne:pos?'toujours positif':'toujours négatif',pieges:[pos?'toujours négatif':'toujours positif','positif puis négatif','impossible à savoir'],expl:'Δ < 0 : aucune racine, donc f(x) ne change jamais de signe et garde celui de a.'}}),
+  N(3,()=>({q:"a et c sont de signes contraires. L'équation ax² + bx + c = 0 a…",bonne:'deux solutions',pieges:['aucune solution','une seule solution','ça dépend de b'],expl:'ac < 0 donc −4ac > 0, et Δ = b² − 4ac > 0 quel que soit b : deux solutions.'}))]};
+
+const DER={nom:'Dérivation',gens:[
+  N(1,()=>{const t=pick(['x2','kx','c']),k=ri(2,9);
+    if(t==='x2')return{q:'Si f(x) = x², alors f′(x) = ?',bonne:'2x',pieges:['x','2','2x²'],expl:"(x²)′ = 2x : l'exposant descend devant et baisse de 1."};
+    if(t==='kx')return{q:`Si f(x) = ${k}x, alors f′(x) = ?`,bonne:String(k),pieges:[`${k}x`,'0','x'],expl:`(kx)′ = k : la dérivée de ${k}x est ${k}.`};
+    return{q:`Si f(x) = ${k}, alors f′(x) = ?`,bonne:'0',pieges:[String(k),'1','x'],expl:"La dérivée d'une constante est nulle : sa courbe est une droite horizontale."}}),
+  N(1,()=>{const n=ri(3,7);return{q:`Si f(x) = x${sup(n)}, alors f′(x) = ?`,bonne:`${n}x${sup(n-1)}`,pieges:[`${n}x${sup(n)}`,`x${sup(n-1)}`,`${n-1}x${sup(n)}`],expl:`(xⁿ)′ = n·xⁿ⁻¹ : l'exposant descend devant et baisse de 1.`}}),
+  N(1,()=>{let a,b,c;do{a=ri(2,5)*pick([1,-1]);b=ri(-7,7);c=ri(1,9)}while(!b);return{q:`Si f(x) = ${poly(a,b,c)}, alors f′(x) = ?`,bonne:poly(2*a,b),pieges:[poly(a,b),poly(2*a,b+c),poly(2*a,0)],expl:`On dérive terme à terme : (${poly(a,0,0)})′ = ${poly(2*a,0)}, (${poly(b,0)})′ = ${nb(b)}, la constante ${c} disparaît.`}}),
+  N(1,()=>{const a=ri(1,4),b=ri(-5,5),c=ri(-4,4),x0=ri(-3,3);return{q:`f(x) = ${poly(a,b,c)}. Que vaut f′(${nb(x0)}) ?`,bonne:nb(2*a*x0+b),pieges:[nb(a*x0*x0+b*x0+c),nb(a*x0+b),nb(2*a*x0)],expl:`f′(x) = ${poly(2*a,b)}, donc f′(${nb(x0)}) = ${nb(2*a*x0+b)}.`}}),
+  N(1,()=>{const p=hasard()<.5;return{q:`Si f′(x) ${p?'>':'<'} 0 pour tout x d'un intervalle I, alors f est…`,bonne:`${p?'':'dé'}croissante sur I`,pieges:[`${p?'dé':''}croissante sur I`,'positive sur I','constante sur I'],expl:`Le signe de la dérivée donne le sens de variation : f′ ${p?'> 0, donc f est croissante':'< 0, donc f est décroissante'}.`}}),
+  N(2,()=>({q:'Graphiquement, f′(a) est le coefficient directeur…',bonne:'de la tangente en a',pieges:['de la normale en a','de la droite (OA)','de la tangente en 0'],expl:"f′(a) est la pente de la tangente à la courbe au point A d'abscisse a."})),
+  N(2,()=>({q:"f′(a) = 0. La tangente à la courbe au point d'abscisse a est…",bonne:'horizontale',pieges:['verticale','inexistante','parallèle à y = x'],expl:'Le coefficient directeur de la tangente est f′(a) = 0 : elle est horizontale.'})),
+  N(2,()=>{const a=ri(1,3),b=ri(-5,5),c=ri(-4,4),x0=nz(-3,3),m=2*a*x0+b,y0=a*x0*x0+b*x0+c;
+    return{q:`f(x) = ${poly(a,b,c)}. Coefficient directeur de la tangente en x = ${nb(x0)} ?`,bonne:nb(m),pieges:[nb(y0),nb(-m),nb(2*a*x0)],expl:`C'est f′(${nb(x0)}) : f′(x) = ${poly(2*a,b)}, donc f′(${nb(x0)}) = ${nb(m)}.`}}),
+  N(2,()=>{const b=ri(-4,4),c=ri(-3,5),x0=ri(1,3),m=2*x0+b,y0=x0*x0+b*x0+c,p=y0-m*x0;
+    return{q:`f(x) = ${poly(1,b,c)}. Équation de la tangente en x = ${x0} ?`,bonne:`y = ${poly(m,p)}`,pieges:[`y = ${poly(m,y0)}`,`y = ${poly(y0,m)}`,`y = ${poly(m,-p)}`],expl:`y = f′(${x0})(x − ${x0}) + f(${x0}), avec f′(${x0}) = ${nb(m)} et f(${x0}) = ${nb(y0)} : y = ${poly(m,p)}.`}}),
+  N(2,()=>{const a=pick([2,3,4,-2,-3]),r=nz(-4,5),g=`]−∞ ; ${nb(r)}]`,d=`[${nb(r)} ; +∞[`;
+    return{q:`f′(x) = ${poly(a,-a*r)}. Sur quel intervalle f est-elle croissante ?`,bonne:a>0?d:g,pieges:[a>0?g:d,`[${nb(-r)} ; +∞[`,`[${nb(-a*r)} ; +∞[`],expl:`f′(x) = 0 pour x = ${nb(r)}, et f′ est positive ${a>0?'après':'avant'} ${nb(r)} (coefficient ${nb(a)}) : f est croissante sur ${a>0?d:g}.`}}),
+  N(2,()=>{const m=hasard()<.5,r=nz(-5,5);
+    return{q:`f′ est ${m?'négative':'positive'} sur ]−∞ ; ${nb(r)}] et ${m?'positive':'négative'} sur [${nb(r)} ; +∞[. En ${nb(r)}, f admet…`,bonne:m?'un minimum':'un maximum',pieges:[m?'un maximum':'un minimum','une racine','une tangente verticale'],expl:`f ${m?'décroît puis croît':'croît puis décroît'} : f(${nb(r)}) est ${m?'son minimum':'son maximum'}.`}}),
+  N(2,()=>hasard()<.5?{q:'Si f(x) = 1/x, alors f′(x) = ?',bonne:'−1/x²',pieges:['1/x²','−1/x','1/(2x)'],expl:'Dérivée usuelle : (1/x)′ = −1/x², sur ]−∞ ; 0[ et sur ]0 ; +∞[.'}
+    :{q:'Si f(x) = √x, alors f′(x) = ?',bonne:'1/(2√x)',pieges:['2√x','1/√x','√x/2'],expl:'Dérivée usuelle : (√x)′ = 1/(2√x), pour x > 0.'}),
+  N(3,()=>({q:'Vrai ou faux : si f′(x) > 0 sur I, alors f(x) > 0 sur I.',bonne:'Faux',pieges:['Vrai','Vrai si I = ℝ','Vrai si f(0) > 0'],expl:'f′ donne le sens de variation, pas le signe de f : f(x) = x − 10 a f′(x) = 1 > 0, mais f(0) = −10.'})),
+  N(3,()=>({q:'f′(a) = 0. La fonction f admet-elle forcément un extremum en a ?',bonne:'Non',pieges:['Oui','Oui, un maximum','Oui, un minimum'],expl:"f(x) = x³ : f′(0) = 0 mais f est croissante, sans extremum en 0. Il faut que f′ change de signe."})),
+  N(3,()=>{const a=ri(2,5),b=nz(-6,6),u=poly(a,b);
+    return{q:`Si f(x) = (${u})², alors f′(x) = ?`,bonne:`${2*a}(${u})`,pieges:[`2(${u})`,`${a}(${u})`,`${2*a}x`],expl:`(g(ax + b))′ = a × g′(ax + b) : f′(x) = ${a} × 2(${u}) = ${2*a}(${u}).`}}),
+  N(3,()=>{const b=2*nz(-5,5),c=ri(-5,5);
+    return{q:`f(x) = ${poly(1,b,c)}. En quel x la tangente est-elle horizontale ?`,bonne:`x = ${nb(-b/2)}`,pieges:[`x = ${nb(b/2)}`,`x = ${nb(-b)}`,`x = ${nb(c)}`],expl:`Tangente horizontale ⇔ f′(x) = 0 : ${poly(2,b)} = 0, donc x = ${nb(-b/2)}.`}})]};
+
+const SUI={nom:'Suites',gens:[
+  N(1,()=>{const n=ri(2,9),u=ri(-5,20),r=nz(-6,8);return{q:`Suite arithmétique de raison ${nb(r)} : u${sub(n)} = ${nb(u)}. Que vaut u${sub(n+1)} ?`,bonne:nb(u+r),pieges:[nb(u*r),nb(u-r),nb(u+r*(n+1))],expl:`On ajoute la raison : u${sub(n+1)} = ${nb(u)} + ${par(r)} = ${nb(u+r)}.`}}),
+  N(1,()=>{const n=ri(2,9),u=nz(-6,12),q=pick([2,3,4,-2,0.5]);return{q:`Suite géométrique de raison ${nb(q)} : u${sub(n)} = ${nb(u)}. Que vaut u${sub(n+1)} ?`,bonne:nb(u*q),pieges:[nb(u+q),nb(u*q*q),nb(u-q)],expl:`On multiplie par la raison : ${nb(u)} × ${par(q)} = ${nb(u*q)}.`}}),
+  N(1,()=>{const geo=hasard()<.5,a=ri(1,5),r=ri(2,4),T=[0,1,2,3].map(i=>geo?a*r**i:a+r*i),A=x=>`arithmétique, r = ${x}`,G=x=>`géométrique, q = ${x}`,ni="ni l'une ni l'autre";
+    return{q:`La suite ${T.join(' ; ')} ; … semble…`,bonne:geo?G(r):A(r),pieges:geo?[A(r),A(T[1]-T[0]),ni]:[G(r),A(r+1),ni],expl:geo?`On multiplie par ${r} à chaque fois : suite géométrique de raison ${r}.`:`On ajoute ${r} à chaque fois : suite arithmétique de raison ${r}.`}}),
+  N(1,()=>{const a=ri(2,9),r=ri(2,7);return{q:`Suite arithmétique : u₃ = ${a+3*r} et u₄ = ${a+4*r}. Raison ?`,bonne:String(r),pieges:[nb(-r),String(a+7*r),String(r+1)],expl:`La raison est l'écart entre deux termes consécutifs : ${a+4*r} − ${a+3*r} = ${r}.`}}),
+  N(1,()=>{const u=ri(2,6),q=pick([2,3,5]);return{q:`Suite géométrique : u₀ = ${u} et u₁ = ${u*q}. Raison ?`,bonne:String(q),pieges:[String(u*q-u),String(u*q),String(q+1)],expl:`On passe d'un terme au suivant en multipliant : ${u*q} ÷ ${u} = ${q}.`}}),
+  N(1,()=>{const r=pick([-3,-2,2,4]);return{q:`uₙ₊₁ = uₙ ${r<0?'−':'+'} ${Math.abs(r)}. La suite (uₙ) est…`,bonne:r>0?'croissante':'décroissante',pieges:[r>0?'décroissante':'croissante','constante','géométrique'],expl:`uₙ₊₁ − uₙ = ${nb(r)}, ${r>0?'positif : la suite monte':'négatif : la suite descend'} à chaque terme.`}}),
+  N(1,()=>{const a=nz(-4,6),b=ri(-5,9),n=pick([5,10,20,100]);return{q:`uₙ = ${poly(a,b).replace('x','n')}. Que vaut u${sub(n)} ?`,bonne:nb(a*n+b),pieges:[nb(a+n+b),nb(a*(n+b)),nb(a*(n-1)+b)],expl:`On remplace n par ${n} : ${nb(a)} × ${n} ${b<0?'−':'+'} ${Math.abs(b)} = ${nb(a*n+b)}.`}}),
+  N(2,()=>{const u=ri(1,9),r=ri(2,6),n=ri(5,12);return{q:`Suite arithmétique : u₀ = ${u}, raison ${r}. Que vaut u${sub(n)} ?`,bonne:String(u+n*r),pieges:[String(u+(n-1)*r),String(n*r),String(u+n*r+r)],expl:`uₙ = u₀ + n × r = ${u} + ${n} × ${r} = ${u+n*r}.`}}),
+  N(2,()=>{const u=ri(1,5),q=pick([2,3]),n=ri(3,4);return{q:`Suite géométrique : u₀ = ${u}, raison ${q}. Que vaut u${sub(n)} ?`,bonne:String(u*q**n),pieges:[String(u*q**(n-1)),String(u+n*q),String(u*q*n)],expl:`uₙ = u₀ × qⁿ = ${u} × ${q}${sup(n)} = ${u*q**n}.`}}),
+  N(2,()=>{const a=ri(1,20),r=nz(-6,9);return{q:`Suite arithmétique : u₁ = ${nb(a)} et u₃ = ${nb(a+2*r)}. Que vaut u₂ ?`,bonne:nb(a+r),pieges:[nb(2*r),nb(2*a+2*r),nb(r)],expl:`u₂ est au milieu : (${nb(a)} + ${par(a+2*r)}) ÷ 2 = ${nb(a+r)}.`}}),
+  N(2,()=>{const q=pick([0.5,0.8,0.9,1.1,1.5,2,3]),u=pick([2,5,10,100]);
+    return{q:`uₙ = ${u} × ${nb(q)}ⁿ. La suite (uₙ) est…`,bonne:q>1?'croissante':'décroissante',pieges:[q>1?'décroissante':'croissante','constante','ni croissante ni décroissante'],expl:`u₀ = ${u} > 0 et q = ${nb(q)} ${q>1?'> 1 : chaque terme est plus grand':'< 1 : chaque terme est plus petit'} que le précédent.`}}),
+  N(2,()=>{const p=pick([2,3,4,5,8]),h=hasard()<.5,c=1+(h?p:-p)/100;
+    return{q:`Une ville a ${pick([12,20,35])} 000 habitants et ${h?'gagne':'perd'} ${p} % par an. uₙ₊₁ = ?`,bonne:`${nb(c)} × uₙ`,pieges:[`uₙ ${h?'+':'−'} ${p}`,`${nb(p/100)} × uₙ`,`${nb(2-c)} × uₙ`],expl:`${h?'Gagner':'Perdre'} ${p} %, c'est multiplier par 1 ${h?'+':'−'} ${nb(p/100)} = ${nb(c)} : la suite est géométrique.`}}),
+  N(2,()=>{const n=pick([10,20,50,100]);return{q:`1 + 2 + 3 + … + ${n} = ?`,bonne:nb(n*(n+1)/2),pieges:[nb(n*n),nb(n*(n-1)/2),nb(n*(n+1))],expl:`1 + 2 + … + n = n(n + 1)/2 = ${n} × ${n+1} ÷ 2 = ${nb(n*(n+1)/2)}.`}}),
+  N(3,()=>{const r=nz(-5,7),n=pick([10,20]),u0=ri(-10,30),X=u0+n*r;
+    return{q:`Suite arithmétique de raison ${nb(r)}, avec u${sub(n)} = ${nb(X)}. Que vaut u₀ ?`,bonne:nb(u0),pieges:[nb(X-(n-1)*r),nb(X+n*r),nb(X-r)],expl:`u${sub(n)} = u₀ + ${n} × r, donc u₀ = ${nb(X)} − ${par(n*r)} = ${nb(u0)}.`}}),
+  N(3,()=>{const q=pick([0.5,0.8]),u=pick([-10,-20,-40]);
+    return{q:`Suite géométrique : u₀ = ${nb(u)}, raison ${nb(q)}. La suite est…`,bonne:'croissante',pieges:['décroissante','constante',"positive à partir d'un rang"],expl:`u₁ = ${nb(u*q)} > u₀ = ${nb(u)} : avec u₀ < 0 et 0 < q < 1, les termes négatifs se rapprochent de 0, donc la suite est croissante.`}}),
+  N(3,()=>{const n=ri(4,7);return{q:`1 + 2 + 4 + … + 2${sup(n)} = ?`,bonne:'2'+sup(n+1)+' − 1',pieges:['2'+sup(n)+' − 1','2'+sup(n+1),'2'+sup(n)+' + 1'],expl:`Somme géométrique : 1 + q + … + qⁿ = (qⁿ⁺¹ − 1)/(q − 1). Avec q = 2 : 2${sup(n+1)} − 1 = ${2**(n+1)-1}.`}})]};
+
+const PROB={nom:'Probabilités',gens:[
+  N(1,()=>{const [e,k]=pick([['obtenir un 6',1],['obtenir un nombre pair',3],['obtenir 5 ou 6',2],['obtenir un multiple de 3',2],['obtenir au moins 2',5],['obtenir un nombre premier',3]]),b=fr(k,6);
+    return{q:`On lance un dé équilibré à 6 faces. Probabilité d'${e} ?`,bonne:b,pieges:melanger(['1/6','1/3','1/2','2/3','5/6'].filter(x=>x!==b)).slice(0,3),expl:`${k} issue${k>1?'s':''} favorable${k>1?'s':''} sur 6 issues équiprobables : ${k}/6${b!==k+'/6'?' = '+b:''}.`}}),
+  N(1,()=>{const p=pick([0.15,0.2,0.35,0.45,0.6,0.72,0.08]);return{q:`P(A) = ${nb(p)}. Que vaut P(${bar('A')}) ?`,bonne:nb(1-p),pieges:[nb(p),nb(1+p),nb(-p)],expl:`P(${bar('A')}) = 1 − P(A) = 1 − ${nb(p)} = ${nb(1-p)}.`}}),
+  N(1,()=>{const p=pick([0.1,0.25,0.3,0.4,0.65,0.85]);return{q:`Dans un arbre, la branche de A vers B porte ${nb(p)}. Que porte la branche de A vers ${bar('B')} ?`,bonne:nb(1-p),pieges:[nb(p),nb(p/2),'1'],expl:`Les branches issues d'un même nœud ont une somme égale à 1 : 1 − ${nb(p)} = ${nb(1-p)}.`}}),
+  N(2,()=>{const a=pick([0.2,0.3,0.4,0.5,0.6]),b=pick([0.1,0.2,0.3,0.5,0.7]);return{q:`P(A) = ${nb(a)} et P(B sachant A) = ${nb(b)}. P(A ∩ B) = ?`,bonne:nb(a*b),pieges:[nb(a+b),nb(b),nb(a*(1-b))],expl:`On multiplie le long des branches : P(A ∩ B) = P(A) × P(B sachant A) = ${nb(a)} × ${nb(b)} = ${nb(a*b)}.`}}),
+  N(2,()=>{const a=pick([0.2,0.4,0.5,0.8]),b=pick([0.25,0.5,0.75]),x=a*b;return{q:`P(A) = ${nb(a)} et P(A ∩ B) = ${nb(x)}. P(B sachant A) = ?`,bonne:nb(b),pieges:[nb(a*x),nb(x),nb(a-x)],expl:`P(B sachant A) = P(A ∩ B) ÷ P(A) = ${nb(x)} ÷ ${nb(a)} = ${nb(b)}.`}}),
+  N(2,()=>{const a=pick([0.3,0.4,0.5]),b=pick([0.2,0.3,0.4]),x=pick([0.1,0.15]);return{q:`P(A) = ${nb(a)}, P(B) = ${nb(b)} et P(A ∩ B) = ${nb(x)}. P(A ∪ B) = ?`,bonne:nb(a+b-x),pieges:[nb(a+b),nb(a*b),nb(a+b+x)],expl:`P(A ∪ B) = P(A) + P(B) − P(A ∩ B) = ${nb(a)} + ${nb(b)} − ${nb(x)} = ${nb(a+b-x)}.`}}),
+  N(2,()=>{const a=pick([0.2,0.3,0.4,0.6]),b=pick([0.5,0.7,0.8,0.9]),c=pick([0.1,0.2,0.3]),t=a*b+(1-a)*c;
+    return{q:`P(A) = ${nb(a)}, P(B sachant A) = ${nb(b)} et P(B sachant ${bar('A')}) = ${nb(c)}. P(B) = ?`,bonne:nb(t),pieges:[nb(a*b),nb(b+c),nb(a*b+a*c)],expl:`Probabilités totales : P(B) = ${nb(a)} × ${nb(b)} + ${nb(1-a)} × ${nb(c)} = ${nb(t)}.`}}),
+  N(3,()=>{const a=pick([0.2,0.4,0.5]),b=pick([0.3,0.5,0.6]),ind=hasard()<.5,x=ind?a*b:a*b+0.05;
+    return{q:`P(A) = ${nb(a)}, P(B) = ${nb(b)} et P(A ∩ B) = ${nb(x)}. A et B sont-ils indépendants ?`,bonne:ind?'Oui':'Non',pieges:[ind?'Non':'Oui','Impossible à savoir','Seulement si A = B'],expl:`P(A) × P(B) = ${nb(a*b)} ${ind?'=':'≠'} P(A ∩ B) = ${nb(x)} : ${ind?'ils sont indépendants':'ils ne sont pas indépendants'}.`}}),
+  N(3,()=>{const a=pick([0.4,0.5,0.8]),b=pick([0.2,0.25]),x=pick([0.05,0.1]);
+    return{q:`P(A) = ${nb(a)}, P(B) = ${nb(b)} et P(A ∩ B) = ${nb(x)}. P(A sachant B) = ?`,bonne:nb(x/b),pieges:[nb(x/a),nb(x),nb(a*b)],expl:`P(A sachant B) = P(A ∩ B) ÷ P(B) = ${nb(x)} ÷ ${nb(b)} = ${nb(x/b)}. Ce n'est pas P(B sachant A) = ${nb(x/a)}.`}}),
+  N(3,()=>{const a=pick([0.2,0.3,0.4]),b=pick([0.3,0.5]);return{q:`A et B sont incompatibles, P(A) = ${nb(a)} et P(B) = ${nb(b)}. Sont-ils indépendants ?`,bonne:'Non',pieges:['Oui','Impossible à savoir','Oui, car A ∩ B = ∅'],expl:`Incompatibles : P(A ∩ B) = 0, mais P(A) × P(B) = ${nb(a*b)} ≠ 0. Ils ne sont donc pas indépendants.`}})]};
+
+const FON={nom:'Fonctions et exponentielle',gens:[
+  N(1,()=>{const b=nz(-5,5),c=ri(-6,6),k=nz(-4,-1),f=x=>x*x+b*x+c;
+    return{q:`f(x) = ${poly(1,b,c)}. Que vaut f(${nb(k)}) ?`,bonne:nb(f(k)),pieges:[nb(-k*k+b*k+c),nb(k*k-b*k+c),nb(2*k+b+c)],expl:`f(${nb(k)}) = ${par(k)}² ${b<0?'−':'+'} ${Math.abs(b)} × ${par(k)}${c?(c<0?' − ':' + ')+Math.abs(c):''} = ${nb(f(k))}. Attention : ${par(k)}² = ${k*k}.`}}),
+  N(1,()=>{const a=nz(-5,5),b=ri(-8,8),x=nz(-6,6),y=a*x+b;
+    return{q:`f(x) = ${poly(a,b)}. Antécédent de ${nb(y)} par f ?`,bonne:nb(x),pieges:[nb(a*y+b),nb(y-b),nb(-x)],expl:`On résout ${poly(a,b)} = ${nb(y)} : ${poly(a,0)} = ${nb(y-b)}, donc x = ${nb(x)}.`}}),
+  N(1,()=>({q:'e⁰ = ?',bonne:'1',pieges:['0','e',"n'existe pas"],expl:"exp(0) = 1 : la courbe de l'exponentielle passe par le point (0 ; 1)."})),
+  N(1,()=>({q:'Solution de eˣ = 1 ?',bonne:'x = 0',pieges:['x = 1','x = e','aucune solution'],expl:'eˣ = 1 = e⁰, donc x = 0.'})),
+  N(1,()=>{const a=ri(2,6),b=nz(-4,5);return{q:`e${sup(a)} × e${sup(b)} = ?`,bonne:ex(a+b),pieges:[ex(a*b),ex(a-b),'2e'+sup(a+b)],expl:`eᵃ × eᵇ = eᵃ⁺ᵇ : on additionne les exposants, ${a} + ${par(b)} = ${a+b}.`}}),
+  N(1,()=>{let a,b;do{a=ri(-5,5);b=ri(-5,5)}while(a===b);const A=ex(a),B=ex(b),s=a<b?'<':'>';
+    return{q:`Comparer ${A} et ${B}.`,bonne:`${A} ${s} ${B}`,pieges:[`${A} ${a<b?'>':'<'} ${B}`,`${A} = ${B}`,'on ne peut pas savoir'],expl:`exp est croissante et ${nb(a)} ${s} ${nb(b)}, donc ${A} ${s} ${B}.`}}),
+  N(1,()=>({q:'La fonction exponentielle est…',bonne:'croissante sur ℝ',pieges:['décroissante sur ℝ','négative si x < 0','nulle en 0'],expl:'exp est strictement croissante sur ℝ, et eˣ > 0 pour tout x.'})),
+  N(1,()=>({q:'Si f(x) = eˣ, alors f′(x) = ?',bonne:'eˣ',pieges:['xeˣ⁻¹','e','1'],expl:"L'exponentielle est sa propre dérivée : (eˣ)′ = eˣ."})),
+  N(2,()=>{const k=pick([2,3,5,-1,-2]),E=ex(k===-1?'-x':k+'x');
+    return{q:`Si f(x) = ${E}, alors f′(x) = ?`,bonne:coef(k)+E,pieges:[E,'e'+sup(k),coef(k)+'x'+E],expl:`(eᵏˣ)′ = k × eᵏˣ : f′(x) = ${coef(k)}${E}.`}}),
+  N(2,()=>{const a=nz(-5,5),u=poly(1,-a);
+    return hasard()<.5?{q:`Ensemble de définition de f(x) = √(${u}) ?`,bonne:`[${nb(a)} ; +∞[`,pieges:[`]${nb(a)} ; +∞[`,`]−∞ ; ${nb(a)}]`,'ℝ'],expl:`Il faut ${u} ≥ 0, soit x ≥ ${nb(a)}.`}
+      :{q:`Ensemble de définition de f(x) = 1/(${u}) ?`,bonne:`ℝ \\ {${nb(a)}}`,pieges:['ℝ',`ℝ \\ {${nb(-a)}}`,`]${nb(a)} ; +∞[`],expl:`On ne divise pas par 0 : il faut ${u} ≠ 0, soit x ≠ ${nb(a)}.`}}),
+  N(2,()=>{const m=nz(-4,4),p=ri(-5,5),x1=ri(-3,1),x2=x1+ri(1,4),y1=m*x1+p,y2=m*x2+p;
+    return{q:`Une fonction affine vérifie f(${nb(x1)}) = ${nb(y1)} et f(${nb(x2)}) = ${nb(y2)}. Son coefficient directeur ?`,bonne:nb(m),pieges:[fr(x2-x1,y2-y1),nb(y2-y1),nb(-m)],expl:`a = (${nb(y2)} − ${par(y1)}) ÷ (${nb(x2)} − ${par(x1)}) = ${nb(y2-y1)} ÷ ${x2-x1} = ${nb(m)}.`}}),
+  N(2,()=>{const a=nz(-3,4);let c;do{c=nz(-3,4)}while(c===a);const x=nz(-4,4),b=ri(-6,6),d=a*x+b-c*x;
+    return{q:`f(x) = ${poly(a,b)} et g(x) = ${poly(c,d)}. Abscisse du point d'intersection des deux courbes ?`,bonne:nb(x),pieges:[nb(-x),nb(a*x+b),fr(d+b,a-c)],expl:`On résout ${poly(a,b)} = ${poly(c,d)} : ${poly(a-c,0)} = ${nb(d-b)}, donc x = ${nb(x)}.`}}),
+  N(2,()=>{const x=nz(-4,5),a=pick([2,3]),b=ri(-5,5),d=a*x+b-x;
+    return{q:`Résoudre ${ex(poly(a,b))} = ${ex(poly(1,d))}.`,bonne:`x = ${nb(x)}`,pieges:[`x = ${nb(-x)}`,`x = ${nb(x+1)}`,'aucune solution'],expl:`eᵃ = eᵇ ⇔ a = b : ${poly(a,b)} = ${poly(1,d)}, donc x = ${nb(x)}.`}}),
+  N(2,()=>{const c=hasard()<.5,u=ri(0,4),v=u+ri(1,5);
+    return{q:`f est ${c?'croissante':'décroissante'} sur [0 ; 10]. Comparer f(${u}) et f(${v}).`,bonne:`f(${u}) ${c?'<':'>'} f(${v})`,pieges:[`f(${u}) ${c?'>':'<'} f(${v})`,`f(${u}) = f(${v})`,'on ne peut pas savoir'],expl:`${u} < ${v}, et une fonction ${c?'croissante conserve':'décroissante inverse'} l'ordre.`}}),
+  N(2,()=>{const k=ri(1,5);return{q:`Résoudre eˣ = −${k}.`,bonne:'aucune solution',pieges:[`x = −${k}`,`x = ${k}`,'x = 0'],expl:`eˣ > 0 pour tout x : il ne peut jamais valoir −${k}.`}}),
+  N(3,()=>({q:'f(x) = x². Si f(a) = f(b), a-t-on forcément a = b ?',bonne:'Non',pieges:['Oui','Oui, car f est une fonction','Oui si f(a) ≠ 0'],expl:'f(−2) = f(2) = 4 alors que −2 ≠ 2 : un même nombre peut avoir deux antécédents.'})),
+  N(3,()=>{const a=pick([2,3,4]),r=nz(-3,4),b=-a*r;
+    return{q:`Résoudre ${ex(poly(a,b))} > 1.`,bonne:`x > ${nb(r)}`,pieges:[`x < ${nb(r)}`,`x > ${nb(-b)}`,`x > ${nb(-r)}`],expl:`1 = e⁰ et exp est croissante : ${poly(a,b)} > 0, donc x > ${nb(r)}.`}})]};
+
+const CHAPS=[AUTO,DEG,DER,SUI,PROB,FON];
+const GARDIEN={nom:'Le gardien',gens:CHAPS.slice(1).flatMap(t=>t.gens)};
+// Chapitre choisi sur l'écran titre : « parcours » suit les nuits (puis le gardien mélange tout), sinon un seul chapitre (ou tout)
+function themeDe(niv){const c=etat.jour?'prog':chapitre;
+  if(c==='prog')return niv<4?CHAPS[niv]:GARDIEN;
+  if(c==='tout')return{nom:'Tout mélangé',gens:CHAPS.flatMap(t=>t.gens)};
+  return CHAPS[CHAPITRES[c]]}
+function melanger(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(hasard()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+// Niveau de la question : celui de l'élève ; au défi du jour, il monte avec les nuits (le même pour tous)
+const palierDe=niv=>etat.jour?Math.min(3,1+(niv>>1)):etat.palier;
+function noterReponse(ok){if(etat.jour)return;
+  if(ok){if(++etat.suiteQ>=2&&etat.palier<3){etat.palier++;etat.suiteQ=0}}else{etat.suiteQ=0;if(etat.palier>1)etat.palier--}}
+const etoiles=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+// cle : la même pour tous les joueurs du défi du jour (questions identiques)
+function question(niv,cle=''){const th=themeDe(niv),ins=x=>x.replace(/ %/g,' %'),p=palierDe(niv);
+  let gens=[];for(let n=p;n>=1&&!gens.length;n--)gens=th.gens.filter(g=>g.niv===n);
+  if(etat.jour)RND=graine(etat.jour+'|'+niv+'|'+cle);
+  try{for(let essai=0;;essai++){const G=pick(gens),g=G(),o=[g.bonne,...g.pieges].map(ins);
+    if(new Set(o).size===4&&(!etat.vues.has(g.q)||essai>30)){etat.vues.add(g.q);return{q:ins(g.q),expl:ins(g.expl),bonne:ins(g.bonne),opts:melanger(o),theme:th.nom,niv:G.niv}}}}
+  finally{RND=null}}
 
 // ---------- Calcul mental (dans les parchemins), de plus en plus dur au fil des nuits ----------
 const CALCULS=[[
@@ -464,38 +730,56 @@ function calcul(niv){const gens=[CALCULS[0],CALCULS[0].concat(CALCULS[1]),CALCUL
 class Nuit extends Phaser.Scene{
   constructor(){super('nuit')}
   // Fonds peints : un par nuit (images/nuits). S'ils manquent, le ciel dessiné en code reste.
-  preload(){this.load.on('loaderror',()=>{});for(let i=1;i<=NIVEAUX.length;i++)if(!this.textures.exists('fond'+i))this.load.image('fond'+i,`images/nuits/nuit${i}.webp`)}
+  preload(){this.load.on('loaderror',()=>{});FONDS.forEach(f=>{if(!this.textures.exists(f))this.load.image(f,`images/nuits/${f}.webp`)});
+    for(const [k,P] of Object.entries(PERSOS))if(P.img&&!this.textures.exists(k))this.load.spritesheet(k,P.img,{frameWidth:24,frameHeight:22})}
   create(){
     if(!this.textures.exists('ninja')){fabriquerTextures(this);
       for(const cle of ['ninja','rival']){
         this.anims.create({key:cle+'-repos',frames:this.anims.generateFrameNumbers(cle,{frames:[0,1]}),frameRate:3,repeat:-1});
         this.anims.create({key:cle+'-court',frames:this.anims.generateFrameNumbers(cle,{frames:[2,3,4,5]}),frameRate:12,repeat:-1})}
+      for(const k of Object.keys(PERSOS))if(PERSOS[k].img&&this.textures.exists(k)){
+        this.anims.create({key:k+'-repos',frames:this.anims.generateFrameNumbers(k,{frames:[0,1]}),frameRate:3,repeat:-1});
+        this.anims.create({key:k+'-court',frames:this.anims.generateFrameNumbers(k,{frames:[2,3,4,5]}),frameRate:12,repeat:-1})}
       this.anims.create({key:'vole',frames:this.anims.generateFrameNumbers('lanterne',{frames:[0,1]}),frameRate:4,repeat:-1})}
-    const gR=NIVEAUX[etat.niveau].findIndex(l=>l.includes('G')),gC=NIVEAUX[etat.niveau][gR].indexOf('G'),SALLE=22;
-    const carte=NIVEAUX[etat.niveau].map((l,r)=>{l=l.padEnd(gC+SALLE,' ');const bloc=r>gR&&l[gC]==='#'?'#':' ';return l.slice(0,gC)+bloc.repeat(SALLE)+l.slice(gC+SALLE)}),L=Math.max(...carte.map(l=>l.length))*16,H=carte.length*16;
+    // Porte du milieu : une salle plate de LARG_M colonnes est insérée dans la carte
+    const MI=MILIEUX[etat.niveau];let brut=NIVEAUX[etat.niveau];const larg=Math.max(...brut.map(l=>l.length));brut=brut.map(l=>l.padEnd(larg,' '));
+    if(MI)brut=brut.map((l,r)=>l.slice(0,MI[0])+(r>=MI[1]?'#':' ').repeat(LARG_M)+l.slice(MI[0]));
+    const gR=brut.findIndex(l=>l.includes('G')),gC=brut[gR].indexOf('G'),SALLE=22;
+    const carte=brut.map((l,r)=>{l=l.padEnd(gC+SALLE,' ');const bloc=r>gR&&l[gC]==='#'?'#':' ';return l.slice(0,gC)+bloc.repeat(SALLE)+l.slice(gC+SALLE)}),L=Math.max(...carte.map(l=>l.length))*16,H=carte.length*16;
     this.carte=carte;this.L=L;
-    const fond='fond'+(etat.niveau+1);
+    const fond=FONDS[etat.niveau];
     if(this.textures.exists(fond)){const f=this.add.image(0,0,fond).setOrigin(0);f.setScrollFactor(Math.max(0,Math.min(1,(f.width-320)/Math.max(1,L-320))),0);
       this.v1=null}
     else{this.add.image(0,0,'ciel').setOrigin(0).setScrollFactor(0);
     this.add.image(250,40,'lune').setScrollFactor(0);
     this.v1=this.add.tileSprite(0,0,320,192,'ville1').setOrigin(0).setScrollFactor(0)}
     this.v2=this.add.tileSprite(0,0,320,192,'ville2').setOrigin(0).setScrollFactor(0);
+    // Ambiance : pétales, neige, feux follets, scintillements, braises
+    const A=[{t:'petale',vx:[-28,-8],vy:[10,24],f:260},{t:'flocon',vx:[-10,6],vy:[14,30],f:110},{t:'feufollet',vx:[-6,6],vy:[-10,-3],f:700},
+      {t:'scintille',vx:[-40,-20],vy:[-4,4],f:500},{t:'braise',vx:[-10,10],vy:[-34,-14],f:160}][etat.niveau];
+    if(A)try{const monte=A.vy[1]<0,p=this.add.particles(0,0,A.t,{x:{min:0,max:340},y:monte?{min:120,max:200}:-6,speedX:{min:A.vx[0],max:A.vx[1]},speedY:{min:A.vy[0],max:A.vy[1]},
+      lifespan:monte?6000:11000,frequency:A.f,alpha:{start:.95,end:0},rotate:{min:0,max:360}});p.setScrollFactor(0).setDepth(3)}catch(e){}
     this.sol=this.physics.add.staticGroup();this.rouleaux=this.physics.add.group({allowGravity:false});
     this.lanternes=this.physics.add.group({allowGravity:false});this.clous=this.physics.add.staticGroup();
     etat.reprise=JSON.stringify({...etat,reprise:null}); // point de reprise : le début de cette nuit
     this.nb=0;this.pris=0;this.justes=0;this.bouclier=pv('bouclier');this.calculEnCours=false;$('calcul').hidden=true;let depart={x:40,y:100};this.boss=null;
     carte.forEach((ligne,r)=>[...ligne].forEach((ch,c)=>{const x=c*16+8,y=r*16+8;
-      if(ch==='#'){this.add.image(x,y,(carte[r-1]||'')[c]==='#'?'mur':'toit')}
+      if(ch==='#'){const haut=(carte[r-1]||'')[c]!=='#';
+        if(haut){this.add.image(x,y,'toit');if(ligne[c-1]!=='#')this.add.image(x-8,y-10,'avant').setOrigin(1,0);
+          if(ligne[c+1]!=='#')this.add.image(x+8,y-10,'avant').setOrigin(0,0).setFlipX(true);
+          if(etat.niveau===1)this.add.image(x,y-9,'neige').setOrigin(.5,0)}
+        else this.add.image(x,y,(carte[r-2]||'')[c]!=='#'&&(c*7+r*3)%5===1?'fenetre':'mur')}
       else if(ch==='='){const p=this.sol.create(x,y,'poutre');p.body.setSize(16,4).setOffset(0,0);
         p.body.checkCollision.down=p.body.checkCollision.left=p.body.checkCollision.right=false}
       else if(ch==='o'){const o=this.rouleaux.create(x,y,'rouleau');this.nb++;
         this.tweens.add({targets:o,y:y-3,duration:700,yoyo:true,repeat:-1,ease:'Sine.inOut',delay:c*40})}
-      else if(ch==='e'){const e=this.lanternes.create(x,y,'lanterne').play('vole');e.setData({x0:x,y0:y,ph:c});e.body.setSize(10,12)}
+      else if(ch==='e'){const e=this.lanternes.create(x,y,'lanterne').play('vole').setDepth(2);e.setData({x0:x,y0:y,ph:c});e.body.setSize(10,12);
+        e.halo=this.add.image(x,y,'halo').setDepth(1).setBlendMode(Phaser.BlendModes.ADD).setAlpha(.5)}
       else if(ch==='^'){const k=this.clous.create(x,y,'clous');k.body.setSize(14,6).setOffset(1,10)}
       else if(ch==='P')depart={x,y}
       else if(ch==='B'){this.boss=this.physics.add.sprite(x,56,'lanterne').play('vole').setScale(3).setTint(0xff8a9a).setDepth(4);
-        this.boss.body.setAllowGravity(false);this.boss.body.setSize(12,12);this.boss.setData({pv:3,cx:x,stun:0,ph:0})}
+        this.boss.body.setAllowGravity(false);this.boss.body.setSize(12,12);this.boss.setData({pv:3,cx:x,stun:0,ph:0});
+        this.boss.halo=this.add.image(x,56,'halo').setScale(3).setDepth(1).setBlendMode(Phaser.BlendModes.ADD).setAlpha(.45).setTint(0xff8a9a)}
       }));
     this.add.image((gC+SALLE-3)*16,gR*16-4,'portail');
     // Blocs solides fusionnés (évite que les ninjas s'accrochent aux jointures des tuiles)
@@ -505,18 +789,19 @@ class Nuit extends Phaser.Scene{
       for(const k in ouverts)this.bloc(ouverts[k]);ouverts=runs});
     for(const k in ouverts)this.bloc(ouverts[k]);
     this.feux=this.physics.add.group();this.tir=1500;$('hBoss').hidden=!this.boss;
-    this.Q=question(etat.niveau);this.question=false;
-    $('bTheme').textContent=`Question de la nuit · ${this.Q.theme}`;$('bQuestion').textContent=this.Q.q;$('banniere').hidden=true;
+    this.Q=question(etat.niveau,'f');this.question=false;
+    $('bTheme').textContent=`Question de la nuit · ${this.Q.theme} · ${etoiles(this.Q.niv)}`;$('bQuestion').textContent=this.Q.q;$('banniere').hidden=true;
     this.reponses=this.physics.add.group({allowGravity:false,immovable:true});const et=$('etiquettes');et.textContent='';
     this.Q.opts.forEach((o,i)=>{const x=(gC+3+i*4)*16+8,y=(gR+1)*16-50,l=this.reponses.create(x,y,'lanterne').play('vole').setScale(1.5).setTint(0xfff0a0);
-      l.body.setSize(12,12);const d=document.createElement('div');d.className='etiq';d.textContent=o;et.appendChild(d);l.setData({y0:y,txt:o,etiq:d})});
+      l.body.setSize(12,12).gameObject.setDepth(2);const d=document.createElement('div');d.className='etiq';d.textContent=o;et.appendChild(d);l.setData({y0:y,txt:o,etiq:d});
+      l.halo=this.add.image(x,y,'halo').setDepth(1).setBlendMode(Phaser.BlendModes.ADD).setAlpha(.55)});
     if(pv('verite'))melanger(this.reponses.getChildren().filter(l=>l.getData('txt')!==this.Q.bonne)).slice(0,2).forEach(l=>{
       l.setData('eteinte',true).setAlpha(.25);l.body.enable=false;l.getData('etiq').classList.add('ko')});
     this.salleX=(gC-14)*16;this.premiereX=(gC+3)*16+8;
     if(this.boss){this.reponses.getChildren().forEach(l=>{l.setVisible(false);l.body.enable=false});this.hudBoss(3)}
     // Les ninjas
     this.physics.world.setBounds(0,0,L,H+64);this.physics.world.checkCollision.down=false;
-    this.moi=this.creerNinja('ninja',depart.x,depart.y);this.moi.gele=0;this.defis=0;appuis.s=appuis.x=false;this.vols=this.physics.add.group({allowGravity:false});this.ninjas=[this.moi];
+    this.moi=this.creerNinja(PERSOS[ninja].img&&this.anims.exists(ninja+'-repos')?ninja:'ninja',depart.x,depart.y);this.moi.gele=0;this.defis=0;appuis.s=appuis.x=false;this.vols=this.physics.add.group({allowGravity:false});this.ninjas=[this.moi];
     this.rival=null;this.fleche=this.add.image(0,0,'fleche').setScrollFactor(0).setDepth(7).setVisible(false);
     if(RIVAUX[niveauRival]){this.rival=this.creerNinja('rival',depart.x-14,depart.y);this.rival.s.setDepth(4);
       Object.assign(this.rival,{decision:null,pense:Infinity,tenir:0,dernierX:depart.x,bloque:0,gele:0,bulle:null,lent:0,lances:LANCES_HANA[niveauRival],recharge:ri(...RECHARGE_HANA[niveauRival])});this.ninjas.push(this.rival)}
@@ -529,44 +814,33 @@ class Nuit extends Phaser.Scene{
       if(this.boss)this.physics.add.overlap(s,this.boss,()=>this.toucheBoss(n))}
     this.repit=4000;
     this.physics.add.overlap(this.moi.s,this.rouleaux,(a,o)=>this.prendre(o));
-    // Mini-défis en course : une question flotte au-dessus du chemin, on attrape la bonne lanterne sans s'arrêter
-    this.minis=this.physics.add.group({allowGravity:false});
-    if(!this.boss)[.3,.65].forEach(f=>{for(let c=Math.floor(gC*f);c<Math.floor(gC*f)+14;c++){const r=this.solLibre(c);
-      if(r<0||this.solLibre(c+3)!==r||this.T(c,r-3)!==' '||this.T(c+3,r-3)!==' ')continue;
-      const C=calcul(etat.niveau),opts=melanger([C.bonne,C.opts.find(o=>o!==C.bonne)]),y=r*16-30;
-      const q=this.add.text(c*16+32,y-20,C.q+' = ?',{fontFamily:'Silkscreen,monospace',fontSize:'8px',color:'#ffe9a8',backgroundColor:'#0d0a1e',padding:{x:3,y:1}}).setOrigin(.5).setDepth(8).setResolution(4);
-      const g={q,lants:[],fait:false,bonne:C.bonne};
-      opts.forEach((o,i)=>{const x=(c+3*i)*16+8,l=this.minis.create(x,y,'lanterne').play('vole').setTint(0xc4ecff).setDepth(5);l.body.setSize(14,14);
-        const lab=this.add.text(x,y+12,o,{fontFamily:'Silkscreen,monospace',fontSize:'8px',color:'#ffffff',backgroundColor:'#1b2547',padding:{x:2,y:0}}).setOrigin(.5,0).setDepth(8).setResolution(4);
-        l.setData({g,txt:o,lab});g.lants.push(l);this.tweens.add({targets:[l,lab],y:'-=3',duration:600,yoyo:true,repeat:-1,ease:'Sine.inOut',delay:i*150})});
-      break}});
-    this.physics.add.overlap(this.moi.s,this.minis,(a,l)=>this.miniChoix(l));
     if(this.rival){this.physics.add.overlap(this.rival.s,this.vols,(a,v)=>{if(v.getData('cible')===this.rival)this.toucheHana(v)});
       this.physics.add.overlap(this.moi.s,this.vols,(a,v)=>{if(v.getData('cible')===this.moi)this.toucheMoi(v)})}
     this.physics.add.collider(this.feux,this.sol,f=>f.destroy());
+    // Porte du milieu : 4 lanternes, et un passage fermé (pour Kumo seulement) jusqu'à la réponse
+    this.porteM=null;this.repM=this.physics.add.group({allowGravity:false,immovable:true});
+    if(MI){const [mc,mf]=MI,Q=question(etat.niveau,'m'),y=mf*16-50,P={Q,faite:false,montre:false,salleX:(mc-6)*16};
+      Q.opts.forEach((o,i)=>{const x=(mc+3+i*4)*16+8,l=this.repM.create(x,y,'lanterne').play('vole').setScale(1.5).setTint(0xfff0a0).setDepth(2);
+        l.body.setSize(12,12);const d=document.createElement('div');d.className='etiq';d.textContent=o;et.appendChild(d);l.setData({y0:y,txt:o,etiq:d});
+        l.halo=this.add.image(x,y,'halo').setDepth(1).setBlendMode(Phaser.BlendModes.ADD).setAlpha(.55)});
+      if(pv('verite'))melanger(this.repM.getChildren().filter(l=>l.getData('txt')!==Q.bonne)).slice(0,2).forEach(l=>{
+        l.setData('eteinte',true).setAlpha(.25);l.body.enable=false;l.getData('etiq').classList.add('ko')});
+      const bx=(mc+LARG_M-1)*16+8;P.mur=this.add.zone(bx,mf*8,12,mf*16);this.physics.add.existing(P.mur,true);P.col=this.physics.add.collider(this.moi.s,P.mur);
+      P.porte=this.add.image(bx,mf*16,'barriere').setOrigin(.5,1).setDepth(3);
+      P.rayon=this.add.rectangle(bx,(mf*16-48)/2,4,mf*16-48,0xb9a6ff,.22).setDepth(3);
+      this.physics.add.overlap(this.moi.s,this.repM,(a,l)=>this.choisirM(l));this.porteM=P}
+    if(etat.niveau===3){const t=this.add.text(160,34,"Nouveau : le saut mural !\nEn l'air contre un mur, saute encore.",{fontFamily:'Silkscreen,monospace',fontSize:'8px',color:'#ffe9a8',align:'center',backgroundColor:'#0d0a1ecc',padding:{x:4,y:3}})
+      .setOrigin(.5).setScrollFactor(0).setDepth(9).setResolution(4);this.tweens.add({targets:t,alpha:0,delay:6000,duration:800,onComplete:()=>t.destroy()})}
+    musique.jouer(etat.niveau);
     const cam=this.cameras.main;cam.setBounds(0,0,L,H);cam.startFollow(this.moi.s,true,.12,.12);cam.setDeadzone(40,30);
     this.clavier=this.input.keyboard.addKeys('LEFT,RIGHT,UP,SPACE,Q,A,D,Z,W,E,X');
     this.fini=false;cam.fadeIn(300);hud(this);
   }
   creerNinja(cle,x,y){const s=this.physics.add.sprite(x,y,cle).play(cle+'-repos');
-    s.body.setSize(9,14).setOffset(4,2);s.setDepth(5);s.setCollideWorldBounds(true);
+    const g=s.height>16;s.body.setSize(9,14).setOffset(g?8:4,g?8:2);s.setDepth(5);s.setCollideWorldBounds(true);
     return{s,sauts:0,coyote:0,tampon:0,sautAvant:false,invincible:0,sur:{x,y},surClous:false,dehors:false}}
   bloc(b){const z=this.add.zone(b.c*16+b.w*8,b.r0*16+b.h*8,b.w*16,b.h*16);this.physics.add.existing(z,true);this.sol.add(z)}
   T(c,r){return(this.carte[r]||'')[c]||' '}
-  // Premier toit libre (deux cases vides au-dessus) dans la colonne c, sinon -1
-  solLibre(c){for(let r=2;r<this.carte.length;r++){const ch=this.T(c,r);if((ch==='#'||ch==='=')&&this.T(c,r-1)===' '&&this.T(c,r-2)===' ')return r}return -1}
-  miniChoix(l){const g=l.getData('g');if(!g||g.fait||this.fini)return;g.fait=true;const ok=l.getData('txt')===g.bonne;
-    g.lants.forEach(x=>{const b=x.getData('txt')===g.bonne,lab=x.getData('lab');x.body.enable=false;this.tweens.killTweensOf([x,lab]);
-      x.setTint(b?0x66ff99:0xff5555);lab.setColor(b?'#59d993':'#ff8a9a');if(!b&&x!==l)x.setAlpha(.4);
-      this.tweens.add({targets:[x,lab],alpha:0,delay:1000,duration:400,onComplete:()=>{x.destroy();lab.destroy()}})});
-    this.tweens.add({targets:g.q,alpha:0,delay:1000,duration:400,onComplete:()=>g.q.destroy()});
-    let msg;
-    if(ok){etat.serie++;this.justes++;const gain=Math.round((5+Math.min(5,etat.serie-1))*(1+.5*pv('bourse')));etat.mon+=gain;ecrireLS('tdl-mon',banque()+gain);
-      const defi=this.rival&&this.defis<3;if(defi)this.defis++;this.eclat(l.x,l.y,12);bip(1046,.08);setTimeout(()=>bip(1568,.12),80);
-      msg=`Juste ! +${gain}`+(etat.serie>1?` · série ${etat.serie}`:'')+(defi?' · +1 défi':'')}
-    else{etat.serie=0;SON.aie();this.moi.gele=600;this.moi.s.setVelocityX(0);msg=`Raté : ${g.bonne}`}
-    hud(this);const t=this.add.text(l.x,l.y-28,msg,{fontFamily:'Silkscreen,monospace',fontSize:'8px',color:ok?'#59d993':'#ff8a9a',backgroundColor:'#0d0a1e',padding:{x:2,y:1}}).setOrigin(.5).setDepth(9).setResolution(4);
-    this.tweens.add({targets:t,y:t.y-14,alpha:0,delay:700,duration:700,onComplete:()=>t.destroy()})}
   // Un parchemin ne fige plus le jeu : des mon tout de suite, et un défi tous les deux parchemins
   prendre(o){if(this.calculEnCours||this.fini)return;o.disableBody(true,true);this.pris++;etat.total++;SON.rouleau();this.eclat(o.x,o.y,6);
     const gain=Math.round(5*(1+.5*pv('bourse')));etat.mon+=gain;ecrireLS('tdl-mon',banque()+gain);
@@ -620,8 +894,10 @@ class Nuit extends Phaser.Scene{
     if(this.moi.gele>0){this.moi.gele-=dt;this.moi.s.setAlpha(Math.floor(this.time.now/90)%2?.5:1);if(this.moi.gele<=0)this.moi.s.setAlpha(1)}}
   eclat(x,y,n,cle='etincelle'){for(let i=0;i<n;i++){const s=this.add.image(x,y,cle).setDepth(6),a=i/n*Math.PI*2;
     this.tweens.add({targets:s,x:x+Math.cos(a)*14,y:y+Math.sin(a)*14,alpha:0,duration:350,onComplete:()=>s.destroy()})}}
+  poussiere(x,y){for(const s of [-1,1]){const p=this.add.image(x+s*3,y-2,'poussiere').setDepth(6).setAlpha(.8);
+    this.tweens.add({targets:p,x:x+s*12,y:y-5,alpha:0,duration:320,onComplete:()=>p.destroy()})}}
   tombe(n,haut){const j=n.s;return j.body.velocity.y>0&&j.body.bottom<haut}
-  toucheLanterne(n,e){if(this.tombe(n,e.body.top+8)){e.disableBody(true,true);SON.ecrase();this.eclat(e.x,e.y,8);
+  toucheLanterne(n,e){if(this.tombe(n,e.body.top+8)){e.disableBody(true,true);if(e.halo)e.halo.setVisible(false);SON.ecrase();this.eclat(e.x,e.y,8);
       n.s.setVelocityY(-200);n.sauts=1;if(n===this.moi)this.cameras.main.shake(80,.004)}
     else this.blesse(n)}
   blesse(n,chute){if(this.fini)return;const j=n.s;
@@ -632,8 +908,8 @@ class Nuit extends Phaser.Scene{
     if(this.bouclier>0){this.bouclier--;this.eclat(j.x,j.y,10);bip(700,.15,'triangle',300);return}
     etat.vies--;SON.aie();hud(this);this.cameras.main.shake(150,.01);
     if(etat.vies<=0){this.fini=true;this.physics.pause();j.setTint(0xff4444);
-      panneau('Fin de la nuit',`Tu as récupéré ${etat.total} parchemins et ${etat.mon} mon. Kumo se repose, puis reprend au début de la nuit ${etat.niveau+1}, avec tous ses cœurs et ses pouvoirs.`,`Reprendre la nuit ${etat.niveau+1}`,
-        ()=>{const r=JSON.parse(etat.reprise);Object.assign(etat,r,{vies:r.viesMax});this.scene.restart()},true)}}
+      panneau('Fin de la nuit',`Tu as récupéré ${etat.total} parchemins et ${etat.mon} mon. ${nomNinja()} se repose, puis reprend au début de la nuit ${etat.niveau+1}, avec tous ses cœurs et ses pouvoirs.`,`Reprendre la nuit ${etat.niveau+1}`,
+        ()=>{const r=JSON.parse(etat.reprise);Object.assign(etat,r,{vies:r.viesMax,vues:etat.vues});this.scene.restart()},true);montrerRecap()}}
   hudBoss(pv){$('hBoss').textContent='Gardien '+'♦'.repeat(pv)+'◇'.repeat(3-pv)}
   toucheBoss(n){const B=this.boss;if(!B.active||B.getData('stun')>0||this.fini)return;
     if(this.tombe(n,B.body.top+14)){const pv=B.getData('pv')-1;B.setData({pv,stun:1100});
@@ -649,10 +925,28 @@ class Nuit extends Phaser.Scene{
     this.fini=true;this.physics.pause();
     this.reponses.getChildren().forEach(r=>{const bon=r.getData('txt')===this.Q.bonne;if(bon){r.setTint(0x66ff99).setAlpha(1);r.getData('etiq').classList.add('ok')}
       else if(r===l){r.setTint(0xff5555);r.getData('etiq').classList.add('ko')}else if(r.body.enable)r.setAlpha(.35)});
-    const res=n===this.rival?'rival':ok?'ok':'ko';
+    const res=n===this.rival?'rival':ok?'ok':'ko';etat.questions++;if(res!=='rival')noterReponse(ok);if(ok&&res==='ok')etat.bonnes++;else etat.ratees.push({q:this.Q.q,bonne:this.Q.bonne,expl:this.Q.expl});
     if(res==='ok'){etat.sceaux++;SON.gagne();this.eclat(l.x,l.y,16)}
     else{if(res==='rival')etat.sceauxRival++;SON.aie();this.cameras.main.shake(120,.006)}
     setTimeout(()=>this.bilan(res),1100)}
+  // Après la porte du milieu, la question de fin de nuit suit le nouveau niveau de l'élève
+  ajusterQ(){if(etat.jour||this.question||this.fini||this.Q.niv===palierDe(etat.niveau))return;
+    etat.vues.delete(this.Q.q);this.Q=question(etat.niveau,'f');
+    this.reponses.getChildren().forEach((l,i)=>{const o=this.Q.opts[i],d=l.getData('etiq');l.setData({txt:o,eteinte:false});d.textContent=o;d.classList.remove('ko');if(l.visible){l.setAlpha(1);l.body.enable=true}});
+    if(pv('verite'))melanger(this.reponses.getChildren().filter(l=>l.visible&&l.getData('txt')!==this.Q.bonne)).slice(0,2).forEach(l=>{
+      l.setData('eteinte',true).setAlpha(.25);l.body.enable=false;l.getData('etiq').classList.add('ko')});
+    if(this.rival)this.rival.decision=null}
+  choisirM(l){const P=this.porteM;if(!P||P.faite||this.fini||!l.body.enable||!this.tombe(this.moi,l.body.top+10))return;
+    P.faite=true;const ok=l.getData('txt')===P.Q.bonne;etat.questions++;noterReponse(ok);this.ajusterQ();this.moi.s.setVelocityY(-200);this.moi.sauts=1;
+    this.repM.getChildren().forEach(r=>{r.body.enable=false;const bon=r.getData('txt')===P.Q.bonne;
+      if(bon){r.setTint(0x66ff99).setAlpha(1);r.getData('etiq').classList.add('ok')}else if(r===l){r.setTint(0xff5555);r.getData('etiq').classList.add('ko')}else r.setAlpha(.35)});
+    if(ok){etat.bonnes++;etat.mon+=10;ecrireLS('tdl-mon',banque()+10);SON.gagne();this.eclat(l.x,l.y,16)}
+    else{etat.ratees.push({q:P.Q.q,bonne:P.Q.bonne,expl:P.Q.expl});SON.aie();this.cameras.main.shake(100,.005)}
+    hud(this);$('bTheme').textContent=ok?"Bonne lanterne ! +10 mon. La porte s'ouvre.":"Pas la bonne lanterne. La porte s'ouvre quand même.";
+    $('bQuestion').textContent=(ok?'':`Réponse : ${P.Q.bonne}. `)+P.Q.expl;$('banniere').hidden=false;
+    P.col.destroy();P.mur.destroy();this.tweens.add({targets:[P.porte,P.rayon],alpha:0,y:'-=24',duration:700});
+    this.time.delayedCall(1500,()=>this.repM.getChildren().forEach(r=>this.tweens.add({targets:[r,r.halo],alpha:0,duration:600,onComplete:()=>{r.setVisible(false);r.halo.setVisible(false)}})));
+    this.time.delayedCall(ok?3500:6500,()=>{if(!this.question&&!this.fini)$('banniere').hidden=true})}
   bilan(res){$('banniere').hidden=true;const fin=etat.niveau>=NIVEAUX.length-1,Q=this.Q;
     const sceau=(res==='ok'?'Bonne lanterne, sceau obtenu ! ':res==='rival'?`Hana a sauté la première sur la bonne lanterne : ${Q.bonne}. `:`Pas la bonne lanterne. La bonne réponse : ${Q.bonne}. `)+Q.expl;
     if(!fin){choixPouvoir(`Nuit ${etat.niveau+1} terminée`,`${sceau} Parchemins : ${this.pris} sur ${this.nb}. ${etat.mon} mon gagnés.`,()=>{etat.niveau++;this.scene.restart()});return}
@@ -662,7 +956,13 @@ class Nuit extends Phaser.Scene{
         localStorage.setItem('tdl-record',JSON.stringify({rouleaux:etat.total,sceaux:etat.sceaux,temps}))}catch(e){}
     record();
     const duel=RIVAUX[niveauRival]?` Duel des sceaux : toi ${etat.sceaux}, Hana ${etat.sceauxRival}.`:'';
-    panneau('Le gardien est vaincu !',`${sceau} Kumo a traversé la ville : ${etat.total} parchemins, ${etat.mon} mon, ${etat.sceaux} sceau${etat.sceaux>1?'x':''} sur ${NIVEAUX.length}, en ${temps} secondes.${duel}`,'Rejouer',()=>{nouvellePartie();this.scene.restart()},true);$('panneau').classList.add('aube')}
+    const jour=etat.jour,score=jour?scoreJour(temps):0;
+    if(jour){const r=lireLS('tdl-jour',null);if(!r||r.date!==jour||score>r.score)ecrireLS('tdl-jour',{date:jour,score})}
+    const bilanQ=jour?` Défi du jour : ${score} points (${etat.bonnes}/${etat.questions} lanternes justes).`:` Lanternes justes : ${etat.bonnes}/${etat.questions}.`;
+    panneau('Le gardien est vaincu !',`${sceau} ${nomNinja()} a traversé la ville : ${etat.total} parchemins, ${etat.mon} mon, en ${temps} secondes.${bilanQ}${duel}`,'Rejouer',()=>{nouvellePartie();this.scene.restart()},true);$('panneau').classList.add('aube');montrerRecap();
+    if(jour){const b=$('pPartage');b.hidden=false;b.textContent='Partager mon score';
+      b.onclick=async()=>{const txt=`Toits de lune · défi du ${jour.split('-').reverse().join('/')} : ${score} points, ${etat.bonnes}/${etat.questions} lanternes justes. À toi ! https://senseidesmaths.com/toits-de-lune/`;
+        try{if(navigator.share){await navigator.share({text:txt});return}await navigator.clipboard.writeText(txt);b.textContent='Score copié !'}catch(e){}}}}
   // Fait réapparaître un ninja sur le premier toit libre à partir de la colonne c0
   teleporter(n,c0){for(let c=c0;c<c0+14;c++)for(let r=2;r<this.carte.length;r++){const ch=this.T(c,r);
       if((ch==='#'||ch==='=')&&this.T(c,r-1)===' '&&this.T(c,r-2)===' '){this.eclat(n.s.x,n.s.y,8);n.s.setPosition(c*16+8,r*16-8);n.s.setVelocity(0,0);
@@ -695,13 +995,18 @@ class Nuit extends Phaser.Scene{
     if(n.bloque>2800){n.bloque=0;this.teleporter(n,Math.floor(j.x/16)+2*dir)}
     return c}
   piloter(n,c,t,dt,vmax){const j=n.s,b=j.body,sol=b.blocked.down||b.touching.down,appui=c.appui||(c.saut&&!n.sautAvant);n.sautAvant=c.saut;
-    const vx=(c.d?1:0)-(c.g?1:0);b.velocity.x+=(vx*vmax-b.velocity.x)*Math.min(1,dt/(sol?60:110));if(vx)j.setFlipX(vx<0);
+    const vx=(c.d?1:0)-(c.g?1:0);if(n.verrou>0)n.verrou-=dt;else{b.velocity.x+=(vx*vmax-b.velocity.x)*Math.min(1,dt/(sol?60:110));if(vx)j.setFlipX(vx<0)}
+    // Saut mural (Kumo) : en l'air contre un mur, une fois les sauts épuisés
+    const mur=n===this.moi&&!sol?(b.blocked.left?-1:b.blocked.right?1:0):0;if(mur){n.murT=110;n.murDir=mur}else n.murT=(n.murT||0)-dt;
+    if(mur&&b.velocity.y>55&&vx===mur)b.velocity.y=55;
+    if(!sol)n.air=(n.air||0)+dt;else{if(n.air>260)this.poussiere(j.x,b.bottom);n.air=0}
     if(sol){n.coyote=90;n.sauts=0;if(!n.surClous&&n.invincible<=0)n.sur={x:j.x-Math.sign(b.velocity.x)*6,y:j.y}}else n.coyote-=dt;
     n.surClous=false;
     if(appui)n.tampon=120;else n.tampon-=dt;
     const moi=n===this.moi;
     if(n.tampon>0){if(n.coyote>0){j.setVelocityY(-255);if(moi)SON.saut();n.coyote=0;n.tampon=0;n.sauts=1}
-      else if(n.sauts<(moi?2+pv('triple'):2)){j.setVelocityY(-225);if(moi)SON.double();n.sauts=Math.max(2,n.sauts+1);n.tampon=0;this.eclat(j.x,j.y+7,5)}}
+      else if(n.sauts<(moi?2+pv('triple'):2)){j.setVelocityY(-225);if(moi)SON.double();n.sauts=Math.max(2,n.sauts+1);n.tampon=0;this.eclat(j.x,j.y+7,5)}
+      else if(moi&&n.murT>0){j.setVelocity(-n.murDir*150,-245);j.setFlipX(n.murDir>0);n.verrou=170;n.murT=0;n.tampon=0;SON.double();this.poussiere(j.x+n.murDir*5,j.y)}}
     if(!c.saut&&b.velocity.y<-120)b.velocity.y=-120;
     const cle=j.texture.key;
     if(!sol){j.anims.stop();j.setFrame(b.velocity.y<0?6:7)}
@@ -714,14 +1019,17 @@ class Nuit extends Phaser.Scene{
     if(pv('aimant'))this.rouleaux.getChildren().forEach(o=>{if(!o.active)return;const dx=this.moi.s.x-o.x,dy=this.moi.s.y-o.y,d=Math.hypot(dx,dy);
       if(d<56&&d>1){this.tweens.killTweensOf(o);const p=Math.min(d,dt*.12);o.x+=dx/d*p;o.y+=dy/d*p;o.body.updateFromGameObject()}});
     this.lanternes.getChildren().forEach(e=>{if(!e.active)return;const d=e.getData('ph');
-      e.x=e.getData('x0')+Math.sin(t/900+d)*28;e.y=e.getData('y0')+Math.sin(t/300+d)*3;e.setFlipX(Math.cos(t/900+d)<0);e.body.updateFromGameObject()});
-    const B=this.boss;if(B&&B.active&&!this.fini){const vit=1+(3-B.getData('pv'))*.4,p=B.getData('ph')+dt/1000*vit;B.setData('ph',p);
+      e.x=e.getData('x0')+Math.sin(t/900+d)*28;e.y=e.getData('y0')+Math.sin(t/300+d)*3;e.setFlipX(Math.cos(t/900+d)<0);e.body.updateFromGameObject();e.halo.setPosition(e.x,e.y)});
+    const B=this.boss;if(B)B.halo.setPosition(B.x,B.y).setVisible(B.active).setAlpha(B.alpha*.45);if(B&&B.active&&!this.fini){const vit=1+(3-B.getData('pv'))*.4,p=B.getData('ph')+dt/1000*vit;B.setData('ph',p);
       B.x=B.getData('cx')+Math.sin(p*.9)*150;B.y=56+46*Math.max(0,Math.sin(p*.7))**2;B.setFlipX(Math.cos(p*.9)<0);B.body.updateFromGameObject();
       let st=B.getData('stun');if(st>0){st-=dt;B.setData('stun',st);B.setAlpha(Math.floor(t/70)%2?.35:1)}else B.setAlpha(1);
       this.tir-=dt*vit;if(this.tir<=0){this.tir=1700;const f=this.feux.create(B.x,B.y+18,'feu');f.setVelocity(Math.sign(this.moi.s.x-B.x)*45,-60);SON.feu()}}
-    this.reponses.getChildren().forEach((l,i)=>{l.y=l.getData('y0')+Math.sin(t/400+i)*3;l.body.updateFromGameObject();
+    this.repM.getChildren().forEach((l,i)=>{l.y=l.getData('y0')+Math.sin(t/400+i)*3;if(l.body.enable)l.body.updateFromGameObject();if(l.visible)l.halo.setPosition(l.x,l.y);
       const d=l.getData('etiq');d.hidden=!l.visible;d.style.left=((l.x-cam.scrollX)/320*100)+'%';d.style.top=((l.y-14-cam.scrollY)/192*100)+'%'});
-    if(!this.question&&this.moi.s.x>this.salleX&&this.reponses.getFirst(true)?.visible){this.question=true;$('banniere').hidden=false;bip(660,.1);setTimeout(()=>bip(990,.15),100);
+    const PM=this.porteM;if(PM&&!PM.faite&&!PM.montre&&this.moi.s.x>PM.salleX){PM.montre=true;$('bTheme').textContent=`Porte du milieu · ${PM.Q.theme} · ${etoiles(PM.Q.niv)}`;$('bQuestion').textContent=PM.Q.q;$('banniere').hidden=false;bip(660,.1)}
+    this.reponses.getChildren().forEach((l,i)=>{l.y=l.getData('y0')+Math.sin(t/400+i)*3;l.body.updateFromGameObject();l.halo.setPosition(l.x,l.y).setVisible(l.visible).setAlpha(l.alpha*.55);
+      const d=l.getData('etiq');d.hidden=!l.visible;d.style.left=((l.x-cam.scrollX)/320*100)+'%';d.style.top=((l.y-14-cam.scrollY)/192*100)+'%'});
+    if(!this.question&&this.moi.s.x>this.salleX&&this.reponses.getFirst(true)?.visible){this.question=true;$('bTheme').textContent=`Question de la nuit · ${this.Q.theme} · ${etoiles(this.Q.niv)}`;$('bQuestion').textContent=this.Q.q;$('banniere').hidden=false;bip(660,.1);setTimeout(()=>bip(990,.15),100);
       if(this.rival){const R=RIVAUX[niveauRival];this.rival.pense=ri(R.pense[0],R.pense[1]);
         if(this.rival.s.x<this.salleX)this.teleporter(this.rival,Math.floor(this.salleX/16)+8)}}
     // Flèche au bord de l'écran quand la rivale est hors champ
@@ -742,13 +1050,16 @@ class Nuit extends Phaser.Scene{
   }
 }
 
-const jeu=new Phaser.Game({type:Phaser.AUTO,parent:'jeu',width:320,height:192,pixelArt:true,backgroundColor:'#0d0a24',
+const jeu=new Phaser.Game({type:Phaser.AUTO,parent:'jeu',width:320,height:192,pixelArt:true,roundPixels:true,backgroundColor:'#0d0a24',
   physics:{default:'arcade',arcade:{gravity:{y:640}}},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},
   scene:[]});
 $('pBouton').onclick=()=>{$('panneau').hidden=true;bip(1,.01);nouvellePartie();
   const nTest=+new URLSearchParams(location.search).get('nuit');if(nTest>=1&&nTest<=NIVEAUX.length)etat.niveau=nTest-1; // test : ?nuit=3
  
   jeu.scene.add('nuit',Nuit,true);$('jeu').focus?.()};
+if(new URLSearchParams(location.search).has('test')){window.jeuTest=jeu;window.touchesTest={touches,appuis};window.etatTest=etat} // tests automatiques : ?test
+$('bJour').onclick=()=>{$('panneau').hidden=true;bip(1,.01);nouvellePartie(aujourdhui());
+  if(jeu.scene.keys.nuit)jeu.scene.keys.nuit.scene.restart();else jeu.scene.add('nuit',Nuit,true);$('jeu').focus?.()};
 window.addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault()});
 // ---------- Offre (écrans de fin : victoire ou défaite) ----------
 const MAIL_OFFRE='mailto:senseimous@gmail.com?subject='+encodeURIComponent('Séance offerte – groupe de Première')
