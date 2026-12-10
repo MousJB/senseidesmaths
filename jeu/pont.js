@@ -14,9 +14,6 @@
     py.unpackArchive(zip, "zip");
     return py.pyimport("pont");
   })();
-  const bandeau = () => document.getElementById("chargement");
-  moteur.then(() => bandeau()?.remove(),
-    () => { if (bandeau()) bandeau().textContent = "Chargement impossible : vérifie ta connexion, puis recharge la page."; });
   window.fetch = async (url, options = {}) => {
     if (typeof url !== "string" || !url.startsWith("/api/")) return reseau(url, options);
     const [statut, data] = JSON.parse((await moteur).appel(url.slice(5), options.body || ""));

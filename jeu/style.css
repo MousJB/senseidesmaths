@@ -149,3 +149,9 @@ details { font-size:.9rem; }
 .rangee button.n3 { background:#a3237a; border-color:#ff5ac4; }
 .rangee button.chargee { background:#b3402a; border-color:#ff7a45; }
 @media (max-height:760px) { #scene { height:29vh; } }
+
+/* écran de chargement : rond de points qui tourne */
+#chargement { position:fixed; inset:0; z-index:10; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:20px; text-align:center; background:var(--fond); color:var(--texte); }
+#chargement .rond { width:56px; height:56px; border:7px dotted var(--cyan); border-radius:50%; animation:tourner 1.6s linear infinite; }
+@keyframes tourner { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { #chargement .rond { animation-duration:6s; } }

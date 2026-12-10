@@ -105,7 +105,23 @@ $("#btn-aide").onclick = () => $("#aide").showModal();
 $("#btn-son").onclick = () => { $("#btn-son").textContent = Son.basculer() ? "🔇" : "🔊"; };
 $("#btn-son").textContent = Son.muet ? "🔇" : "🔊";
 
+// affiche le rond de chargement pendant que le combat se prépare
 async function commencer() {
+  const ecran = $("#chargement");
+  ecran.querySelector("p").textContent = "Préparation du combat…";
+  ecran.hidden = false;
+  // laisser l'écran s'afficher avant le calcul, et éviter qu'il clignote
+  const minimum = new Promise((ok) => setTimeout(ok, 800));
+  await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+  try {
+    await preparer();
+    await minimum;
+  } finally {
+    ecran.hidden = true;
+  }
+}
+
+async function preparer() {
   etat = await api("solo", { equipe, difficulte });
   partie = etat.id;
   compter("jeu-combat-commence");
@@ -361,4 +377,7 @@ $("#menu-equipe").onclick = () => {
   $("#accueil").hidden = false;
 };
 
-accueil().catch((e) => { $("#choix-equipe").textContent = e.message; });
+// l'écran de chargement reste au moins 0,8 s, pour ne pas clignoter
+Promise.all([accueil(), new Promise((ok) => setTimeout(ok, 800))])
+  .then(() => { $("#chargement").hidden = true; })
+  .catch(() => { $("#chargement").textContent = "Chargement impossible : vérifie ta connexion, puis recharge la page."; });
