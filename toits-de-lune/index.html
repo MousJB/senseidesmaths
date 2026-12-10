@@ -110,6 +110,11 @@ body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 @media(max-width:600px){.carte{width:31%;padding:5px 6px;font-size:10px;min-height:0}.carte b{font-size:10px}.cartes{gap:5px;margin-bottom:8px}#cChoix button{min-height:32px}.calcul{padding:6px 8px}#cQuestion{margin:2px 0 6px}}
 #cRetour{min-height:1.3em;margin:8px 0 0;font:500 clamp(12px,2vw,15px) system-ui,-apple-system,'Segoe UI',sans-serif}
 footer{max-width:1000px;margin:0 auto;padding:0 16px 24px;font-size:12px;opacity:.5}
+.offre{margin:10px auto 6px;max-width:440px;padding:10px 12px;border:1px solid #ffd166;border-radius:8px;background:#1b1530;font:13px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif;text-transform:none;letter-spacing:0;text-align:center}
+.offre b{display:block;font-size:14px;margin-bottom:2px}.offre a{display:inline-block;margin:4px 6px}
+.offre p{margin:0 0 8px}.offre a{color:#ffd166}
+.offre .cta{padding:7px 12px;background:#ffd166;color:#1b1530;border-radius:6px;font-weight:bold;text-decoration:none}
+@media(max-width:600px){.offre{font-size:11px;padding:6px 8px}}
 </style>
 </head>
 <body>
@@ -719,6 +724,15 @@ $('pBouton').onclick=()=>{$('panneau').hidden=true;bip(1,.01);nouvellePartie();
  
   jeu.scene.add('nuit',Nuit,true);$('jeu').focus?.()};
 window.addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault()});
+// ---------- Offre (écrans de fin : victoire ou défaite) ----------
+const MAIL_OFFRE='mailto:senseimous@gmail.com?subject='+encodeURIComponent('Séance offerte – groupe de Première')
+  +'&body='+encodeURIComponent("Bonjour Sensei Mous,\nJe souhaite réserver la séance offerte.\nPrénom de l'élève :\nCréneau préféré (samedi ou dimanche 10h, heure de Paris) :\n");
+function offre(){let o=$('offre');if(!o){o=document.createElement('div');o.id='offre';o.className='offre';$('pTexte').after(o)}
+  o.innerHTML=`<p><b>📜 Tu veux viser haut à l'épreuve anticipée ?</b><br>Groupe de 4 élèves de Première avec Sensei Mous, en visio, le week-end.<br>
+  Rentrée le samedi 9 janvier · 119 €/mois · sans engagement · 1<sup>re</sup> séance offerte</p>
+  <a class="cta" href="${MAIL_OFFRE}">Réserver ma séance offerte</a><a href="/fiches/10-automatismes.pdf" target="_blank" rel="noopener">Fiche gratuite : 10 automatismes</a>`;o.hidden=false}
+{const _panneau=panneau;panneau=function(titre,...r){_panneau(titre,...r);const o=$('offre');
+  if(/Fin de la nuit|gardien est vaincu/.test(titre))offre();else if(o)o.hidden=true}}
 }
 </script>
 </body>
