@@ -390,7 +390,7 @@ $('son').textContent='Son : '+(sonOn?'oui':'non');
 $('ecranPlein').onclick=async()=>{const d=document.documentElement;
   try{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
     await(d.requestFullscreen||d.webkitRequestFullscreen).call(d);if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape').catch(()=>{})}catch(e){}};
-document.querySelector('#calcul small').textContent=`Parchemin · calcul mental (${AIDE_CALCUL})`;
+document.querySelector('#calcul small').textContent=`Défi de Hana (${AIDE_CALCUL})`;
 
 
 // ---------- Questions de maths (QCM à 4 choix, programme de Première spé) ----------
