@@ -3,6 +3,9 @@
 const $ = (s) => document.querySelector(s);
 const ECOLES = { foudre: "⚡ Dérivation", feu: "🔥 Second degré" };
 const ICONES = { foudre: "⚡", feu: "🔥" };
+// chapitre de chaque école (clés = ancres des mini-cours du site)
+const CHAPITRE = { foudre: "derivation", feu: "second-degre", eau: "suites", vent: "probabilites" };
+let rates = {}; // erreurs du combat, par chapitre (écran de fin du site)
 let config, partie, arene, etat, mise = "prudent";
 let equipe = [];
 let difficulte = "normal";
@@ -15,6 +18,10 @@ const serieVictoires = () => Number(lire("ninsu-serie")) || 0;
 
 // Compteur anonyme (GoatCounter, présent seulement sur le site publié).
 function compter(nom) { window.goatcounter?.count?.({ path: nom, title: nom, event: true }); }
+function rater(clan) {
+  const c = CHAPITRE[clan.ninjas[clan.actif].ecole];
+  if (c) rates[c] = (rates[c] || 0) + 1;
+}
 
 // Crée un élément. Le texte passe toujours par textContent.
 function el(balise, attrs = {}, ...enfants) {
@@ -124,6 +131,7 @@ async function commencer() {
 async function preparer() {
   etat = await api("solo", { equipe, difficulte });
   partie = etat.id;
+  rates = {};
   compter("jeu-combat-commence");
   $("#accueil").hidden = true;
   $("#combat").hidden = false;
@@ -318,6 +326,7 @@ async function resultat(r) {
   window.scrollTo(0, 0);
   $("#panneau").replaceChildren(bilan ? correction(bilan) : el("p", {}, "…"));
   if (bilan) Son.jouer(bilan.juste ? "juste" : "faux");
+  if (bilan && !bilan.juste) rater(avant.clans[0]);
   for (const e of r.evenements) {
     if (e.type === "attaque") {
       const qui = avant.clans[e.clan].ninjas[avant.clans[e.clan].actif].nom;
@@ -346,7 +355,7 @@ async function resultat(r) {
     const serie = etat.vainqueur === 0 ? serieVictoires() + 1 : 0;
     try { localStorage.setItem("ninsu-serie", serie); } catch { /* navigation privée */ }
     dire({ 0: `🏆 Victoire ! Série : ${serie} 🔥`, 1: "Défaite. Revanche ?", "-1": "Égalité." }[etat.vainqueur]);
-    pioche(bilan && correction(bilan), el("button", { classe: "principal gros", onclick: () => { compter("jeu-rejouer"); commencer(); } }, "Rejouer"));
+    pioche(bilan && correction(bilan), window.SenseiFin?.bloc({ jeu: "ninsu", rates }), el("button", { classe: "principal gros", onclick: () => { compter("jeu-rejouer"); commencer(); } }, "Rejouer"));
     return;
   }
   const continuer = el("button", { classe: "principal", onclick: menu }, "Continuer");
@@ -363,6 +372,7 @@ async function rattrapage() {
   try {
     const r = await api(`solo/${partie}/rattrapage`, {});
     question(r.question, (choisi) => api(`solo/${partie}/rattrapage/reponse`, { choix: choisi }), async (res) => {
+      if (!res.retour.juste) rater(etat.clans[0]);
       etat = res;
       rafraichir();
       $("#panneau").replaceChildren(correction(res.retour),

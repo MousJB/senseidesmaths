@@ -119,6 +119,7 @@ aside h3{margin:0 0 6px;font-size:13px;color:var(--lune)}
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/phaser@4.2.1/dist/phaser.min.js"></script>
+<script src="../fin.js"></script>
 <script>
 {
 // ---------- Palette et sprites (dessinés en texte, 16×16) ----------
@@ -265,10 +266,11 @@ THEMES.push({nom:'Le gardien',gens:[
   ()=>{const u=ri(1,9),r=ri(2,6),n=ri(5,12);return{q:`Suite arithmétique : u₀ = ${u}, raison ${r}. Que vaut u${sub(n)} ?`,bonne:String(u+n*r),pieges:[String(u+(n-1)*r),String(n*r),String(u+n*r+r)],expl:`uₙ = u₀ + n·r = ${u} + ${n} × ${r} = ${u+n*r}.`}},
   ()=>{const u=ri(1,5),q=pick([2,3]),n=ri(3,4);return{q:`Suite géométrique : u₀ = ${u}, raison ${q}. Que vaut u${sub(n)} ?`,bonne:String(u*q**n),pieges:[String(u*q**(n-1)),String(u+n*q),String(u*q*n)],expl:`uₙ = u₀ × qⁿ = ${u} × ${q}${sup(n)} = ${u*q**n}.`}},
   ...THEMES[1].gens,...THEMES[2].gens]});
+THEMES.forEach((t,i)=>t.gens.forEach(g=>{g.chap??=['automatismes','second-degre','derivation','suites'][i]}));
 function melanger(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function question(niv){const th=THEMES[Math.min(niv,THEMES.length-1)];
   const ins=x=>x.replace(/ %/g,'\u00a0%');
-  for(;;){const g=pick(th.gens)(),o=[g.bonne,...g.pieges].map(ins);if(new Set(o).size===4)return{q:ins(g.q),expl:ins(g.expl),bonne:ins(g.bonne),opts:melanger(o),theme:th.nom}}}
+  for(;;){const G=pick(th.gens),g=G(),o=[g.bonne,...g.pieges].map(ins);if(new Set(o).size===4)return{q:ins(g.q),expl:ins(g.expl),bonne:ins(g.bonne),opts:melanger(o),theme:th.nom,chap:G.chap}}}
 
 
 
@@ -323,7 +325,7 @@ class Arene extends Phaser.Scene{
     this.moi=this.creerNinja('ninja','Toi',null);
     melanger(COULEURS.map((_,i)=>i)).slice(0,cfg.taille-1).forEach(i=>this.creerNinja('bot'+i,COULEURS[i].nom,COULEURS[i].r));
     this.clavier=this.input.keyboard.addKeys('LEFT,RIGHT,UP,SPACE,Q,A,D,Z,W,E,X');
-    this.manche=0;this.phase='attente';this.hudT=0;this.bonnes=0;
+    this.manche=0;this.phase='attente';this.hudT=0;this.bonnes=0;this.rates={};
     this.ninjas.forEach(n=>this.replacer(n));
     $('qPasser').hidden=true;$('qPasser').onclick=()=>this.fin();
     this.cameras.main.fadeIn(300);this.majHud();
@@ -376,7 +378,7 @@ class Arene extends Phaser.Scene{
       else{n.coeurs--;if(n===this.moi)moiOk=false;if(n.coeurs<=0){n.elimine=true;n.mancheElim=this.manche}}});
     const q=$('question');q.classList.add('fini');
     if(moiOk===true){q.classList.add('bien');$('qTexte').textContent=`Juste ! +${gainMoi} points`;SON.gagne()}
-    else if(moiOk===false){q.classList.add('mal');$('qTexte').textContent=`Raté. La bonne réponse : ${this.Q.bonne}`;SON.aie();this.cameras.main.shake(150,.008)}
+    else if(moiOk===false){this.rates[this.Q.chap]=(this.rates[this.Q.chap]||0)+1;q.classList.add('mal');$('qTexte').textContent=`Raté. La bonne réponse : ${this.Q.bonne}`;SON.aie();this.cameras.main.shake(150,.008)}
     else $('qTexte').textContent=`Bonne réponse : ${this.Q.bonne}`;
     $('qExpl').textContent=this.Q.expl+(this.moi.elimine&&moiOk===false?' Tu es éliminé·e : regarde la fin ou passe au classement.':'');
     if(this.moi.elimine)$('qPasser').hidden=false;
@@ -389,7 +391,7 @@ class Arene extends Phaser.Scene{
     $('pTexte').textContent=`${this.moi.points} points · ${this.bonnes} bonne${this.bonnes>1?'s':''} réponse${this.bonnes>1?'s':''} sur ${this.manche} manche${this.manche>1?'s':''}.`+(nouveau?' Nouveau record !':` Ton record : ${Math.max(rec,this.moi.points)} points.`);
     const ol=document.createElement('ol');ol.className='podium';cl.slice(0,5).forEach((n,i)=>{const li=document.createElement('li');if(n===this.moi)li.className='moi';
       li.textContent=`${i+1}. ${n.nom}`;const sp=document.createElement('span');sp.textContent=`${n.points} pts`;li.append(sp);ol.append(li)});
-    const ex=$('pExtra');ex.textContent='';ex.append(ol);ex.insertAdjacentHTML('beforeend',OFFRE);
+    const ex=$('pExtra');ex.textContent='';ex.append(ol);if(window.SenseiFin)ex.append(SenseiFin.bloc({jeu:'arene',rates:this.rates}));
     $('choixTheme').hidden=$('choixTaille').hidden=true;$('pRecord').textContent='';$('pBouton').textContent='Rejouer';$('pAutre').hidden=false;
     $('panneau').hidden=false;$('pBouton').focus();this.majHud()}
   // Cerveau des ninjas de l'ordinateur : mêmes commandes qu'un joueur
@@ -459,7 +461,6 @@ class Arene extends Phaser.Scene{
     if(actif&&this.t<=0)this.verdict()}
 }
 
-const OFFRE=`<div class="offre"><p><b>📜 Tu veux viser haut à l'épreuve anticipée ?</b>Groupe de 4 élèves de Première avec Sensei Mous, en visio, le week-end.<br>Rentrée le samedi 9 janvier · 119 €/mois · sans engagement · 1<sup>re</sup> séance offerte</p><a class="cta" href="mailto:senseimous@gmail.com?subject=${encodeURIComponent('Séance offerte – groupe de Première')}&body=${encodeURIComponent("Bonjour Sensei Mous,\nJe souhaite réserver la séance offerte.\nPrénom de l'élève :\nCréneau préféré (samedi ou dimanche 10h, heure de Paris) :\n")}">Réserver ma séance offerte</a><a href="../toits-de-lune/">Jouer à Toits de lune</a></div>`;
 
 // ---------- Interface ----------
 function majChoix(){document.querySelectorAll('#choixTheme button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===cfg.theme));

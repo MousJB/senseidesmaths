@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Groupes de janvier · Sensei des Maths</title><meta name="description" content="Groupes de 4 élèves de Première spé maths en visio, le week-end, à partir du 9 janvier. 119 € par mois, sans engagement, première séance offerte.">
+<link rel="canonical" href="https://senseidesmaths.com/groupes">
+<meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="Groupes de janvier · Sensei des Maths"><meta property="og:description" content="4 élèves de Première par groupe, en visio, le week-end. 119 €/mois, sans engagement, 1re séance offerte.">
+<meta property="og:url" content="https://senseidesmaths.com/groupes"><meta property="og:image" content="https://senseidesmaths.com/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0c0f17"><link rel="icon" href="logo.jpg">
+<script data-goatcounter="https://senseidesmaths.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+.groupes{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.groupe{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:18px;box-shadow:5px 5px 0 var(--ink);text-align:center}
+.groupe h3{font-size:1.3rem;margin-bottom:.2em}.groupe .heure{font-size:1.5rem;font-weight:700;margin:.2em 0}
+.places{display:flex;justify-content:center;gap:6px;margin:10px 0 4px}.places i{width:22px;height:22px;border-radius:50%;border:2px solid var(--ink);background:var(--red)}
+.places i.prise{background:var(--line)}
+.groupe.complet .btn{background:var(--muted);pointer-events:none}
+.prix{font-size:2rem;font-family:"Dela Gothic One",system-ui,sans-serif;margin:.1em 0}
+ul.coches{list-style:none;padding:0;margin:0}ul.coches li{padding:4px 0 4px 28px;position:relative}ul.coches li::before{content:"✓";position:absolute;left:4px;color:var(--red);font-weight:700}
+</style></head><body>
+<header><div class="brand"><img src="logo.jpg" alt="" width="40" height="40"><a href="./">Sensei des Maths</a></div><nav class="menu"><a href="./">Accueil</a><a href="./#jeux">Jeux</a><a href="cours">Cours</a><a href="exercices">Exercices</a><a href="articles">Articles</a><a href="test">Test éclair</a><a href="groupes">Groupes</a><a href="./#contact">Contact</a></nav>
+<h1>Groupes de janvier ⚔️</h1><p>4 élèves de Première spé maths par groupe, en visio, le week-end. Rentrée le samedi 9 janvier.</p>
+<a class="btn" href="#reserver" data-goatcounter-click="groupes-haut-reserver">Réserver ma séance offerte</a></header>
+<main>
+<section class="carte centre"><h2>Le prix</h2>
+<p class="prix">119 € / mois</p>
+<p><b>Sans engagement</b> : tu arrêtes quand tu veux. <b>La 1<sup>re</sup> séance est offerte</b> : tu essaies avant de payer.</p></section>
+
+<section id="reserver"><h2>Les horaires</h2>
+<p>Heure de Paris. Chaque groupe a 4 places : un rond rouge = une place libre.</p>
+<div class="groupes">
+<div class="groupe" data-groupe="samedi"><h3>Groupe du samedi</h3><p class="heure">10h</p><p>à partir du samedi 9 janvier</p><div class="places" aria-hidden="true"></div><p class="reste"></p><a class="btn" href="#">Réserver ce groupe</a></div>
+<div class="groupe" data-groupe="dimanche"><h3>Groupe du dimanche</h3><p class="heure">10h</p><p>à partir du dimanche 10 janvier</p><div class="places" aria-hidden="true"></div><p class="reste"></p><a class="btn" href="#">Réserver ce groupe</a></div>
+</div>
+<p class="centre">Aucun horaire ne te va ? <a href="https://www.tiktok.com/@senseidesmaths" target="_blank" rel="noopener" data-goatcounter-click="groupes-autre-horaire">Écris-moi en MP sur TikTok</a> : si assez d'élèves demandent le même créneau, j'ouvre un groupe.</p>
+</section>
+
+<section class="carte"><h2>Ce que tu y trouves</h2>
+<ul class="coches">
+<li>4 élèves au maximum : tu peux poser toutes tes questions.</li>
+<li>Les 8 chapitres de Première spé : second degré, dérivation, suites, exponentielle, trigonométrie, produit scalaire, géométrie repérée, probabilités.</li>
+<li>La préparation de l'épreuve anticipée de mathématiques.</li>
+<li>Les jeux du site pour s'entraîner entre deux séances.</li>
+</ul></section>
+
+<section class="carte centre"><h2>Une question avant de réserver ?</h2>
+<p>Élève ou parent, écris-moi : je réponds à chaque message.</p>
+<a class="btn" data-goatcounter-click="groupes-mp-tiktok" href="https://www.tiktok.com/@senseidesmaths" target="_blank" rel="noopener">MP sur TikTok</a>
+<a class="btn bleu" data-goatcounter-click="groupes-mail" href="mailto:senseimous@gmail.com?subject=Groupes%20de%20janvier">Par e-mail</a></section>
+</main>
+<footer>Sensei des Maths<br><a href="./">Accueil</a><a href="jeu/">Ninsū</a><a href="toits-de-lune/">Toits de lune</a><a href="arene/">Arène</a><a href="cours">Cours</a><a href="groupes">Groupes</a><a href="mentions-legales.html">Mentions légales</a></footer>
+<script>
+// À METTRE À JOUR à chaque inscription : nombre de places déjà prises dans chaque groupe (sur 4).
+const PRISES = { samedi: 0, dimanche: 0 };
+// Lien de réservation : laisser vide pour l'e-mail pré-rempli, ou coller l'adresse d'une page de réservation Google Agenda.
+const LIEN_RESERVATION = { samedi: '', dimanche: '' };
+const PLACES = 4;
+const depuis = new URLSearchParams(location.search).get('depuis') || 'site';
+const compter = nom => { try { window.goatcounter && goatcounter.count && goatcounter.count({ path: nom, title: nom, event: true }); } catch (e) {} };
+document.querySelectorAll('.groupe').forEach(g => {
+  const nom = g.dataset.groupe, prises = Math.min(PLACES, PRISES[nom] || 0), libres = PLACES - prises;
+  const ronds = g.querySelector('.places');
+  for (let i = 0; i < PLACES; i++) { const r = document.createElement('i'); if (i < prises) r.className = 'prise'; ronds.appendChild(r); }
+  g.querySelector('.reste').textContent = libres ? `${libres} place${libres > 1 ? 's' : ''} libre${libres > 1 ? 's' : ''} sur ${PLACES}` : 'Complet';
+  const btn = g.querySelector('.btn');
+  if (!libres) { g.classList.add('complet'); btn.textContent = 'Complet'; return; }
+  const jour = nom === 'samedi' ? 'samedi 9 janvier' : 'dimanche 10 janvier';
+  btn.href = LIEN_RESERVATION[nom] || 'mailto:senseimous@gmail.com?subject=' + encodeURIComponent(`Séance offerte – groupe du ${nom} 10h`)
+    + '&body=' + encodeURIComponent(`Bonjour Sensei Mous,\nJe souhaite réserver la séance offerte du groupe du ${nom} 10h (à partir du ${jour}).\nPrénom de l'élève :\nClasse : Première spé maths\n`);
+  if (LIEN_RESERVATION[nom]) { btn.target = '_blank'; btn.rel = 'noopener'; }
+  btn.addEventListener('click', () => compter(`groupes-reserver-${nom}-depuis-${depuis}`));
+});
+</script>
+</body></html>

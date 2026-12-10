@@ -12,6 +12,7 @@
 <meta property="og:image:width" content="1080"><meta property="og:image:height" content="1080"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#110d24"><link rel="icon" href="../logo.jpg">
 <script data-goatcounter="https://senseidesmaths.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script src="../fin.js"></script>
 <meta name="claude:search" content="Toits de lune est un petit jeu de plateforme en pixel art : un ninja court et saute de toit en toit sous la lune, ramasse des parchemins pour gagner des mon (une monnaie), s'envoie des défis avec sa rivale, choisit des pouvoirs entre les nuits, débloque de nouveaux pouvoirs d'une partie à l'autre, évite des lanternes hantées, en course contre une ninja rivale pilotée par l'ordinateur. Quatre nuits dont un combat contre un gardien, une question de maths à chaque fin de nuit, à laquelle on répond en sautant sur la lanterne qui porte la bonne réponse, double saut, commandes clavier et tactiles. Ambiance rétro 16 bits, ville japonaise de nuit.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
@@ -116,11 +117,6 @@ body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 @media(max-width:600px){.carte{width:31%;padding:5px 6px;font-size:10px;min-height:0}.carte b{font-size:10px}.cartes{gap:5px;margin-bottom:8px}#cChoix button{min-height:32px}.calcul{padding:6px 8px}#cQuestion{margin:2px 0 6px}}
 #cRetour{min-height:1.3em;margin:8px 0 0;font:500 clamp(12px,2vw,15px) system-ui,-apple-system,'Segoe UI',sans-serif}
 footer{max-width:1000px;margin:0 auto;padding:0 16px 24px;font-size:12px;opacity:.5}
-.offre{margin:10px auto 6px;max-width:440px;padding:10px 12px;border:1px solid #ffd166;border-radius:8px;background:#1b1530;font:13px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif;text-transform:none;letter-spacing:0;text-align:center}
-.offre b{display:block;font-size:14px;margin-bottom:2px}.offre a{display:inline-block;margin:4px 6px}
-.offre p{margin:0 0 8px}.offre a{color:#ffd166}
-.offre .cta{padding:7px 12px;background:#ffd166;color:#1b1530;border-radius:6px;font-weight:bold;text-decoration:none}
-@media(max-width:600px){.offre{font-size:11px;padding:6px 8px}}
 </style>
 </head>
 <body>
@@ -683,6 +679,8 @@ const FON={nom:'Fonctions et exponentielle',gens:[
     return{q:`Résoudre ${ex(poly(a,b))} > 1.`,bonne:`x > ${nb(r)}`,pieges:[`x < ${nb(r)}`,`x > ${nb(-b)}`,`x > ${nb(-r)}`],expl:`1 = e⁰ et exp est croissante : ${poly(a,b)} > 0, donc x > ${nb(r)}.`}})]};
 
 const CHAPS=[AUTO,DEG,DER,SUI,PROB,FON];
+// Chapitre de chaque modèle de question (clés = ancres des mini-cours du site)
+CHAPS.forEach((t,i)=>t.gens.forEach(g=>{g.chap=['automatismes','second-degre','derivation','suites','probabilites','exponentielle'][i]}));
 const GARDIEN={nom:'Le gardien',gens:CHAPS.slice(1).flatMap(t=>t.gens)};
 // Chapitre choisi sur l'écran titre : « parcours » suit les nuits (puis le gardien mélange tout), sinon un seul chapitre (ou tout)
 function themeDe(niv){const c=etat.jour?'prog':chapitre;
@@ -700,7 +698,7 @@ function question(niv,cle=''){const th=themeDe(niv),ins=x=>x.replace(/ %/g,' %'
   let gens=[];for(let n=p;n>=1&&!gens.length;n--)gens=th.gens.filter(g=>g.niv===n);
   if(etat.jour)RND=graine(etat.jour+'|'+niv+'|'+cle);
   try{for(let essai=0;;essai++){const G=pick(gens),g=G(),o=[g.bonne,...g.pieges].map(ins);
-    if(new Set(o).size===4&&(!etat.vues.has(g.q)||essai>30)){etat.vues.add(g.q);return{q:ins(g.q),expl:ins(g.expl),bonne:ins(g.bonne),opts:melanger(o),theme:th.nom,niv:G.niv}}}}
+    if(new Set(o).size===4&&(!etat.vues.has(g.q)||essai>30)){etat.vues.add(g.q);return{q:ins(g.q),expl:ins(g.expl),bonne:ins(g.bonne),opts:melanger(o),theme:th.nom,niv:G.niv,chap:G.chap}}}}
   finally{RND=null}}
 
 // ---------- Calcul mental (dans les parchemins), de plus en plus dur au fil des nuits ----------
@@ -925,7 +923,7 @@ class Nuit extends Phaser.Scene{
     this.fini=true;this.physics.pause();
     this.reponses.getChildren().forEach(r=>{const bon=r.getData('txt')===this.Q.bonne;if(bon){r.setTint(0x66ff99).setAlpha(1);r.getData('etiq').classList.add('ok')}
       else if(r===l){r.setTint(0xff5555);r.getData('etiq').classList.add('ko')}else if(r.body.enable)r.setAlpha(.35)});
-    const res=n===this.rival?'rival':ok?'ok':'ko';etat.questions++;if(res!=='rival')noterReponse(ok);if(ok&&res==='ok')etat.bonnes++;else etat.ratees.push({q:this.Q.q,bonne:this.Q.bonne,expl:this.Q.expl});
+    const res=n===this.rival?'rival':ok?'ok':'ko';etat.questions++;if(res!=='rival')noterReponse(ok);if(ok&&res==='ok')etat.bonnes++;else etat.ratees.push({q:this.Q.q,bonne:this.Q.bonne,expl:this.Q.expl,chap:this.Q.chap});
     if(res==='ok'){etat.sceaux++;SON.gagne();this.eclat(l.x,l.y,16)}
     else{if(res==='rival')etat.sceauxRival++;SON.aie();this.cameras.main.shake(120,.006)}
     setTimeout(()=>this.bilan(res),1100)}
@@ -941,7 +939,7 @@ class Nuit extends Phaser.Scene{
     this.repM.getChildren().forEach(r=>{r.body.enable=false;const bon=r.getData('txt')===P.Q.bonne;
       if(bon){r.setTint(0x66ff99).setAlpha(1);r.getData('etiq').classList.add('ok')}else if(r===l){r.setTint(0xff5555);r.getData('etiq').classList.add('ko')}else r.setAlpha(.35)});
     if(ok){etat.bonnes++;etat.mon+=10;ecrireLS('tdl-mon',banque()+10);SON.gagne();this.eclat(l.x,l.y,16)}
-    else{etat.ratees.push({q:P.Q.q,bonne:P.Q.bonne,expl:P.Q.expl});SON.aie();this.cameras.main.shake(100,.005)}
+    else{etat.ratees.push({q:P.Q.q,bonne:P.Q.bonne,expl:P.Q.expl,chap:P.Q.chap});SON.aie();this.cameras.main.shake(100,.005)}
     hud(this);$('bTheme').textContent=ok?"Bonne lanterne ! +10 mon. La porte s'ouvre.":"Pas la bonne lanterne. La porte s'ouvre quand même.";
     $('bQuestion').textContent=(ok?'':`Réponse : ${P.Q.bonne}. `)+P.Q.expl;$('banniere').hidden=false;
     P.col.destroy();P.mur.destroy();this.tweens.add({targets:[P.porte,P.rayon],alpha:0,y:'-=24',duration:700});
@@ -1061,15 +1059,15 @@ if(new URLSearchParams(location.search).has('test')){window.jeuTest=jeu;window.t
 $('bJour').onclick=()=>{$('panneau').hidden=true;bip(1,.01);nouvellePartie(aujourdhui());
   if(jeu.scene.keys.nuit)jeu.scene.keys.nuit.scene.restart();else jeu.scene.add('nuit',Nuit,true);$('jeu').focus?.()};
 window.addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault()});
-// ---------- Offre (écrans de fin : victoire ou défaite) ----------
-const MAIL_OFFRE='mailto:senseimous@gmail.com?subject='+encodeURIComponent('Séance offerte – groupe de Première')
-  +'&body='+encodeURIComponent("Bonjour Sensei Mous,\nJe souhaite réserver la séance offerte.\nPrénom de l'élève :\nCréneau préféré (samedi ou dimanche 10h, heure de Paris) :\n");
-function offre(){let o=$('offre');if(!o){o=document.createElement('div');o.id='offre';o.className='offre';$('pTexte').after(o)}
-  o.innerHTML=`<p><b>📜 Tu veux viser haut à l'épreuve anticipée ?</b><br>Groupe de 4 élèves de Première avec Sensei Mous, en visio, le week-end.<br>
-  Rentrée le samedi 9 janvier · 119 €/mois · sans engagement · 1<sup>re</sup> séance offerte</p>
-  <a class="cta" href="${MAIL_OFFRE}">Réserver ma séance offerte</a><a href="/fiches/10-automatismes.pdf" target="_blank" rel="noopener">Fiche gratuite : 10 automatismes</a>`;o.hidden=false}
-{const _panneau=panneau;panneau=function(titre,...r){_panneau(titre,...r);const o=$('offre');
-  if(/Fin de la nuit|gardien est vaincu/.test(titre))offre();else if(o)o.hidden=true}}
+// ---------- Site : écran de fin commun et compteurs ----------
+const compteSite=ev=>{if(window.SenseiFin)SenseiFin.compter('toits-'+ev)};
+{const _np=nouvellePartie;nouvellePartie=function(...a){compteSite(a[0]?'partie-jour':'partie');return _np(...a)}}
+{const _panneau=panneau;panneau=function(titre,...r){_panneau(titre,...r);const v=$('finSite');if(v)v.remove();
+  if(!/Fin de la nuit|gardien est vaincu/.test(titre)||!window.SenseiFin)return;
+  compteSite(/gardien/.test(titre)?'fin-gagne':'fin-perdu');
+  const rates={};for(const q of etat.ratees)if(q.chap)rates[q.chap]=(rates[q.chap]||0)+1;
+  const b=SenseiFin.bloc({jeu:'toits',rates});b.id='finSite';$('pTexte').after(b)}}
+
 }
 </script>
 </body>
