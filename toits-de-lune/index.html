@@ -468,6 +468,7 @@ class Nuit extends Phaser.Scene{
     this.v2=this.add.tileSprite(0,0,320,192,'ville2').setOrigin(0).setScrollFactor(0);
     this.sol=this.physics.add.staticGroup();this.rouleaux=this.physics.add.group({allowGravity:false});
     this.lanternes=this.physics.add.group({allowGravity:false});this.clous=this.physics.add.staticGroup();
+    etat.reprise=JSON.stringify({...etat,reprise:null}); // point de reprise : le début de cette nuit
     this.nb=0;this.pris=0;this.justes=0;this.bouclier=pv('bouclier');this.calculEnCours=false;$('calcul').hidden=true;let depart={x:40,y:100};this.boss=null;
     carte.forEach((ligne,r)=>[...ligne].forEach((ch,c)=>{const x=c*16+8,y=r*16+8;
       if(ch==='#'){this.add.image(x,y,(carte[r-1]||'')[c]==='#'?'mur':'toit')}
@@ -590,7 +591,8 @@ class Nuit extends Phaser.Scene{
     if(this.bouclier>0){this.bouclier--;this.eclat(j.x,j.y,10);bip(700,.15,'triangle',300);return}
     etat.vies--;SON.aie();hud(this);this.cameras.main.shake(150,.01);
     if(etat.vies<=0){this.fini=true;this.physics.pause();j.setTint(0xff4444);
-      panneau('Fin de la nuit',`Tu as récupéré ${etat.total} parchemins et ${etat.mon} mon. Kumo se repose, puis retente sa chance.`,'Recommencer',()=>{nouvellePartie();this.scene.restart()},true)}}
+      panneau('Fin de la nuit',`Tu as récupéré ${etat.total} parchemins et ${etat.mon} mon. Kumo se repose, puis reprend au début de la nuit ${etat.niveau+1}, avec tous ses cœurs et ses pouvoirs.`,`Reprendre la nuit ${etat.niveau+1}`,
+        ()=>{const r=JSON.parse(etat.reprise);Object.assign(etat,r,{vies:r.viesMax});this.scene.restart()},true)}}
   hudBoss(pv){$('hBoss').textContent='Gardien '+'♦'.repeat(pv)+'◇'.repeat(3-pv)}
   toucheBoss(n){const B=this.boss;if(!B.active||B.getData('stun')>0||this.fini)return;
     if(this.tombe(n,B.body.top+14)){const pv=B.getData('pv')-1;B.setData({pv,stun:1100});
@@ -612,7 +614,7 @@ class Nuit extends Phaser.Scene{
     setTimeout(()=>this.bilan(res),1100)}
   bilan(res){$('banniere').hidden=true;const fin=etat.niveau>=NIVEAUX.length-1,Q=this.Q;
     const sceau=(res==='ok'?'Bonne lanterne, sceau obtenu ! ':res==='rival'?`Hana a sauté la première sur la bonne lanterne : ${Q.bonne}. `:`Pas la bonne lanterne. La bonne réponse : ${Q.bonne}. `)+Q.expl;
-    if(!fin){choixPouvoir(`Nuit ${etat.niveau+1} terminée`,`${sceau} Parchemins : ${this.pris} sur ${this.nb}.${etat.mon} mon gagnés.`,()=>{etat.niveau++;this.scene.restart()});return}
+    if(!fin){choixPouvoir(`Nuit ${etat.niveau+1} terminée`,`${sceau} Parchemins : ${this.pris} sur ${this.nb}. ${etat.mon} mon gagnés.`,()=>{etat.niveau++;this.scene.restart()});return}
     const temps=Math.round((Date.now()-etat.debut)/1000);
     try{const r=JSON.parse(localStorage.getItem('tdl-record')||'null'),rs=r?(r.sceaux??0):-1;
       if(!r||etat.sceaux>rs||(etat.sceaux===rs&&(etat.total>r.rouleaux||(etat.total===r.rouleaux&&temps<r.temps))))
