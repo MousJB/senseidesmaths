@@ -52,6 +52,17 @@
   const grade = s => GRADES.filter(g => s >= g[0]).pop()[1];
   const compter = n => window.SenseiFin?.compter(n);
 
+  // Erreurs de 1re/Tle notées dans le bilan des Séries flash (même format que flash/app.js),
+  // pour qu'elles reviennent dans « Retravailler mes erreurs ». Seules les erreurs sont notées.
+  const VERS_FLASH = { trinome: 'sd-nombre', suite: 'sui-arith', expln: 'exp-proprietes' };
+  function noterFlash(famille) {
+    const id = VERS_FLASH[famille]; if (!id) return;
+    const b = lire('sdm-bilan', null), bilan = b && b.f ? b : { f: {}, series: [] };
+    const st = bilan.f[id] || (bilan.f[id] = { ok: 0, ko: 0, revoir: false, suite: 0 });
+    st.ko++; st.suite = 0; st.revoir = true;
+    ecrire('sdm-bilan', bilan);
+  }
+
   // ---------- défi reçu par lien ----------
   const url = new URLSearchParams(location.search);
   let defi = null;
@@ -155,6 +166,7 @@
       boutons[k].classList.add('mauvais');
       P.vies--; P.serie = 0; sons.mauvais();
       if (e.chap) P.rates[e.chap] = (P.rates[e.chap] || 0) + 1;
+      noterFlash(e.famille);
       P.histo.push('❌');
       if (navigator.vibrate) navigator.vibrate(120);
     }
@@ -198,7 +210,8 @@
       d.textContent = P.score > defi.score ? `🎯 Défi réussi : tu bats ${defi.score.toLocaleString('fr-FR')} points !` : `🎯 Défi raté de ${(defi.score - P.score + 1).toLocaleString('fr-FR')} points. Rejoue les mêmes énigmes !`;
       bf.append(d);
     }
-    try { const b = window.SenseiFin?.bloc({ jeu: 'echo', rates: P.rates }); if (b) bf.append(b); } catch (err) { /* fin.js absent */ }
+    // L'écran de fin commun (mini-cours + groupes de janvier) vise la Première : seulement en 1re.
+    if (niveau === '1re') { try { const b = window.SenseiFin?.bloc({ jeu: 'echo', rates: P.rates }); if (b) bf.append(b); } catch (err) { /* fin.js absent */ } }
     montrer('fin');
     if (nouveau) sons.bon(3);
   }
