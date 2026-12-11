@@ -118,6 +118,19 @@ img{max-width:100%;height:auto;display:block}
 .affiche .jouer{margin-top:auto;padding-top:10px;font-weight:700;color:var(--lanterne)}
 .affiche .neuf{position:absolute;top:auto;bottom:auto;inset-block-start:calc(75cqw - 2.4em);inset-inline-end:10px;background:var(--lanterne);color:var(--nuit);font-weight:700;font-size:.8rem;padding:3px 10px;border-radius:99px}
 @container (min-width:340px){.affiche h3{font-size:1.5rem}}
+/* Toits de lune à la une : grande carte en tête des jeux (pleine largeur sur ordinateur) */
+.affiche.vedette{box-shadow:0 0 0 3px var(--lanterne),0 18px 40px -20px #141b3dcc}
+.affiche .une{position:absolute;z-index:1;inset-block-start:10px;inset-inline-start:10px;background:var(--lanterne);color:var(--nuit);font-weight:700;font-size:.85rem;padding:4px 12px;border-radius:99px}
+.atouts{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:4px;color:#e6e9f7;font-size:.95rem}
+@media (min-width:880px){
+  .affiche.vedette{grid-column:1/-1;flex-direction:row}
+  .affiche.vedette img{width:min(42%,420px);aspect-ratio:1;flex:none}
+  .affiche.vedette .txt{justify-content:center;padding:clamp(20px,3vw,40px);gap:10px}
+  .affiche.vedette h3{font-size:clamp(1.8rem,1.2rem + 1.6vw,2.6rem)}
+  .affiche.vedette p{font-size:1.05rem;max-width:52ch}
+  .affiche.vedette .jouer{margin-top:8px;font-size:1.1rem}
+}
+@media (min-width:1180px){.affiches:has(.vedette){grid-template-columns:repeat(3,1fr)}}
 
 /* Séries flash : chronomètre */
 .bloc-flash{display:grid;gap:18px;align-items:center;background:#fff;border-radius:18px;padding:clamp(18px,3vw,30px);box-shadow:0 0 0 2px var(--encre),8px 8px 0 var(--lanterne)}
