@@ -129,6 +129,7 @@ body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 @media(max-width:600px){.carte{width:31%;padding:5px 6px;font-size:10px;min-height:0}.carte b{font-size:10px}.cartes{gap:5px;margin-bottom:8px}#cChoix button{min-height:32px}.calcul{padding:6px 8px}#cQuestion{margin:2px 0 6px}}
 #cRetour{min-height:1.3em;margin:8px 0 0;font:500 clamp(12px,2vw,15px) system-ui,-apple-system,'Segoe UI',sans-serif}
 footer{max-width:1000px;margin:0 auto;padding:0 16px 24px;font-size:12px;opacity:.5}
+@media (hover:hover) and (pointer:fine){#pBouton::after{content:' ↑';opacity:.7}}
 </style>
 </head>
 <body>
@@ -1117,6 +1118,9 @@ const compteSite=ev=>{if(window.SenseiFin)SenseiFin.compter('toits-'+ev)};
   const rates={};for(const q of etat.ratees)if(q.chap)rates[q.chap]=(rates[q.chap]||0)+1;
   const b=SenseiFin.bloc({jeu:'toits',rates});b.id='finSite';$('pTexte').after(b)}}
 
+// Flèche du haut : appuie sur le bouton principal du panneau affiché (Jouer, Rejouer, nuit suivante…)
+window.addEventListener('keydown',e=>{if(e.code!=='ArrowUp'||e.repeat||$('panneau').hidden||$('pBouton').hidden)return;
+  if(e.target.closest&&e.target.closest('select,input,textarea'))return;e.preventDefault();$('pBouton').click()});
 }
 </script>
 </body>
