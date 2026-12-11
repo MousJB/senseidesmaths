@@ -492,7 +492,7 @@
   const VALEURS = ['0', '1', `${M}1`, '1/2', `${M}1/2`, '√2/2', `${M}√2/2`, '√3/2', `${M}√3/2`];
   fam('trigonometrie', 'tri-valeurs', 'Valeurs remarquables', () => {
     const [x, c, s] = pris(ANGLES), cos = Math.random() < .5, ok = cos ? c : s;
-    const proche = [cos ? s : c, ok.startsWith(M) ? ok.slice(1) : M + ok];
+    const proche = [cos ? s : c, ok.startsWith(M) ? ok.slice(1) : ok === '0' ? '1' : M + ok]; // jamais « −0 » à côté de « 0 »
     return { q: `${cos ? 'cos' : 'sin'}(${x}) =`, ok, faux: [...proche, ...melange(VALEURS)], expl: `cos(${x}) = ${c} et sin(${x}) = ${s} (cercle trigonométrique).` };
   });
   fam('trigonometrie', 'tri-radians', 'Degrés et radians', () => {

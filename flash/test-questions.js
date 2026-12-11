@@ -57,6 +57,15 @@ for (let i = 0; i < 400; i++) {
   if (!(q.valeur > 0 && q.valeur <= 1)) { erreurs++; console.log('✗ pro-reunion hors de [0 ; 1] :', q.q, q.reponse); break; }
 }
 
+// deux choix d'un QCM ne doivent jamais avoir la même valeur (« 0 » et « −0 », « 1/2 » et « 0,5 »)
+for (const f of Q.FAMILLES) {
+  for (let i = 0; i < 1500; i++) {
+    const q = Q.question(f), v = q.choix.map((c) => Q.valeur(String(c)));
+    const double = v.some((a, j) => a !== null && v.some((b, k) => k > j && b !== null && Math.abs(a - b) < 1e-9));
+    if (double) { erreurs++; console.log(`✗ ${f.id} : deux choix égaux :`, q.q, q.choix.join(' | ')); break; }
+  }
+}
+
 const parChap = {};
 for (const f of Q.FAMILLES) parChap[f.chap] = (parChap[f.chap] || 0) + 1;
 console.log(parChap, Q.FAMILLES.length, 'familles ;', erreurs ? erreurs + ' erreurs' : 'tout est bon');
