@@ -169,7 +169,7 @@ footer{max-width:1000px;margin:0 auto;padding:0 16px 24px;font-size:12px;opacity
     </div>
   </div>
   <div class="aide">
-    <span class="clavier"><b>← →</b> ou <b>Q D</b> pour courir · <b>Espace</b>, <b>↑</b> ou <b>Z</b> pour sauter (deux fois en l'air) · <b>E</b> pour lancer un défi à Hana</span>
+    <span class="clavier"><b>← →</b> ou <b>Q D</b> pour courir · <b>↑</b> ou <b>Z</b> pour sauter (deux fois en l'air) · <b>Espace</b> ou <b>E</b> pour lancer un défi à Hana</span>
     <span><button class="ecranPlein" id="ecranPlein">Plein écran</button> <button class="son" id="son" aria-pressed="true">Son : oui</button></span>
   </div>
   <p class="tourne">Tourne ton téléphone à l'horizontale pour un écran plus grand.</p>
@@ -1086,11 +1086,11 @@ class Nuit extends Phaser.Scene{
     if(this.fini)return;
     const k=this.clavier,JD=Phaser.Input.Keyboard.JustDown;
     this.majDuel(dt);
-    const lance=JD(k.E)||JD(k.X)||appuis.x;appuis.x=false;const tapSaut=appuis.s;appuis.s=false;
+    const lance=JD(k.E)||JD(k.X)||JD(k.SPACE)||appuis.x;appuis.x=false;const tapSaut=appuis.s;appuis.s=false;
     if(lance&&this.rival&&this.moi.gele<=0){if(this.defis>0){this.defis--;this.lancer(this.moi,this.rival,true);hud(this)}else bip(140,.1,'square')}
     const sonne=this.moi.gele>0;
     this.piloter(this.moi,sonne?{g:false,d:false,saut:false}:{g:k.LEFT.isDown||k.Q.isDown||k.A.isDown||touches.g,d:k.RIGHT.isDown||k.D.isDown||touches.d,
-      saut:k.SPACE.isDown||k.UP.isDown||k.Z.isDown||k.W.isDown||touches.s,appui:tapSaut},t,dt,100*(1+.15*pv('vent')));
+      saut:k.UP.isDown||k.Z.isDown||k.W.isDown||touches.s,appui:tapSaut},t,dt,100*(1+.15*pv('vent')));
     if(this.moi.gele>0)this.moi.s.setAlpha(Math.floor(t/90)%2?.5:1);
     if(this.rival&&!this.fini){const fige=this.rival.gele>0;
       this.piloter(this.rival,fige?{g:false,d:false,saut:false}:this.cerveau(this.rival,dt),t,dt,100*RIVAUX[niveauRival].vit*(this.rival.lent>0?.75:1));
@@ -1108,7 +1108,8 @@ $('pBouton').onclick=()=>{$('panneau').hidden=true;bip(1,.01);nouvellePartie();
 if(new URLSearchParams(location.search).has('test')){window.jeuTest=jeu;window.touchesTest={touches,appuis};window.etatTest=etat} // tests automatiques : ?test
 $('bJour').onclick=()=>{$('panneau').hidden=true;bip(1,.01);nouvellePartie(aujourdhui());
   if(jeu.scene.keys.nuit)jeu.scene.keys.nuit.scene.restart();else jeu.scene.add('nuit',Nuit,true);$('jeu').focus?.()};
-window.addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault()});
+// Ne pas bloquer ↑ ni Espace ici : Phaser ignore les touches déjà bloquées (defaultPrevented) ; il empêche lui-même le défilement pour ses touches.
+window.addEventListener('keydown',e=>{if(e.code==='ArrowDown')e.preventDefault()});
 // ---------- Site : écran de fin commun et compteurs ----------
 const compteSite=ev=>{if(window.SenseiFin)SenseiFin.compter('toits-'+ev)};
 {const _np=nouvellePartie;nouvellePartie=function(...a){compteSite(a[0]?'partie-jour':'partie');return _np(...a)}}
