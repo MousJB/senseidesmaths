@@ -69,6 +69,22 @@ h2 { font-size: 1.25rem; }
 .longueur { flex: 1; min-width: 140px; background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 10px; font-weight: 700; }
 .longueur small { display: block; font-weight: 400; color: var(--muted); }
 .longueur[aria-pressed="true"] { background: var(--soft-blue); border-color: var(--blue); }
+.modes { margin-top: 10px; }
+.mode { flex: 1; min-width: 140px; background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 10px; font-weight: 700; }
+.mode small { display: block; font-weight: 400; color: var(--muted); }
+.mode[aria-pressed="true"] { background: var(--soft-blue); border-color: var(--blue); }
+#mode-info { margin-top: 8px; }
+
+/* réponse courte */
+.courte { display: flex; flex-direction: column; gap: 10px; }
+.saisie { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
+.saisie input { flex: 1; min-width: 140px; min-height: 52px; font: 700 1.3rem var(--body); color: var(--ink); background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 8px 14px; box-shadow: 2px 2px 0 var(--ink); }
+.saisie input:focus { outline: 3px solid var(--blue); outline-offset: 1px; }
+.saisie input.bon { background: var(--soft-ok); border-color: var(--ok); }
+.saisie input.mauvais { background: var(--soft-red); border-color: var(--red); }
+.touche { min-width: 52px; min-height: 52px; background: #fff; border: 2px solid var(--line); border-radius: 12px; font-size: 1.3rem; font-weight: 700; box-shadow: 2px 2px 0 var(--ink); }
+.touche:disabled { opacity: .5; cursor: default; }
+.aide-saisie { color: var(--red); font-weight: 700; font-size: .95rem; }
 
 /* bilan */
 .bilan { background: #fff8e1; border: 2px solid var(--line); border-radius: 16px; padding: 16px 18px; box-shadow: 5px 5px 0 var(--gold); display: flex; flex-direction: column; gap: 10px; }
@@ -82,12 +98,12 @@ h2 { font-size: 1.25rem; }
 .chrono.urgent div { background: var(--red); }
 .enonce { font-size: 1.25rem; font-weight: 700; line-height: 1.45; }
 .choix { display: grid; gap: 10px; }
-.choix button { text-align: left; background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: 1.08rem; display: flex; gap: 12px; align-items: baseline; box-shadow: 2px 2px 0 var(--ink); }
-.choix button:hover:not(:disabled) { background: var(--soft-blue); }
-.choix button b { font-family: var(--display); font-weight: 400; font-size: .85rem; color: var(--muted); min-width: 1em; }
-.choix button.bon { background: var(--soft-ok); border-color: var(--ok); box-shadow: 2px 2px 0 var(--ok); }
-.choix button.mauvais { background: var(--soft-red); border-color: var(--red); box-shadow: 2px 2px 0 var(--red); }
-.choix button:disabled { cursor: default; }
+.choix > button { text-align: left; background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: 1.08rem; display: flex; gap: 12px; align-items: baseline; box-shadow: 2px 2px 0 var(--ink); }
+.choix > button:hover:not(:disabled) { background: var(--soft-blue); }
+.choix > button b { font-family: var(--display); font-weight: 400; font-size: .85rem; color: var(--muted); min-width: 1em; }
+.choix > button.bon { background: var(--soft-ok); border-color: var(--ok); box-shadow: 2px 2px 0 var(--ok); }
+.choix > button.mauvais { background: var(--soft-red); border-color: var(--red); box-shadow: 2px 2px 0 var(--red); }
+.choix > button:disabled { cursor: default; }
 .retour { border-radius: 12px; padding: 12px 14px; }
 .retour.ok { background: var(--soft-ok); }
 .retour.ko { background: var(--soft-red); }
@@ -128,6 +144,11 @@ footer a { margin: 0 8px; color: #fff; display: inline-block; }
       <button class="longueur" data-n="5" aria-pressed="true">⚡ 5 questions<small>2 minutes</small></button>
       <button class="longueur" data-n="10" aria-pressed="false">🔥 10 questions<small>4 minutes</small></button>
     </div>
+    <div class="longueurs modes" role="group" aria-label="Façon de répondre">
+      <button class="mode" data-mode="qcm" aria-pressed="true">🔘 QCM<small>4 choix</small></button>
+      <button class="mode" data-mode="courte" aria-pressed="false">✍️ Réponse courte<small>tu tapes le résultat, comme à l'épreuve</small></button>
+    </div>
+    <p class="muted" id="mode-info" hidden>Quand la réponse n'est pas un nombre simple, la question reste en QCM.</p>
     <button class="lien" id="partager">Copier le lien de cette série</button>
     </details>
   </section>
@@ -152,6 +173,7 @@ footer a { margin: 0 8px; color: #fff; display: inline-block; }
     <p>Chaque question est tirée au hasard dans une famille d'exercices (discriminant, terme d'une suite, valeur remarquable du cosinus…), avec de nouveaux nombres à chaque fois. Les mauvaises réponses proposées sont les erreurs classiques.</p>
     <p>Quand tu rates une famille, elle passe dans « à retravailler ». Elle en sort quand tu la réussis <b>deux fois de suite</b>. Ton bilan reste dans ton navigateur, sur cet appareil : pas de compte, rien n'est envoyé.</p>
     <p class="muted">Clavier : touches 1 à 4 pour répondre, Entrée pour passer à la suite.</p>
+    <p>Option « Réponse courte » : tu tapes le résultat au lieu de choisir. 0,5, 0.5 et 1/2 sont acceptés pareil. Quand la réponse n'est pas un nombre simple, la question reste en QCM.</p>
     </details>
   </section>
 </main>

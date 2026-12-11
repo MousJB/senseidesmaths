@@ -121,6 +121,113 @@
     };
   });
 
+  // Familles ajoutées pour relier toutes les questions de Toits de lune au bilan (fonctions : rangées en automatismes)
+  fam('automatismes', 'auto-racines', 'Racines carrées', () => {
+    const v = ent(0, 2);
+    if (v === 0) {
+      const a = ent(2, 9), b = ent(2, 9);
+      return {
+        q: `√${a * a} + √${b * b} =`, ok: num(a + b), faux: [`√${a * a + b * b}`, num(a * b), num(a * a + b * b), num(a + b + 1)],
+        expl: `√${a * a} = ${a} et √${b * b} = ${b}, donc la somme vaut ${a + b}.`,
+      };
+    }
+    if (v === 1) {
+      const [p, q] = pris([[9, 16], [36, 64], [25, 144], [144, 256], [81, 144], [16, 9], [64, 36]]), r = Math.round(Math.sqrt(p + q));
+      return {
+        q: `√(${p} + ${q}) =`, ok: num(r), faux: [num(Math.sqrt(p) + Math.sqrt(q)), num(p + q), num(Math.sqrt(p) * Math.sqrt(q)), num(r * 2)],
+        expl: `On calcule d'abord sous la racine : √${p + q} = ${r}. Attention, √(a + b) n'est pas √a + √b (ici ${Math.sqrt(p)} + ${Math.sqrt(q)} = ${Math.sqrt(p) + Math.sqrt(q)}).`,
+      };
+    }
+    const a = ent(2, 12);
+    return {
+      q: `√((${M}${a})²) =`, ok: num(a), faux: [num(-a), num(a * a), num(2 * a), 'n\'existe pas'],
+      expl: `(${M}${a})² = ${a * a}, et √${a * a} = ${a} : une racine carrée n'est jamais négative.`,
+    };
+  });
+  fam('automatismes', 'auto-developper', 'Développer (distributivité)', () => {
+    const k = pris([-5, -4, -3, -2, 2, 3, 4, 5, 6]), a = nz(-7, 7);
+    if (Math.random() < .5) return {
+      q: `${num(k)}(${lin(-a)}) =`, ok: poly([k, k * a]), faux: [poly([k, a]), poly([1, k * a]), poly([k, -k * a]), poly([k, k + a])],
+      expl: `On multiplie chaque terme par ${num(k)} : ${par(k)} × x + ${par(k)} × ${par(a)} = ${poly([k, k * a])}.`,
+    };
+    const b = pris([2, 3, 4, 5]);
+    return {
+      q: `x(${poly([b, a])}) =`, ok: poly([b, a, 0]), faux: [poly([b, a]), poly([b + 1, a]), poly([b, 0, a]), poly([1, b + a, 0])],
+      expl: `x × ${poly([b, 0])} = ${poly([b, 0, 0])} et x × ${par(a)} = ${poly([a, 0])}, donc ${poly([b, a, 0])}.`,
+    };
+  });
+  fam('automatismes', 'auto-images', 'Image et antécédent', () => {
+    const v = ent(0, 2);
+    if (v === 0) {
+      const b = nz(-5, 5), c = ent(-6, 6), k = nz(-4, -1), f = (x) => x * x + b * x + c;
+      return {
+        q: `f(x) = ${poly([1, b, c])}. L'image de ${num(k)} par f est :`, ok: num(f(k)), faux: [num(-k * k + b * k + c), num(k * k - b * k + c), num(2 * k + b + c)],
+        expl: `f(${num(k)}) = ${par(k)}² ${b < 0 ? M : '+'} ${Math.abs(b)} × ${par(k)}${c ? (c < 0 ? ` ${M} ` : ' + ') + Math.abs(c) : ''} = ${num(f(k))}. Attention : ${par(k)}² = ${k * k}.`,
+      };
+    }
+    if (v === 1) {
+      const a = pris([-5, -4, -3, -2, 2, 3, 4, 5]), b = ent(-8, 8), x = nz(-6, 6), y = a * x + b;
+      return {
+        q: `f(x) = ${poly([a, b])}. L'antécédent de ${num(y)} par f est :`, ok: num(x), faux: [num(a * y + b), num(y - b), num(-x), fr(y, a)],
+        expl: `On résout ${poly([a, b])} = ${num(y)} : ${poly([a, 0])} = ${num(y - b)}, donc x = ${num(x)}.`,
+      };
+    }
+    const n = ent(2, 9);
+    return {
+      q: `f(x) = x². Combien ${n * n} a-t-il d'antécédents par f ?`, ok: '2', faux: ['1', '0', num(n)],
+      expl: `${M}${n} et ${n} ont tous les deux pour carré ${n * n} : deux antécédents.`,
+    };
+  });
+  fam('automatismes', 'auto-affine', 'Fonctions affines', () => {
+    if (Math.random() < .5) {
+      const m = nz(-4, 4), p = ent(-5, 5), x1 = ent(-3, 1), x2 = x1 + ent(1, 4), y1 = m * x1 + p, y2 = m * x2 + p;
+      return {
+        q: `f est affine, f(${num(x1)}) = ${num(y1)} et f(${num(x2)}) = ${num(y2)}. Son coefficient directeur est :`,
+        ok: num(m), faux: [fr(x2 - x1, y2 - y1), num(y2 - y1), num(-m), num(y1)],
+        expl: `a = (f(${num(x2)}) ${M} f(${num(x1)})) / (${num(x2)} ${M} ${par(x1)}) = ${num(y2 - y1)}/${x2 - x1} = ${num(m)}.`,
+      };
+    }
+    const a = nz(-3, 4); let c; do c = nz(-3, 4); while (c === a);
+    const x = nz(-4, 4), b = ent(-6, 6), d = a * x + b - c * x;
+    return {
+      q: `f(x) = ${poly([a, b])} et g(x) = ${poly([c, d])}. Les droites se coupent au point d'abscisse :`,
+      ok: num(x), faux: [num(-x), num(a * x + b), fr(d + b, a - c), fr(d - b, a + c)],
+      expl: `On résout ${poly([a, b])} = ${poly([c, d])} : ${poly([a - c, 0])} = ${num(d - b)}, donc x = ${num(x)}.`,
+    };
+  });
+  fam('automatismes', 'auto-definition', 'Ensemble de définition', () => {
+    const a = nz(-6, 6), v = ent(0, 2);
+    if (v === 0) return {
+      q: `f(x) = √(${lin(a)}) est définie sur :`, ok: `[${num(a)} ; +∞[`, faux: [`]${num(a)} ; +∞[`, `]−∞ ; ${num(a)}]`, 'ℝ', `[${num(-a)} ; +∞[`],
+      expl: `Il faut ${lin(a)} ≥ 0, soit x ≥ ${num(a)} : le 0 est permis sous une racine.`,
+    };
+    if (v === 1) return {
+      q: `f(x) = 1/(${lin(a)}) est définie sur :`, ok: `ℝ \\ {${num(a)}}`, faux: ['ℝ', `ℝ \\ {${num(-a)}}`, `]${num(a)} ; +∞[`],
+      expl: `On ne divise pas par 0 : il faut ${lin(a)} ≠ 0, soit x ≠ ${num(a)}.`,
+    };
+    const b = ent(1, 9);
+    return {
+      q: `f(x) = √(${b} ${M} x) est définie sur :`, ok: `]−∞ ; ${b}]`, faux: [`[${b} ; +∞[`, `]−∞ ; ${b}[`, 'ℝ', `[${M}${b} ; +∞[`],
+      expl: `Il faut ${b} ${M} x ≥ 0, soit x ≤ ${b}.`,
+    };
+  });
+  fam('automatismes', 'auto-monotonie', 'Sens de variation et ordre', () => {
+    if (Math.random() < .5) {
+      const cr = Math.random() < .5, u = ent(0, 4), v = u + ent(1, 5), s = cr ? '<' : '>';
+      return {
+        q: `f est ${cr ? 'croissante' : 'décroissante'} sur [0 ; 10]. Alors :`, ok: `f(${u}) ${s} f(${v})`,
+        faux: [`f(${u}) ${cr ? '>' : '<'} f(${v})`, `f(${u}) = f(${v})`, 'on ne peut pas comparer'],
+        expl: `${u} < ${v}, et une fonction ${cr ? 'croissante conserve' : 'décroissante inverse'} l'ordre.`,
+      };
+    }
+    const cr = Math.random() < .5;
+    return {
+      q: `f est ${cr ? 'croissante' : 'décroissante'} sur ℝ et f(a) < f(b). Alors :`, ok: cr ? 'a < b' : 'a > b',
+      faux: [cr ? 'a > b' : 'a < b', 'a = b', 'on ne peut pas comparer'],
+      expl: cr ? 'Une fonction croissante conserve l\'ordre : a < b.' : 'Une fonction décroissante inverse l\'ordre : si f(a) < f(b), c\'est que a > b.',
+    };
+  });
+
   // ===== Second degré =====
   fam('second-degre', 'sd-discriminant', 'Discriminant', () => {
     const a = nz(-4, 4), b = ent(-9, 9), c = nz(-9, 9);
@@ -178,6 +285,25 @@
       q: `${poly([a, b, c])} a deux racines. Leur ${somme ? 'somme' : 'produit'} vaut :`,
       ok: somme ? fr(-b, a) : fr(c, a), faux: somme ? [fr(b, a), fr(c, a), fr(-c, a)] : [fr(-c, a), fr(-b, a), fr(b, a)],
       expl: somme ? `Somme = ${M}b/a = ${fr(-b, a)}.` : `Produit = c/a = ${fr(c, a)}.`,
+    };
+  });
+
+  fam('second-degre', 'sd-forme', 'Lire a, b, c et l\'allure', () => {
+    const a = pris([1, 2, 3, -1, -2, -3]), b = nz(-6, 6), c = nz(-9, 9);
+    const mot = (x, n) => x === 0 ? '' : `${x < 0 ? M : '+'} ${Math.abs(x) === 1 && n ? '' : Math.abs(x)}${n}`;
+    const desordre = `${num(c)} ${mot(b, 'x')} ${mot(a, 'x²')}`;
+    if (Math.random() < .5) {
+      const v = { a, b, c }, k = pris(['a', 'b', 'c']);
+      return {
+        q: `f(x) = ${desordre}. Dans l'écriture ax² + bx + c, ${k} =`, ok: num(v[k]),
+        faux: [num(-v[k]), ...['a', 'b', 'c'].filter((z) => z !== k).map((z) => num(v[z])), num(v[k] + 1)],
+        expl: `On remet dans l'ordre : f(x) = ${poly([a, b, c])}, donc a = ${num(a)}, b = ${num(b)} et c = ${num(c)}.`,
+      };
+    }
+    const O = ['le haut', 'le bas', 'la gauche', 'la droite'], bon = a > 0 ? O[0] : O[1];
+    return {
+      q: `La parabole d'équation y = ${desordre} est tournée vers :`, ok: bon, faux: O.filter((o) => o !== bon),
+      expl: `C'est le signe de a (le coefficient de x²) qui compte : a = ${num(a)} ${a > 0 ? '> 0, tournée vers le haut (∪)' : '< 0, tournée vers le bas (∩)'}.`,
     };
   });
 
@@ -366,7 +492,7 @@
   const VALEURS = ['0', '1', `${M}1`, '1/2', `${M}1/2`, '√2/2', `${M}√2/2`, '√3/2', `${M}√3/2`];
   fam('trigonometrie', 'tri-valeurs', 'Valeurs remarquables', () => {
     const [x, c, s] = pris(ANGLES), cos = Math.random() < .5, ok = cos ? c : s;
-    const proche = [cos ? s : c, ok.startsWith(M) ? ok.slice(1) : M + ok];
+    const proche = [cos ? s : c, ok.startsWith(M) ? ok.slice(1) : ok === '0' ? '1' : M + ok]; // jamais « −0 » à côté de « 0 »
     return { q: `${cos ? 'cos' : 'sin'}(${x}) =`, ok, faux: [...proche, ...melange(VALEURS)], expl: `cos(${x}) = ${c} et sin(${x}) = ${s} (cercle trigonométrique).` };
   });
   fam('trigonometrie', 'tri-radians', 'Degrés et radians', () => {
@@ -568,6 +694,36 @@
     };
   });
 
+  fam('probabilites', 'pro-equiprobabilite', 'Équiprobabilité', () => {
+    if (Math.random() < .5) {
+      const [e, k] = pris([['obtenir un 6', 1], ['obtenir un nombre pair', 3], ['obtenir 5 ou 6', 2], ['obtenir un multiple de 3', 2], ['obtenir au moins 2', 5], ['obtenir un nombre premier', 3], ['obtenir au plus 4', 4]]);
+      const ok = fr(k, 6);
+      return {
+        q: `On lance un dé équilibré à 6 faces. La probabilité d'${e} est :`, ok, faux: [...melange(['1/6', '1/3', '1/2', '2/3', '5/6'].filter((x) => x !== ok)), fr(6 - k, 6)],
+        expl: `${k} issue${k > 1 ? 's' : ''} favorable${k > 1 ? 's' : ''} sur 6 issues équiprobables : ${k}/6${ok !== k + '/6' ? ' = ' + ok : ''}.`,
+      };
+    }
+    const r = ent(1, 7); let b; do b = ent(1, 8); while (b === r);
+    return {
+      q: `Une urne contient ${r} boule${r > 1 ? 's' : ''} rouge${r > 1 ? 's' : ''} et ${b} bleue${b > 1 ? 's' : ''}. On tire une boule au hasard. P(rouge) =`,
+      ok: fr(r, r + b), faux: [fr(r, b), fr(b, r + b), fr(1, 2), fr(1, r + b)],
+      expl: `${r} boule${r > 1 ? 's' : ''} favorable${r > 1 ? 's' : ''} sur ${r + b} au total : ${fr(r, r + b)}. On divise par le total, pas par le nombre de bleues.`,
+    };
+  });
+  fam('probabilites', 'pro-reunion', 'P(A ∪ B)', () => {
+    const A = ent(2, 5) * 10, B = ent(2, 5) * 10, X = ent(1, Math.min(A, B) / 5 - 1) * 5; // P(A ∩ B) < P(A) et P(B)
+    if (Math.random() < .7) return {
+      q: `P(A) = ${num(A / 100)}, P(B) = ${num(B / 100)} et P(A ∩ B) = ${num(X / 100)}. Alors P(A ∪ B) =`,
+      ok: num((A + B - X) / 100), faux: [num((A + B) / 100), num(A * B / 10000), num((A + B + X) / 100), num((A + B - 2 * X) / 100)],
+      expl: `P(A ∪ B) = P(A) + P(B) ${M} P(A ∩ B) = ${num(A / 100)} + ${num(B / 100)} ${M} ${num(X / 100)} = ${num((A + B - X) / 100)}.`,
+    };
+    return {
+      q: `A et B sont incompatibles, P(A) = ${num(A / 100)} et P(B) = ${num(B / 100)}. Alors P(A ∪ B) =`,
+      ok: num((A + B) / 100), faux: [num(A * B / 10000), num((A + B) / 200), num(1 - (A + B) / 100), num(Math.abs(A - B) / 100)],
+      expl: `Incompatibles : P(A ∩ B) = 0, donc P(A ∪ B) = P(A) + P(B) = ${num((A + B) / 100)}.`,
+    };
+  });
+
   // ---------- chapitres ----------
   const CHAPITRES = [
     ['automatismes', '🧮', 'Automatismes'], ['second-degre', '🔥', 'Second degré'], ['derivation', '⚡', 'Dérivation et variations'],
@@ -587,7 +743,44 @@
     throw new Error('famille sans 4 choix distincts : ' + f.id);
   }
 
-  const api = { FAMILLES: F, CHAPITRES, question, outils: { num, fr, piF, poly } };
+  // ---------- réponse courte (option) ----------
+  // Familles dont la réponse est toujours un nombre facile à taper (entier, décimal, fraction a/b) :
+  // en mode « Réponse courte », l'élève tape la réponse ; les autres familles restent en QCM.
+  // test-questions.js vérifie que chaque réponse de ces familles se lit avec valeur().
+  const COURTES = ['auto-coef', 'auto-fractions', 'auto-equation', 'auto-pourcentage', 'sd-discriminant', 'sd-somme', 'der-nombre',
+    'sui-arith', 'sui-geom', 'sui-recurrence', 'sui-somme', 'sui-somme-geom', 'tri-pythagore', 'ps-coordonnees', 'ps-orthogonal',
+    'ps-alkashi', 'geo-distance', 'pro-intersection', 'pro-totales', 'pro-conditionnelle', 'pro-esperance', 'pro-lineaire', 'pro-loi',
+    'auto-racines', 'auto-images', 'auto-affine', 'pro-equiprobabilite', 'pro-reunion'];
+  for (const f of F) f.courte = COURTES.includes(f.id);
+
+  // Lit un nombre tapé par l'élève : « −3 », « 0,5 », « 0.5 », « 1/2 », « 1 000 », « x = 3/5 ». null si illisible.
+  function valeur(texte) {
+    let s = String(texte).replace(/[\s  ]/g, '').replace(/[−–—‐]/g, '-').replace(/,/g, '.');
+    s = s.replace(/^x=/i, '');
+    const nb = '[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)';
+    if (new RegExp(`^${nb}$`).test(s)) return Number(s);
+    const m = s.match(new RegExp(`^(${nb})/(${nb})$`));
+    if (m && Number(m[2]) !== 0) return Number(m[1]) / Number(m[2]);
+    return null;
+  }
+  const egal = (a, b) => a !== null && b !== null && Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b));
+
+  // Une question à réponse courte de la famille f (f.courte doit être vrai).
+  function questionCourte(f) {
+    for (let essai = 0; essai < 40; essai++) {
+      const g = f.gen(), v = valeur(g.ok);
+      if (v === null) continue;
+      return { famille: f.id, chap: f.chap, q: g.q, courte: true, reponse: g.ok, valeur: v, expl: g.expl };
+    }
+    throw new Error('famille sans réponse numérique : ' + f.id);
+  }
+  // juste : la saisie vaut la réponse (0,5 = 1/2 = 0.5) ; null si la saisie n'est pas un nombre lisible.
+  function verifier(q, saisie) {
+    const v = valeur(saisie);
+    return v === null ? null : egal(v, q.valeur);
+  }
+
+  const api = { FAMILLES: F, CHAPITRES, question, questionCourte, valeur, verifier, outils: { num, fr, piF, poly } };
   global.SenseiQuestions = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
