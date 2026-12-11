@@ -244,6 +244,8 @@
   }
 
   dessinerAccueil();
-  if (params.get('go') === '1') lancer(choixChap, n);
+  // ?revoir=1 : lien depuis l'écran de fin d'un jeu, série directe sur les notions ratées (jeux compris)
+  if (params.get('revoir') === '1' && famillesARevoir().length) lancer('revoir', Math.min(10, Math.max(5, famillesARevoir().length * 2)));
+  else if (params.get('go') === '1') lancer(choixChap, n);
   window.flashTest = { tirer, lireBilan: () => bilan };
 })();

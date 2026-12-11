@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Séries flash : automatismes de Première spé · Sensei des Maths</title>
 <meta name="description" content="5 questions en 2 minutes sur le chapitre de ton choix : second degré, suites, dérivation, exponentielle, trigonométrie, produit scalaire, probabilités. Gratuit, sans inscription, avec un bilan de tes erreurs.">
-<meta name="theme-color" content="#0c0f17">
+<meta name="theme-color" content="#1b1745">
 <link rel="canonical" href="https://senseidesmaths.com/flash/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
@@ -18,37 +18,37 @@
 <link rel="icon" href="../logo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <script data-goatcounter="https://senseidesmaths.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <style>
 :root {
-  --night: #0c0f17; --paper: #f5f6f9; --card: #fff; --ink: #141a2b; --muted: #525c74; --line: #dfe3eb;
-  --red: #d4202f; --blue: #2f6be0; --soft-red: #fde9ea; --soft-blue: #e8effd; --ok: #1d6b4f; --soft-ok: #e3f1ea; --gold: #ffd166;
+  --night: #1b1745; --paper: #f6f8fd; --card: #fff; --ink: #1b2140; --muted: #5c6688; --line: #c9d5f2;
+  --red: #e8364f; --blue: #4b3fb8; --soft-red: #fdecef; --soft-blue: #eeedfb; --ok: #1d6b4f; --soft-ok: #e3f1ea; --gold: #ffd166;
   --display: "Dela Gothic One", "Arial Black", system-ui, sans-serif;
   --body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-body { background: var(--paper) radial-gradient(#d9dde8 1px, transparent 1px) 0 0/22px 22px; color: var(--ink); font: 17px/1.5 var(--body); }
+body { background: var(--paper) repeating-linear-gradient(to bottom, transparent 0 31px, #c9d5f2 31px 32px); color: var(--ink); font: 17px/1.5 var(--body); }
 h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.15; margin: 0; text-wrap: balance; }
 p { margin: 0; }
 a { color: var(--red); }
 button { font: inherit; color: inherit; cursor: pointer; }
 [hidden] { display: none !important; }
-.top { background: radial-gradient(120% 90% at 85% 10%, #2f6be047, transparent 55%), radial-gradient(90% 80% at 5% 100%, #d4202f42, transparent 60%), var(--night); color: #fff; border-bottom: 4px solid var(--red); }
+.top { background: radial-gradient(120% 90% at 85% 10%, #4b3fb847, transparent 55%), radial-gradient(90% 80% at 5% 100%, #e8364f42, transparent 60%), var(--night); color: #fff; border-bottom: 4px solid var(--red); }
 .top-in { max-width: 680px; margin: 0 auto; padding: 14px 16px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .top img { width: 36px; height: 36px; border-radius: 50%; }
 .top a { color: #fff; font-weight: 700; text-decoration: none; }
 .top nav { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
 .top nav a { font-size: .88rem; border: 1px solid #ffffff40; border-radius: 99px; padding: 4px 12px; font-weight: 400; }
 main { max-width: 680px; margin: 0 auto; padding: 20px 16px 50px; display: flex; flex-direction: column; gap: 18px; }
-.carte { background: var(--card); border: 2px solid var(--ink); border-radius: 16px; padding: 20px 18px; box-shadow: 5px 5px 0 var(--ink); display: flex; flex-direction: column; gap: 14px; }
+.carte { background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 20px 18px; box-shadow: inset 0 0 0 1px var(--line), 0 14px 32px -26px #1b1745; display: flex; flex-direction: column; gap: 14px; }
 .carte.rouge { box-shadow: 5px 5px 0 var(--red); }
 .kicker { align-self: flex-start; font-family: var(--display); font-size: .78rem; color: #fff; background: var(--ink); padding: 4px 12px; }
 h1 { font-size: clamp(1.6rem, 6vw, 2.2rem); }
 h2 { font-size: 1.25rem; }
 .muted { color: var(--muted); font-size: .95rem; }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; background: var(--red); color: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 10px 20px; font-weight: 700; text-decoration: none; box-shadow: 3px 3px 0 var(--ink); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; background: var(--red); color: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 10px 20px; font-weight: 700; text-decoration: none; box-shadow: 0 3px 0 var(--line); }
 .btn.bleu { background: var(--blue); }
 .btn.blanc { background: #fff; color: var(--ink); }
 .btn:hover { transform: translate(-1px, -2px); }
@@ -59,30 +59,30 @@ h2 { font-size: 1.25rem; }
 
 /* choix du chapitre */
 .chaps { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-.chap { position: relative; background: #fff; border: 2px solid var(--ink); border-radius: 14px; padding: 12px 10px 10px; text-align: center; font-weight: 700; font-size: .95rem; box-shadow: 3px 3px 0 var(--ink); line-height: 1.25; }
+.chap { position: relative; background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 12px 10px 10px; text-align: center; font-weight: 700; font-size: .95rem; box-shadow: 0 3px 0 var(--line); line-height: 1.25; }
 .chap span { display: block; font-size: 1.7rem; margin-bottom: 4px; }
 .chap small { display: block; font-weight: 400; color: var(--muted); font-size: .8rem; margin-top: 4px; }
 .chap[aria-pressed="true"] { background: var(--soft-blue); box-shadow: 3px 3px 0 var(--blue); border-color: var(--blue); }
-.chap .pastille { position: absolute; top: -8px; right: -6px; background: var(--red); color: #fff; border-radius: 99px; font-size: .75rem; padding: 1px 7px; border: 2px solid var(--ink); }
+.chap .pastille { position: absolute; top: -8px; right: -6px; background: var(--red); color: #fff; border-radius: 99px; font-size: .75rem; padding: 1px 7px; border: 2px solid var(--line); }
 .opts { margin-top: 12px; } .opts summary { cursor: pointer; font-weight: 700; color: var(--muted); } .opts[open] summary { margin-bottom: 10px; }
 .longueurs { display: flex; gap: 10px; flex-wrap: wrap; }
-.longueur { flex: 1; min-width: 140px; background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 10px; font-weight: 700; }
+.longueur { flex: 1; min-width: 140px; background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 10px; font-weight: 700; }
 .longueur small { display: block; font-weight: 400; color: var(--muted); }
 .longueur[aria-pressed="true"] { background: var(--soft-blue); border-color: var(--blue); }
 
 /* bilan */
-.bilan { background: #fff8e1; border: 2px solid var(--ink); border-radius: 16px; padding: 16px 18px; box-shadow: 5px 5px 0 var(--gold); display: flex; flex-direction: column; gap: 10px; }
+.bilan { background: #fff8e1; border: 2px solid var(--line); border-radius: 16px; padding: 16px 18px; box-shadow: 5px 5px 0 var(--gold); display: flex; flex-direction: column; gap: 10px; }
 .bilan ul { margin: 0; padding-left: 20px; }
 .envoi { background: var(--soft-blue); border-radius: 12px; padding: 12px 14px; font-weight: 700; }
 
 /* série */
 .barre { display: flex; align-items: center; gap: 12px; font-weight: 700; }
-.chrono { flex: 1; height: 12px; background: var(--line); border-radius: 99px; overflow: hidden; border: 2px solid var(--ink); }
+.chrono { flex: 1; height: 12px; background: var(--line); border-radius: 99px; overflow: hidden; border: 2px solid var(--line); }
 .chrono div { height: 100%; background: var(--blue); transition: width .25s linear; }
 .chrono.urgent div { background: var(--red); }
 .enonce { font-size: 1.25rem; font-weight: 700; line-height: 1.45; }
 .choix { display: grid; gap: 10px; }
-.choix button { text-align: left; background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 12px 14px; font-size: 1.08rem; display: flex; gap: 12px; align-items: baseline; box-shadow: 2px 2px 0 var(--ink); }
+.choix button { text-align: left; background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: 1.08rem; display: flex; gap: 12px; align-items: baseline; box-shadow: 2px 2px 0 var(--ink); }
 .choix button:hover:not(:disabled) { background: var(--soft-blue); }
 .choix button b { font-family: var(--display); font-weight: 400; font-size: .85rem; color: var(--muted); min-width: 1em; }
 .choix button.bon { background: var(--soft-ok); border-color: var(--ok); box-shadow: 2px 2px 0 var(--ok); }
@@ -103,13 +103,14 @@ sup, sub { font-size: .72em; line-height: 0; }
 footer { background: var(--night); color: #aab2c8; text-align: center; font-size: .92rem; padding: 24px 14px; }
 footer a { margin: 0 8px; color: #fff; display: inline-block; }
 @media (prefers-reduced-motion: reduce) { .btn, .chrono div { transition: none; transform: none !important; } }
+/* Cahier de nuit */
+.btn { border: 0; box-shadow: 0 4px 0 #a3192d; } .btn.bleu { box-shadow: 0 4px 0 #2e2680; } .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #a3192d; }
+.carte.rouge { box-shadow: inset 0 0 0 1px var(--line), 6px 6px 0 var(--red); }
+.kicker { background: var(--night); border-radius: 4px; }
 </style>
-</head>
+<link rel="stylesheet" href="../entete.css"></head>
 <body>
-<div class="top"><div class="top-in">
-  <img src="../logo.jpg" alt=""><a href="../">Sensei des Maths</a>
-  <nav><a href="../#jeux">Jeux</a><a href="../cours">Cours</a><a href="../apropos">À propos</a></nav>
-</div></div>
+<header class="tete"><div class="tete-in"><a class="logo" href="../"><img src="../logo.jpg" alt="" width="36" height="36">Sensei des Maths</a><nav class="nav" aria-label="Principal"><a href=".././#jeux">Jeux</a><a href="../flash/" aria-current="page">Séries flash</a><a href="../cours">Cours</a><a href="../exercices">Exercices</a><a href="../groupes">Groupes</a><a href="../apropos">À propos</a></nav><details class="menu-tel"><summary>Menu</summary><nav aria-label="Principal"><a href=".././#jeux">Jeux</a><a href="../flash/" aria-current="page">Séries flash</a><a href="../cours">Cours</a><a href="../exercices">Exercices</a><a href="../articles">Articles</a><a href="../test">Test éclair</a><a href="../groupes">Groupes</a><a href="../apropos">À propos</a></nav></details></div></header>
 
 <main>
   <!-- Accueil -->
@@ -155,7 +156,7 @@ footer a { margin: 0 8px; color: #fff; display: inline-block; }
   </section>
 </main>
 
-<footer>Sensei des Maths<br><a href="../">Accueil</a><a href="../jeu/">Ninsū</a><a href="../toits-de-lune/">Toits de lune</a><a href="../arene/">Arène</a><a href="../cours">Cours</a><a href="../apropos">À propos</a><a href="../mentions-legales.html">Mentions légales</a></footer>
+<footer class="pied"><div class="pied-in"><div><h3>Jouer</h3><a href="../jeu/">Ninsū</a><a href="../toits-de-lune/">Toits de lune</a><a href="../arene/">Arène des lanternes</a><a href="../echo/">L'Écho des Inconnues</a></div><div><h3>Réviser</h3><a href="../flash/">Séries flash</a><a href="../cours">Cours</a><a href="../exercices">Exercices</a><a href="../test">Test éclair</a></div><div><h3>Le site</h3><a href="../groupes">Groupes</a><a href="../articles">Articles</a><a href="../apropos">À propos</a><a href="../mentions-legales.html">Mentions légales</a></div></div></footer>
 
 <script src="questions.js"></script>
 <script src="../fin.js"></script>

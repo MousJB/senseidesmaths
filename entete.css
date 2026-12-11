@@ -1,0 +1,33 @@
+/* En-tête et pied communs pour les pages qui ont leur propre style (séries flash, test, mentions) */
+:root{
+  --nuit:#1b1745; --nuit-2:#2a2266; --papier:#f6f8fd; --seyes:#c9d5f2; --seyes-fin:#e3e9f8;
+  --marge:#e8364f; --lanterne:#ffb23f; --encre:#1b2140; --brume:#5c6688; --juste:#1f9d6b;
+  --t-0:clamp(1rem,.96rem + .2vw,1.0625rem);             /* corps */
+  --t-1:clamp(1.2rem,1.1rem + .5vw,1.4rem);              /* h3 */
+  --t-2:clamp(1.55rem,1.3rem + 1.2vw,2.1rem);            /* h2 */
+  --t-3:clamp(2.1rem,1.4rem + 2.8vw,3.7rem);             /* h1 */
+  --pas:clamp(1rem,.8rem + 1vw,1.75rem);                 /* espacement */
+  --ligne:32px;                                          /* interligne Seyès */
+  --col-marge:clamp(14px,16vw - 40px,190px);
+}
+.tete{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--nuit) 92%,transparent);backdrop-filter:blur(8px);color:#fff}
+.tete-in{display:flex;align-items:center;gap:12px;max-width:1240px;margin-inline:auto;padding:10px var(--pas);padding-top:max(10px,env(safe-area-inset-top))}
+.logo{color:#fff;display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;margin-inline-end:auto;min-height:44px}
+.logo img{width:36px;height:36px;border-radius:50%}
+.nav{display:none;gap:4px}
+.nav a{color:#dfe4f7;text-decoration:none;padding:10px 12px;border-radius:8px;font-size:.95rem}
+.nav a:hover,.nav a[aria-current]{color:#fff;background:#ffffff14}
+.menu-tel>summary{color:inherit;background:none;list-style:none;cursor:pointer;min-height:44px;min-width:44px;display:grid;place-items:center;border-radius:10px;padding:0 14px;box-shadow:inset 0 0 0 1px #ffffff40;font-weight:700}
+.menu-tel>summary::-webkit-details-marker{display:none}
+.menu-tel[open]>summary{background:#fff;color:var(--nuit)}
+.menu-tel nav{position:absolute;inset-inline:0;top:100%;background:var(--nuit);padding:8px var(--pas) 18px;display:grid;grid-template-columns:1fr 1fr;gap:4px;border-bottom:3px solid var(--marge)}
+.menu-tel nav a{color:#fff;text-decoration:none;padding:12px;border-radius:8px;background:#ffffff0d}
+@media (min-width:960px){.nav{display:flex}.menu-tel{display:none}}
+.pied{background:var(--nuit);color:#aab3d6;padding:40px var(--pas) max(40px,env(safe-area-inset-bottom))}
+.pied-in{max-width:1240px;margin-inline:auto;display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.pied a{color:#fff;text-decoration:none;display:block;padding:6px 0}.pied a:hover{text-decoration:underline}
+.pied h3{font-size:1rem;color:#fff}
+.tete,.pied{font-family:"Atkinson Hyperlegible",system-ui,sans-serif;font-size:1rem;line-height:1.5}
+.tete h3,.pied h3{font-family:"Dela Gothic One",system-ui,sans-serif;font-weight:400;margin:0 0 .4em}
+.tete :focus-visible,.pied :focus-visible{outline:3px solid var(--lanterne);outline-offset:3px;border-radius:6px}
+.tete img{display:block}
