@@ -107,7 +107,8 @@ img{max-width:100%;height:auto;display:block}
 
 /* Jeux : 3 affiches, défilement sur téléphone */
 .affiches{display:grid;grid-auto-flow:column;grid-auto-columns:min(78%,330px);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 4px 18px;margin-inline:-4px;scrollbar-width:thin}
-@media (min-width:880px){.affiches{grid-auto-flow:row;grid-template-columns:repeat(3,1fr);overflow:visible}}
+@media (min-width:880px){.affiches{grid-auto-flow:row;grid-template-columns:repeat(2,1fr);overflow:visible}}
+@media (min-width:1180px){.affiches{grid-template-columns:repeat(4,1fr)}}
 .affiche{container-type:inline-size;scroll-snap-align:start;position:relative;border-radius:16px;overflow:hidden;background:var(--nuit);color:#fff;text-decoration:none;display:flex;flex-direction:column;min-height:100%;box-shadow:0 18px 40px -24px #141b3dcc}
 .affiche img{aspect-ratio:4/3;object-fit:cover;width:100%;transition:transform .4s}
 .affiche:hover img{transform:scale(1.04)}
@@ -115,7 +116,7 @@ img{max-width:100%;height:auto;display:block}
 .affiche h3{margin:0;font-size:1.35rem}
 .affiche p{margin:0;color:#c9d0ea;font-size:.97rem}
 .affiche .jouer{margin-top:auto;padding-top:10px;font-weight:700;color:var(--lanterne)}
-.affiche .neuf{position:absolute;top:12px;inset-inline-start:12px;background:var(--lanterne);color:var(--nuit);font-weight:700;font-size:.8rem;padding:3px 10px;border-radius:99px}
+.affiche .neuf{position:absolute;top:auto;bottom:auto;inset-block-start:calc(75cqw - 2.4em);inset-inline-end:10px;background:var(--lanterne);color:var(--nuit);font-weight:700;font-size:.8rem;padding:3px 10px;border-radius:99px}
 @container (min-width:340px){.affiche h3{font-size:1.5rem}}
 
 /* Séries flash : chronomètre */
