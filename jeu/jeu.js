@@ -109,7 +109,7 @@
     if (location.hostname === 'localhost') window.__bonne = Q.bonne; // pour les tests automatiques
     P.i++;
     $('tag').textContent = Q.nom.toUpperCase();
-    $('enonce').innerHTML = Q.enonce;
+    $('enonce').innerHTML = Q.enonce.replace(/′\(/g, '′\u2060(');
     const zone = $('choix'); zone.innerHTML = '';
     zone.classList.toggle('long', Q.choix.some(c => c.length > 16));
     Q.choix.forEach((c, k) => {
