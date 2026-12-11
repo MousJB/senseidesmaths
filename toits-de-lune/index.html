@@ -115,6 +115,7 @@ body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .cartes[hidden],.boutique[hidden]{display:none}
 .carte{background:var(--case);color:var(--ink);padding:8px 10px;width:clamp(120px,30%,190px);min-height:44px;font-size:12px;line-height:1.3;box-shadow:0 3px 0 #0b0818;text-align:left}
 .carte b{display:block;color:var(--lune);font-size:13px;margin-bottom:2px}
+.carte .ico{display:block;font-style:normal;font-size:22px;line-height:1;margin-bottom:4px}
 .carte span{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
 .carte:disabled{opacity:.45;cursor:default}
 .boutique{margin:0 0 12px;font-size:12px}.boutique p{margin:0 0 6px}
@@ -126,7 +127,7 @@ body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #cChoix button{background:var(--case);color:var(--ink);min-height:40px;font:600 clamp(16px,3vw,22px) system-ui,-apple-system,'Segoe UI',sans-serif;box-shadow:0 3px 0 #0b0818}
 #cChoix button.attente{opacity:.5}#cChoix button:disabled{cursor:default}
 #cChoix button.ok{background:#1f6b45}#cChoix button.ko{background:#7a1820}
-@media(max-width:600px){.carte{width:31%;padding:5px 6px;font-size:10px;min-height:0}.carte b{font-size:10px}.cartes{gap:5px;margin-bottom:8px}#cChoix button{min-height:32px}.calcul{padding:6px 8px}#cQuestion{margin:2px 0 6px}}
+@media(max-width:600px){.carte .ico{font-size:16px;margin-bottom:2px}.carte{width:31%;padding:5px 6px;font-size:10px;min-height:0}.carte b{font-size:10px}.cartes{gap:5px;margin-bottom:8px}#cChoix button{min-height:32px}.calcul{padding:6px 8px}#cQuestion{margin:2px 0 6px}}
 #cRetour{min-height:1.3em;margin:8px 0 0;font:500 clamp(12px,2vw,15px) system-ui,-apple-system,'Segoe UI',sans-serif}
 footer{max-width:1000px;margin:0 auto;padding:0 16px 24px;font-size:12px;opacity:.5}
 @media (hover:hover) and (pointer:fine){#pBouton::after{content:' ↑';opacity:.7}}
@@ -421,21 +422,21 @@ function majJour(){const r=lireLS('tdl-jour',null),b=$('bJour');
   b.textContent=r&&r.date===aujourdhui()?`Défi du jour · ton score : ${r.score}`:'Défi du jour';}
 // Pouvoirs : un au choix entre deux nuits (sur 3 tirés au sort). Ceux qui ont un prix se débloquent avec les mon.
 const POUVOIRS={
- coeur:{nom:'Cœur de jade',txt:'+1 cœur, tout de suite.',cumul:true},
- vent:{nom:'Pieds de vent',txt:'Tu cours 15 % plus vite.',cumul:true},
- bourse:{nom:"Bourse d'or",txt:'+50 % de mon par parchemin.',cumul:true},
- triple:{nom:'Triple saut',txt:'Un saut de plus en l\u2019air.',prix:60},
- aimant:{nom:'Aimant',txt:'Les parchemins proches viennent à toi.',prix:80},
- bouclier:{nom:'Bouclier de papier',txt:'Le premier coup de chaque nuit ne coûte rien.',prix:100},
- verite:{nom:'Lanterne de vérité',txt:'Deux mauvaises lanternes s\u2019éteignent à chaque question de fin de nuit.',prix:120}};
-const AMELIO={coeurDepart:{nom:'Cœur de départ',txt:'Chaque partie commence avec 4 cœurs.',prix:150}};
-function carte(nom,txt){const b=document.createElement('button'),t=document.createElement('b'),s=document.createElement('span');
-  b.className='carte';t.textContent=nom;s.textContent=txt;b.append(t,s);return b}
+ coeur:{ico:'💚',nom:'Cœur de jade',txt:'+1 cœur, tout de suite.',cumul:true},
+ vent:{ico:'💨',nom:'Pieds de vent',txt:'Tu cours 15 % plus vite.',cumul:true},
+ bourse:{ico:'💰',nom:"Bourse d'or",txt:'+50 % de mon par parchemin.',cumul:true},
+ triple:{ico:'⏫',nom:'Triple saut',txt:'Un saut de plus en l\u2019air.',prix:60},
+ aimant:{ico:'🧲',nom:'Aimant',txt:'Les parchemins proches viennent à toi.',prix:80},
+ bouclier:{ico:'🛡️',nom:'Bouclier de papier',txt:'Le premier coup de chaque nuit ne coûte rien.',prix:100},
+ verite:{ico:'🏮',nom:'Lanterne de vérité',txt:'Deux mauvaises lanternes s\u2019éteignent à chaque question de fin de nuit.',prix:120}};
+const AMELIO={coeurDepart:{ico:'❤️',nom:'Cœur de départ',txt:'Chaque partie commence avec 4 cœurs.',prix:150}};
+function carte(nom,txt,ico){const b=document.createElement('button'),t=document.createElement('b'),s=document.createElement('span');
+  b.className='carte';t.textContent=nom;s.textContent=txt;if(ico){const i=document.createElement('i');i.className='ico';i.setAttribute('aria-hidden','true');i.textContent=ico;b.append(i)}b.append(t,s);return b}
 function majBoutique(){const b=$('boutique'),d=debloques(),m=banque();b.textContent='';
   const p=document.createElement('p');p.textContent=`Boutique · ${m} mon en réserve. Ce que tu débloques reste pour toutes les parties.`;
   const box=document.createElement('div');box.className='cartes';b.append(p,box);
   for(const [cle,P] of Object.entries({...POUVOIRS,...AMELIO})){if(!P.prix)continue;const pris=d.includes(cle);
-    const bt=carte(P.nom,pris?`${P.txt} Débloqué.`:`${P.txt} Prix : ${P.prix} mon.`);bt.disabled=pris||m<P.prix;
+    const bt=carte(P.nom,pris?`${P.txt} Débloqué.`:`${P.txt} Prix : ${P.prix} mon.`,P.ico);bt.disabled=pris||m<P.prix;
     bt.onclick=()=>{if(banque()<P.prix||debloques().includes(cle))return;ecrireLS('tdl-mon',banque()-P.prix);ecrireLS('tdl-debloques',[...debloques(),cle]);
       bip(1046,.08);setTimeout(()=>bip(1568,.12),80);majBoutique()};box.appendChild(bt)}}
 function choixPouvoir(titre,texte,suite){const d=debloques();
@@ -443,7 +444,7 @@ function choixPouvoir(titre,texte,suite){const d=debloques();
   if(etat.jour)RND=graine(etat.jour+'|pouvoir|'+etat.niveau);const tirage=melanger(pool).slice(0,3);RND=null;
   panneau(titre,texte+' Choisis un pouvoir :','',()=>{});$('pBouton').hidden=true;
   const c=$('cartes');c.textContent='';c.hidden=false;
-  tirage.forEach(k=>{const P=POUVOIRS[k],n=pv(k),b=carte(P.nom+(n?` (niv. ${n+1})`:''),P.txt);
+  tirage.forEach(k=>{const P=POUVOIRS[k],n=pv(k),b=carte(P.nom+(n?` (niv. ${n+1})`:''),P.txt,P.ico);
     b.onclick=()=>{etat.pouvoirs[k]=n+1;if(k==='coeur'){etat.viesMax++;etat.vies++}SON.gagne();$('panneau').hidden=true;c.hidden=true;suite()};c.appendChild(b)});
   c.querySelector('button').focus()}
 // Rival piloté par l'ordinateur : vitesse, temps de réflexion (ms) et probabilité de bonne réponse
@@ -514,7 +515,7 @@ document.querySelector('#calcul small').textContent=`Défi de Hana (${AIDE_CALCU
 
 // ---------- Questions de maths (QCM à 4 choix, programme de Première spé) ----------
 // Chaque modèle a un niveau : 1 connaissances et automatismes, 2 application, 3 raisonnement.
-// Le niveau suit l'élève : deux bonnes réponses de suite le font monter, une erreur le fait baisser.
+// Le niveau suit l'élève : trois bonnes réponses de suite le font monter (jusqu'à PALIER_MAX), une erreur le fait baisser.
 let RND=null;const hasard=()=>RND?RND():Math.random();
 function graine(t){let h=1779033703^t.length;for(let i=0;i<t.length;i++){h=Math.imul(h^t.charCodeAt(i),3432918353);h=h<<13|h>>>19}
   return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
@@ -724,9 +725,10 @@ function themeDe(niv){const c=etat.jour?'prog':chapitre;
   return CHAPS[CHAPITRES[c]]}
 function melanger(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(hasard()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 // Niveau de la question : celui de l'élève ; au défi du jour, il monte avec les nuits (le même pour tous)
-const palierDe=niv=>etat.jour?Math.min(3,1+(niv>>1)):etat.palier;
+const PALIER_MAX=2; // questions un peu plus faciles : pas de ★★★ (raisonnement et pièges) sauf si on remonte ce plafond
+const palierDe=niv=>etat.jour?Math.min(PALIER_MAX,1+Math.floor(niv/3)):etat.palier;
 function noterReponse(ok){if(etat.jour)return;
-  if(ok){if(++etat.suiteQ>=2&&etat.palier<3){etat.palier++;etat.suiteQ=0}}else{etat.suiteQ=0;if(etat.palier>1)etat.palier--}}
+  if(ok){if(++etat.suiteQ>=3&&etat.palier<PALIER_MAX){etat.palier++;etat.suiteQ=0}}else{etat.suiteQ=0;if(etat.palier>1)etat.palier--}}
 const etoiles=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 // cle : la même pour tous les joueurs du défi du jour (questions identiques)
 function question(niv,cle=''){const th=themeDe(niv),ins=x=>x.replace(/ %/g,' %'),p=palierDe(niv);
@@ -989,8 +991,9 @@ class Nuit extends Phaser.Scene{
     this.time.delayedCall(1500,()=>this.repM.getChildren().forEach(r=>this.tweens.add({targets:[r,r.halo],alpha:0,duration:600,onComplete:()=>{r.setVisible(false);r.halo.setVisible(false)}})));
     this.time.delayedCall(ok?3500:6500,()=>{if(!this.question&&!this.fini)$('banniere').hidden=true})}
   bilan(res){$('banniere').hidden=true;const fin=etat.niveau>=NIVEAUX.length-1,Q=this.Q;
-    const sceau=res==='ok'?'Bonne lanterne !':res==='rival'?`Hana a été plus rapide. Réponse : ${Q.bonne}.`:`Réponse : ${Q.bonne}.`;
-    if(!fin){choixPouvoir(`Nuit ${etat.niveau+1} terminée`,sceau,()=>{etat.niveau++;this.scene.restart()});return}
+    const sceau=res==='ok'?'✅ Bonne lanterne !':res==='rival'?`⚡ Hana a été plus rapide. Réponse : ${Q.bonne}.`:`❌ Réponse : ${Q.bonne}.`;
+    const lunes='🌕'.repeat(etat.niveau+1)+'🌑'.repeat(NIVEAUX.length-etat.niveau-1);
+    if(!fin){choixPouvoir(`🌙 Nuit ${etat.niveau+1} terminée ✨`,`${lunes} · ${sceau}`,()=>{etat.niveau++;this.scene.restart()});return}
     const temps=Math.round((Date.now()-etat.debut)/1000);
     try{const r=JSON.parse(localStorage.getItem('tdl-record')||'null'),rs=r?(r.sceaux??0):-1;
       if(!r||etat.sceaux>rs||(etat.sceaux===rs&&(etat.total>r.rouleaux||(etat.total===r.rouleaux&&temps<r.temps))))
@@ -1000,7 +1003,7 @@ class Nuit extends Phaser.Scene{
     const jour=etat.jour,score=jour?scoreJour(temps):0;
     if(jour){const r=lireLS('tdl-jour',null);if(!r||r.date!==jour||score>r.score)ecrireLS('tdl-jour',{date:jour,score})}
     const bilanQ=jour?`${score} points · ${etat.bonnes}/${etat.questions} justes.`:`${etat.bonnes}/${etat.questions} lanternes justes, en ${temps} s.`;
-    panneau('Le gardien est vaincu !',`${bilanQ}${duel}`,'Rejouer',()=>{nouvellePartie();this.scene.restart()},true);$('panneau').classList.add('aube');montrerRecap();
+    panneau('🏯 Le gardien est vaincu ! 🎉',`${'🌕'.repeat(NIVEAUX.length)} · 🏮 ${bilanQ}${duel}`,'Rejouer',()=>{nouvellePartie();this.scene.restart()},true);$('panneau').classList.add('aube');montrerRecap();
     if(jour){const b=$('pPartage');b.hidden=false;b.textContent='Partager mon score';
       b.onclick=async()=>{const txt=`Toits de lune · défi du ${jour.split('-').reverse().join('/')} : ${score} points, ${etat.bonnes}/${etat.questions} lanternes justes. À toi ! https://senseidesmaths.com/toits-de-lune/`;
         try{if(navigator.share){await navigator.share({text:txt});return}await navigator.clipboard.writeText(txt);b.textContent='Score copié !'}catch(e){}}}}
