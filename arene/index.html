@@ -46,6 +46,9 @@ header p{margin:0;font-size:13px;opacity:.75}
 .panneau{position:absolute;inset:0;display:flex;background:#0d0a1ef0;text-align:center;padding:14px;overflow:auto}
 .panneau>div{margin:auto}
 .choix[hidden]{display:none}
+.options{margin:0 0 10px;font-size:12px}.options[hidden]{display:none}
+.options summary{display:inline-block;cursor:pointer;padding:6px 12px;background:var(--case);border-radius:4px;list-style:none;opacity:.85}
+.options summary::-webkit-details-marker{display:none}.options[open] summary{margin-bottom:10px}
 .panneau[hidden]{display:none}
 .panneau h2{margin:0 0 6px;font-size:clamp(20px,4vw,36px);line-height:1.05;color:var(--lune);text-shadow:3px 3px 0 var(--laque)}
 .panneau p{margin:0 auto 10px;font-size:clamp(11px,1.7vw,15px);max-width:52ch}
@@ -97,10 +100,12 @@ aside h3{margin:0 0 6px;font-size:13px;color:var(--lune)}
       <div class="panneau" id="panneau">
         <div>
           <h2 id="pTitre">Arène des lanternes</h2>
-          <p id="pTexte">Tous les ninjas sur le même toit. À chaque manche, une question et quatre lanternes : saute sur la plateforme de la bonne réponse avant la fin du chrono. Les autres plateformes s'effondrent. 3 cœurs, 10 manches. Plus tu te poses tôt sur la bonne, plus tu marques. Ramasse un parchemin pour lancer un défi (touche E) : le ninja touché est sonné une seconde.</p>
+          <p id="pTexte">Saute sur la lanterne de la bonne réponse. Dernier ninja debout.</p>
           <div id="pExtra"></div>
+          <details class="options" id="options"><summary>Options</summary>
           <div class="choix" id="choixTheme"><span>Thème :</span><button data-v="melange">Mélange</button><button data-v="auto">Automatismes</button><button data-v="second">Second degré</button><button data-v="deriv">Dérivation</button><button data-v="suites">Suites</button></div>
           <div class="choix" id="choixTaille"><span>Ninjas :</span><button data-v="6">6</button><button data-v="9">9</button><button data-v="12">12</button></div>
+          </details>
           <p id="pRecord"></p>
           <button class="go" id="pBouton">Entrer dans l'arène</button><button class="go second" id="pAutre" hidden>Changer de thème</button>
         </div>
@@ -392,7 +397,7 @@ class Arene extends Phaser.Scene{
     const ol=document.createElement('ol');ol.className='podium';cl.slice(0,5).forEach((n,i)=>{const li=document.createElement('li');if(n===this.moi)li.className='moi';
       li.textContent=`${i+1}. ${n.nom}`;const sp=document.createElement('span');sp.textContent=`${n.points} pts`;li.append(sp);ol.append(li)});
     const ex=$('pExtra');ex.textContent='';ex.append(ol);if(window.SenseiFin)ex.append(SenseiFin.bloc({jeu:'arene',rates:this.rates}));
-    $('choixTheme').hidden=$('choixTaille').hidden=true;$('pRecord').textContent='';$('pBouton').textContent='Rejouer';$('pAutre').hidden=false;
+    $('options').hidden=true;$('pRecord').textContent='';$('pBouton').textContent='Rejouer';$('pAutre').hidden=false;
     $('panneau').hidden=false;$('pBouton').focus();this.majHud()}
   // Cerveau des ninjas de l'ordinateur : mêmes commandes qu'un joueur
   decider(n){const B=n.bot,mauvais=[0,1,2,3].filter(i=>i!==this.bon);
@@ -483,7 +488,7 @@ const lancerPartie=()=>{$('panneau').hidden=true;bip(1,.01);compte('partie');
   if(jeu.scene.getScene('arene'))jeu.scene.getScene('arene').scene.restart();else jeu.scene.add('arene',Arene,true)};
 $('pBouton').onclick=lancerPartie;
 $('pAutre').onclick=()=>{$('pTitre').textContent='Arène des lanternes';$('pTexte').textContent='Choisis le thème et la taille de l’arène.';$('pExtra').textContent='';
-  $('choixTheme').hidden=$('choixTaille').hidden=false;$('pAutre').hidden=true;$('pBouton').textContent='Entrer dans l’arène'};
+  $('options').hidden=false;$('options').open=true;$('pAutre').hidden=true;$('pBouton').textContent='Entrer dans l’arène'};
 window.addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault()});
 }
 </script>

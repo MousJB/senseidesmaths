@@ -64,6 +64,7 @@ h2 { font-size: 1.25rem; }
 .chap small { display: block; font-weight: 400; color: var(--muted); font-size: .8rem; margin-top: 4px; }
 .chap[aria-pressed="true"] { background: var(--soft-blue); box-shadow: 3px 3px 0 var(--blue); border-color: var(--blue); }
 .chap .pastille { position: absolute; top: -8px; right: -6px; background: var(--red); color: #fff; border-radius: 99px; font-size: .75rem; padding: 1px 7px; border: 2px solid var(--ink); }
+.opts { margin-top: 12px; } .opts summary { cursor: pointer; font-weight: 700; color: var(--muted); } .opts[open] summary { margin-bottom: 10px; }
 .longueurs { display: flex; gap: 10px; flex-wrap: wrap; }
 .longueur { flex: 1; min-width: 140px; background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 10px; font-weight: 700; }
 .longueur small { display: block; font-weight: 400; color: var(--muted); }
@@ -115,19 +116,19 @@ footer a { margin: 0 8px; color: #fff; display: inline-block; }
   <section id="accueil" class="carte rouge">
     <span class="kicker">Séries flash</span>
     <h1>5 questions, 2 minutes, un chapitre</h1>
-    <p>Pour réactiver tes automatismes juste avant un contrôle. Correction immédiate, et le site retient ce que tu as raté pour te le reproposer.</p>
+    <p>Choisis un chapitre. Correction immédiate.</p>
     <p id="envoi" class="envoi" hidden></p>
-    <h2>1. Choisis un chapitre</h2>
     <div class="chaps" id="chaps"></div>
-    <h2>2. Choisis la longueur</h2>
+    <div class="rangee">
+      <button class="btn" id="go">C'est parti</button>
+    </div>
+    <details class="opts"><summary>Options</summary>
     <div class="longueurs">
       <button class="longueur" data-n="5" aria-pressed="true">⚡ 5 questions<small>2 minutes</small></button>
       <button class="longueur" data-n="10" aria-pressed="false">🔥 10 questions<small>4 minutes</small></button>
     </div>
-    <div class="rangee">
-      <button class="btn" id="go">C'est parti</button>
-      <button class="lien" id="partager">Copier le lien de cette série (pour un ami ou une classe)</button>
-    </div>
+    <button class="lien" id="partager">Copier le lien de cette série</button>
+    </details>
   </section>
 
   <section id="bilan" class="bilan" hidden></section>
@@ -146,10 +147,11 @@ footer a { margin: 0 8px; color: #fff; display: inline-block; }
   <section id="fin" class="carte rouge" hidden></section>
 
   <section class="carte" id="aide">
-    <h2>Comment ça marche</h2>
+    <details class="opts"><summary>Comment ça marche</summary>
     <p>Chaque question est tirée au hasard dans une famille d'exercices (discriminant, terme d'une suite, valeur remarquable du cosinus…), avec de nouveaux nombres à chaque fois. Les mauvaises réponses proposées sont les erreurs classiques.</p>
     <p>Quand tu rates une famille, elle passe dans « à retravailler ». Elle en sort quand tu la réussis <b>deux fois de suite</b>. Ton bilan reste dans ton navigateur, sur cet appareil : pas de compte, rien n'est envoyé.</p>
     <p class="muted">Clavier : touches 1 à 4 pour répondre, Entrée pour passer à la suite.</p>
+    </details>
   </section>
 </main>
 

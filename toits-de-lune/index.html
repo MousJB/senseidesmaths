@@ -90,6 +90,9 @@ body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 @media(max-width:600px){.etiquettes{inset:6px}.banniere{top:auto;bottom:calc(100% + 8px);width:100%}}
 .choixRival{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin:0 0 14px;font-size:13px}
 .choixRival[hidden]{display:none}
+.options{margin:0 0 10px;font-size:13px}.options[hidden]{display:none}
+.options summary{display:inline-block;cursor:pointer;padding:6px 12px;min-height:36px;background:var(--case);border-radius:4px;list-style:none;opacity:.85}
+.options summary::-webkit-details-marker{display:none}.options[open] summary{margin-bottom:10px}
 .go.jour{background:var(--case);color:var(--lune);box-shadow:0 4px 0 #0b0818;font-size:15px;margin:0 0 0 8px}
 .go.jour[hidden]{display:none}
 .boutons{margin:0 0 14px}
@@ -141,14 +144,16 @@ footer{max-width:1000px;margin:0 auto;padding:0 16px 24px;font-size:12px;opacity
     <div class="panneau titre" id="panneau">
       <div>
         <h2 id="pTitre">Toits de lune</h2>
-        <p id="pTexte">Choisis ton ninja : il traverse cinq nuits sur les toits. Au milieu et au bout de chaque nuit, une porte : saute sur la lanterne qui porte la bonne réponse. Ramasse des parchemins (des mon), lance des défis à Hana (bouton Défi ou touche E) et esquive les siens. Les questions s'adaptent à toi : elles deviennent plus dures quand tu enchaînes les bonnes réponses. Choisis ton chapitre, ou tente le défi du jour : le même pour tout le monde.</p>
+        <p id="pTexte">Cours sur les toits. Saute sur la lanterne de la bonne réponse.</p>
         <div class="boutons"><button class="go" id="pBouton">Jouer</button><button class="go jour" id="bJour">Défi du jour</button><button class="go jour" id="pPartage" hidden>Partager mon score</button></div>
         <div class="recap" id="recap" hidden></div>
         <div class="cartes" id="cartes" hidden></div>
+        <details class="options" id="options"><summary>Options</summary>
         <div class="choixRival" id="choixChap"><span>Chapitre :</span><button data-c="prog">parcours</button><button data-c="auto">automatismes</button><button data-c="deg">second degré</button><button data-c="der">dérivation</button><button data-c="sui">suites</button><button data-c="prob">probabilités</button><button data-c="fon">fonctions et exp</button><button data-c="tout">tout</button></div>
         <div class="choixRival" id="choixRival"><span>Rival :</span><button data-r="aucun">aucun</button><button data-r="facile">facile</button><button data-r="moyen">moyen</button><button data-r="difficile">difficile</button></div>
         <div class="choixRival" id="choixNinja"><span>Ninja :</span><button data-n="kumo">Kumo</button><button data-n="momo">Momo</button><button data-n="yoru">Yoru</button><button data-n="kitsu">Kitsu</button></div>
         <div class="boutique" id="boutique"></div>
+        </details>
         
       </div>
     </div>
@@ -426,7 +431,7 @@ function majBoutique(){const b=$('boutique'),d=debloques(),m=banque();b.textCont
 function choixPouvoir(titre,texte,suite){const d=debloques();
   const pool=Object.keys(POUVOIRS).filter(k=>(!POUVOIRS[k].prix||(!etat.jour&&d.includes(k)))&&(POUVOIRS[k].cumul||!pv(k)));
   if(etat.jour)RND=graine(etat.jour+'|pouvoir|'+etat.niveau);const tirage=melanger(pool).slice(0,3);RND=null;
-  panneau(titre,texte+' Choisis un pouvoir pour la suite :','',()=>{});$('pBouton').hidden=true;
+  panneau(titre,texte+' Choisis un pouvoir :','',()=>{});$('pBouton').hidden=true;
   const c=$('cartes');c.textContent='';c.hidden=false;
   tirage.forEach(k=>{const P=POUVOIRS[k],n=pv(k),b=carte(P.nom+(n?` (niv. ${n+1})`:''),P.txt);
     b.onclick=()=>{etat.pouvoirs[k]=n+1;if(k==='coeur'){etat.viesMax++;etat.vies++}SON.gagne();$('panneau').hidden=true;c.hidden=true;suite()};c.appendChild(b)});
@@ -459,7 +464,7 @@ function hud(s){$('hNiveau').textContent=`Nuit ${etat.niveau+1}/${NIVEAUX.length
   $('hRouleaux').textContent=`Parchemins ${s?s.pris:0}/${s?s.nb:0} · ${etat.mon} mon`;
   const duel=!!(s&&s.rival);$('hDefis').hidden=!duel;if(duel)$('hDefis').textContent=`Défis ${s.defis}/3`;
   const bd=document.querySelector('.tactile .defi');bd.hidden=!duel;bd.classList.toggle('vide',!duel||s.defis<1);$('hVies').textContent='♥'.repeat(Math.max(0,etat.vies))+'♡'.repeat(Math.max(0,etat.viesMax-etat.vies))}
-function panneau(titre,texte,bouton,action,choix=false){musique.stop();$('panneau').classList.remove('titre','aube');$('choixRival').hidden=!choix;$('choixChap').hidden=!choix;$('choixNinja').hidden=!choix;$('bJour').hidden=!choix;if(choix)majJour();$('recap').hidden=true;$('pPartage').hidden=true;$('boutique').hidden=!choix;if(choix)majBoutique();$('cartes').hidden=true;$('pBouton').hidden=false;$('pTitre').textContent=titre;$('pTexte').textContent=texte;$('pBouton').textContent=bouton;
+function panneau(titre,texte,bouton,action,choix=false){musique.stop();$('panneau').classList.remove('titre','aube');$('choixRival').hidden=!choix;$('choixChap').hidden=!choix;$('choixNinja').hidden=!choix;$('options').hidden=!choix;$('options').open=false;$('bJour').hidden=!choix;if(choix)majJour();$('recap').hidden=true;$('pPartage').hidden=true;$('boutique').hidden=!choix;if(choix)majBoutique();$('cartes').hidden=true;$('pBouton').hidden=false;$('pTitre').textContent=titre;$('pTexte').textContent=texte;$('pBouton').textContent=bouton;
   $('panneau').hidden=false;$('pBouton').onclick=()=>{$('panneau').hidden=true;action()};$('pBouton').focus()}
 // Questions ratées de la partie, avec leur correction
 function montrerRecap(){const r=$('recap');r.textContent='';if(!etat.ratees.length)return;
@@ -796,7 +801,8 @@ class Nuit extends Phaser.Scene{
     if(pv('verite'))melanger(this.reponses.getChildren().filter(l=>l.getData('txt')!==this.Q.bonne)).slice(0,2).forEach(l=>{
       l.setData('eteinte',true).setAlpha(.25);l.body.enable=false;l.getData('etiq').classList.add('ko')});
     this.salleX=(gC-14)*16;this.premiereX=(gC+3)*16+8;
-    if(this.boss){this.reponses.getChildren().forEach(l=>{l.setVisible(false);l.body.enable=false});this.hudBoss(3)}
+    if(this.boss){this.reponses.getChildren().forEach(l=>{l.setVisible(false);l.body.enable=false});this.hudBoss(3);
+      this.marqueBoss=this.add.graphics().setDepth(9);this.time.delayedCall(400,()=>this.consigne('Saute sur sa tête !\nÉvite le feu.',4500))}
     // Les ninjas
     this.physics.world.setBounds(0,0,L,H+64);this.physics.world.checkCollision.down=false;
     this.moi=this.creerNinja(PERSOS[ninja].img&&this.anims.exists(ninja+'-repos')?ninja:'ninja',depart.x,depart.y);this.moi.gele=0;this.defis=0;appuis.s=appuis.x=false;this.vols=this.physics.add.group({allowGravity:false});this.ninjas=[this.moi];
@@ -906,13 +912,20 @@ class Nuit extends Phaser.Scene{
     if(this.bouclier>0){this.bouclier--;this.eclat(j.x,j.y,10);bip(700,.15,'triangle',300);return}
     etat.vies--;SON.aie();hud(this);this.cameras.main.shake(150,.01);
     if(etat.vies<=0){this.fini=true;this.physics.pause();j.setTint(0xff4444);
-      panneau('Fin de la nuit',`Tu as récupéré ${etat.total} parchemins et ${etat.mon} mon. ${nomNinja()} se repose, puis reprend au début de la nuit ${etat.niveau+1}, avec tous ses cœurs et ses pouvoirs.`,`Reprendre la nuit ${etat.niveau+1}`,
-        ()=>{const r=JSON.parse(etat.reprise);Object.assign(etat,r,{vies:r.viesMax,vues:etat.vues});this.scene.restart()},true);montrerRecap()}}
+      panneau('Plus de cœurs',`Tu gardes tes pouvoirs.`,`Reprendre la nuit ${etat.niveau+1}`,
+        ()=>{const r=JSON.parse(etat.reprise);Object.assign(etat,r,{vies:r.viesMax,vues:etat.vues});this.scene.restart()});montrerRecap()}}
   hudBoss(pv){$('hBoss').textContent='Gardien '+'♦'.repeat(pv)+'◇'.repeat(3-pv)}
+  // Consigne courte en haut de l'écran, qui s'efface seule
+  consigne(txt,duree=3500){if(this.txtConsigne)this.txtConsigne.destroy();
+    const t=this.txtConsigne=this.add.text(160,30,txt,{fontFamily:'Silkscreen,monospace',fontSize:'10px',color:'#ffe9a8',align:'center',backgroundColor:'#0d0a1ecc',padding:{x:5,y:3}})
+      .setOrigin(.5).setScrollFactor(0).setDepth(9).setResolution(4);this.tweens.add({targets:t,alpha:0,delay:duree,duration:600,onComplete:()=>t.destroy()})}
+  bulleBoss(txt,x,y){const t=this.add.text(x,y,txt,{fontFamily:'Silkscreen,monospace',fontSize:'10px',color:'#ffd166',stroke:'#1b1530',strokeThickness:3}).setOrigin(.5).setDepth(9).setResolution(4);
+    this.tweens.add({targets:t,y:y-18,alpha:0,delay:500,duration:700,onComplete:()=>t.destroy()})}
   toucheBoss(n){const B=this.boss;if(!B.active||B.getData('stun')>0||this.fini)return;
     if(this.tombe(n,B.body.top+14)){const pv=B.getData('pv')-1;B.setData({pv,stun:1100});
       SON.ecrase();this.eclat(B.x,B.y,12);this.cameras.main.shake(200,.012);n.s.setVelocityY(-280);n.sauts=1;this.hudBoss(pv);
-      if(pv<=0){B.disableBody(true,true);this.feux.clear(true,true);this.eclat(B.x,B.y,20);SON.gagne();
+      if(n===this.moi)this.bulleBoss(pv>0?'Touché !':'Vaincu !',B.x,B.y-30);
+      if(pv<=0){this.time.delayedCall(900,()=>{if(!this.fini)this.consigne('La porte est ouverte !')});B.disableBody(true,true);this.feux.clear(true,true);this.eclat(B.x,B.y,20);SON.gagne();
         this.reponses.getChildren().forEach(l=>{const et=l.getData('eteinte');l.setVisible(true).setAlpha(0);l.body.enable=!et;this.tweens.add({targets:l,alpha:et?.25:1,duration:700})})}}
     else this.blesse(n)}
   choisir(n,l){if(this.fini||n.dehors||!l.visible||!l.body.enable||!this.tombe(n,l.body.top+10))return;
@@ -946,18 +959,18 @@ class Nuit extends Phaser.Scene{
     this.time.delayedCall(1500,()=>this.repM.getChildren().forEach(r=>this.tweens.add({targets:[r,r.halo],alpha:0,duration:600,onComplete:()=>{r.setVisible(false);r.halo.setVisible(false)}})));
     this.time.delayedCall(ok?3500:6500,()=>{if(!this.question&&!this.fini)$('banniere').hidden=true})}
   bilan(res){$('banniere').hidden=true;const fin=etat.niveau>=NIVEAUX.length-1,Q=this.Q;
-    const sceau=(res==='ok'?'Bonne lanterne, sceau obtenu ! ':res==='rival'?`Hana a sauté la première sur la bonne lanterne : ${Q.bonne}. `:`Pas la bonne lanterne. La bonne réponse : ${Q.bonne}. `)+Q.expl;
-    if(!fin){choixPouvoir(`Nuit ${etat.niveau+1} terminée`,`${sceau} Parchemins : ${this.pris} sur ${this.nb}. ${etat.mon} mon gagnés.`,()=>{etat.niveau++;this.scene.restart()});return}
+    const sceau=res==='ok'?'Bonne lanterne !':res==='rival'?`Hana a été plus rapide. Réponse : ${Q.bonne}.`:`Réponse : ${Q.bonne}.`;
+    if(!fin){choixPouvoir(`Nuit ${etat.niveau+1} terminée`,sceau,()=>{etat.niveau++;this.scene.restart()});return}
     const temps=Math.round((Date.now()-etat.debut)/1000);
     try{const r=JSON.parse(localStorage.getItem('tdl-record')||'null'),rs=r?(r.sceaux??0):-1;
       if(!r||etat.sceaux>rs||(etat.sceaux===rs&&(etat.total>r.rouleaux||(etat.total===r.rouleaux&&temps<r.temps))))
         localStorage.setItem('tdl-record',JSON.stringify({rouleaux:etat.total,sceaux:etat.sceaux,temps}))}catch(e){}
     record();
-    const duel=RIVAUX[niveauRival]?` Duel des sceaux : toi ${etat.sceaux}, Hana ${etat.sceauxRival}.`:'';
+    const duel=RIVAUX[niveauRival]?` Sceaux : toi ${etat.sceaux}, Hana ${etat.sceauxRival}.`:'';
     const jour=etat.jour,score=jour?scoreJour(temps):0;
     if(jour){const r=lireLS('tdl-jour',null);if(!r||r.date!==jour||score>r.score)ecrireLS('tdl-jour',{date:jour,score})}
-    const bilanQ=jour?` Défi du jour : ${score} points (${etat.bonnes}/${etat.questions} lanternes justes).`:` Lanternes justes : ${etat.bonnes}/${etat.questions}.`;
-    panneau('Le gardien est vaincu !',`${sceau} ${nomNinja()} a traversé la ville : ${etat.total} parchemins, ${etat.mon} mon, en ${temps} secondes.${bilanQ}${duel}`,'Rejouer',()=>{nouvellePartie();this.scene.restart()},true);$('panneau').classList.add('aube');montrerRecap();
+    const bilanQ=jour?`${score} points · ${etat.bonnes}/${etat.questions} justes.`:`${etat.bonnes}/${etat.questions} lanternes justes, en ${temps} s.`;
+    panneau('Le gardien est vaincu !',`${bilanQ}${duel}`,'Rejouer',()=>{nouvellePartie();this.scene.restart()},true);$('panneau').classList.add('aube');montrerRecap();
     if(jour){const b=$('pPartage');b.hidden=false;b.textContent='Partager mon score';
       b.onclick=async()=>{const txt=`Toits de lune · défi du ${jour.split('-').reverse().join('/')} : ${score} points, ${etat.bonnes}/${etat.questions} lanternes justes. À toi ! https://senseidesmaths.com/toits-de-lune/`;
         try{if(navigator.share){await navigator.share({text:txt});return}await navigator.clipboard.writeText(txt);b.textContent='Score copié !'}catch(e){}}}}
@@ -1021,7 +1034,14 @@ class Nuit extends Phaser.Scene{
     const B=this.boss;if(B)B.halo.setPosition(B.x,B.y).setVisible(B.active).setAlpha(B.alpha*.45);if(B&&B.active&&!this.fini){const vit=1+(3-B.getData('pv'))*.4,p=B.getData('ph')+dt/1000*vit;B.setData('ph',p);
       B.x=B.getData('cx')+Math.sin(p*.9)*150;B.y=56+46*Math.max(0,Math.sin(p*.7))**2;B.setFlipX(Math.cos(p*.9)<0);B.body.updateFromGameObject();
       let st=B.getData('stun');if(st>0){st-=dt;B.setData('stun',st);B.setAlpha(Math.floor(t/70)%2?.35:1)}else B.setAlpha(1);
-      this.tir-=dt*vit;if(this.tir<=0){this.tir=1700;const f=this.feux.create(B.x,B.y+18,'feu');f.setVelocity(Math.sign(this.moi.s.x-B.x)*45,-60);SON.feu()}}
+      this.tir-=dt*vit;if(this.tir<=0){this.tir=1700;const f=this.feux.create(B.x,B.y+18,'feu');f.setVelocity(Math.sign(this.moi.s.x-B.x)*45,-60);SON.feu()}
+      // Le tir s'annonce : le gardien devient blanc et gonfle juste avant de lancer
+      const prevenir=this.tir<450&&st<=0;B.setTint(prevenir?0xffffff:0xff8a9a).setScale(prevenir?3.3:3);
+      // Vie du gardien (3 losanges) et flèche « saute ici » au-dessus de sa tête
+      const g=this.marqueBoss,pvB=B.getData('pv'),hy=B.y-30;g.clear();
+      for(let i=0;i<3;i++){const cx=B.x-12+i*12;g.fillStyle(0x1b1530).fillRect(cx-5,hy-5,10,10);g.fillStyle(i<pvB?0xff4d5e:0x4d4888).fillRect(cx-3,hy-3,6,6)}
+      if(st<=0){const ay=hy-10+Math.sin(t/150)*2;g.fillStyle(0xffe9a8).fillTriangle(B.x-5,ay-6,B.x+5,ay-6,B.x,ay)}}
+    else if(this.marqueBoss)this.marqueBoss.clear();
     this.repM.getChildren().forEach((l,i)=>{l.y=l.getData('y0')+Math.sin(t/400+i)*3;if(l.body.enable)l.body.updateFromGameObject();if(l.visible)l.halo.setPosition(l.x,l.y);
       const d=l.getData('etiq');d.hidden=!l.visible;d.style.left=((l.x-cam.scrollX)/320*100)+'%';d.style.top=((l.y-14-cam.scrollY)/192*100)+'%'});
     const PM=this.porteM;if(PM&&!PM.faite&&!PM.montre&&this.moi.s.x>PM.salleX){PM.montre=true;$('bTheme').textContent=`Porte du milieu · ${PM.Q.theme} · ${etoiles(PM.Q.niv)}`;$('bQuestion').textContent=PM.Q.q;$('banniere').hidden=false;bip(660,.1)}
