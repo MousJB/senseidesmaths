@@ -231,7 +231,7 @@
     const battus = P.duel + (victoire ? 1 : 0);
     $('fin-titre').textContent = victoire ? 'VICTOIRE !' : 'K.O.';
     $('fin-img').src = victoire ? 'img/raiko-eveil.webp' : `img/${ADVERSAIRES[P.duel].id}.webp`;
-    $('fin-img').style.transform = victoire ? 'scaleX(-1)' : '';
+    $('fin-img').style.transform = victoire ? '' : 'scaleX(-1)';
     $('fin-score').textContent = fmt(P.score);
     $('fin-stats').innerHTML = `${battus}/4 ninjas battus · ${P.justes}/${P.total} bonnes réponses · meilleure série ${P.meilleure}`;
     const cle = 'ninsu-record-' + P.chap, ancien = +lire(cle, 0);
