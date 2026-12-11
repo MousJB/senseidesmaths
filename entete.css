@@ -1,7 +1,7 @@
 /* En-tête et pied communs pour les pages qui ont leur propre style (séries flash, test, mentions) */
 :root{
   --nuit:#1b1745; --nuit-2:#2a2266; --papier:#f6f8fd; --seyes:#c9d5f2; --seyes-fin:#e3e9f8;
-  --marge:#e8364f; --lanterne:#ffb23f; --encre:#1b2140; --brume:#5c6688; --juste:#1f9d6b;
+  --marge:#d03047; --lanterne:#ffb23f; --encre:#1b2140; --brume:#5c6688; --juste:#198057;
   --t-0:clamp(1rem,.96rem + .2vw,1.0625rem);             /* corps */
   --t-1:clamp(1.2rem,1.1rem + .5vw,1.4rem);              /* h3 */
   --t-2:clamp(1.55rem,1.3rem + 1.2vw,2.1rem);            /* h2 */
