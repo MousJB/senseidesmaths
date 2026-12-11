@@ -698,6 +698,21 @@ const FON={nom:'Fonctions et exponentielle',gens:[
 const CHAPS=[AUTO,DEG,DER,SUI,PROB,FON];
 // Chapitre de chaque modèle de question (clés = ancres des mini-cours du site)
 CHAPS.forEach((t,i)=>t.gens.forEach(g=>{g.chap=['automatismes','second-degre','derivation','suites','probabilites','exponentielle'][i]}));
+// Notion de chaque modèle (identifiants des familles des Séries flash du site, dans l'ordre des gens ; null = pas d'équivalent)
+const FAMS={
+  automatismes:['auto-pourcentage','auto-coef','auto-coef','auto-puissances','auto-puissances',null,'auto-fractions','auto-fractions',null,'auto-equation','auto-equation',
+    'auto-identites','auto-identites','auto-successives','auto-successives','auto-puissances','auto-successives','auto-identites',null],
+  'second-degre':[null,'sd-discriminant','sd-nombre','sd-racines','sd-racines',null,'sd-racines','sd-sommet','sd-sommet','sd-signe','sd-nombre','sd-discriminant','sd-sommet','sd-signe','sd-nombre'],
+  derivation:['der-usuelles','der-usuelles','der-polynome','der-nombre','der-variations','der-nombre','der-tangente','der-nombre','der-tangente','der-variations','der-extremum',
+    'der-usuelles','der-variations','der-extremum','der-regles','der-tangente'],
+  suites:['sui-arith','sui-geom','sui-nature','sui-arith','sui-geom','sui-sens','sui-arith','sui-arith','sui-geom','sui-arith','sui-sens','sui-nature','sui-somme','sui-arith','sui-sens','sui-somme-geom'],
+  probabilites:[null,'pro-loi','pro-loi','pro-intersection','pro-conditionnelle',null,'pro-totales','pro-independance','pro-conditionnelle','pro-independance'],
+  exponentielle:[null,null,'exp-proprietes','exp-equation','exp-calcul','exp-proprietes','exp-proprietes','exp-derivee','exp-derivee',null,null,null,'exp-equation',null,'exp-equation',null,'exp-equation']};
+CHAPS.forEach(t=>t.gens.forEach((g,j)=>{g.fam=FAMS[g.chap][j]??null}));
+// Bilan local partagé avec les Séries flash (localStorage « sdm-bilan », même format) : une notion ratée reste à revoir jusqu'à 2 bonnes réponses d'affilée
+function noterBilan(fam,juste){if(!fam)return;try{let b=JSON.parse(localStorage.getItem('sdm-bilan'));if(!b||!b.f)b={f:{},series:[]};
+  const s=b.f[fam]||(b.f[fam]={ok:0,ko:0,revoir:false,suite:0});if(juste){s.ok++;s.suite++;if(s.suite>=2)s.revoir=false}else{s.ko++;s.suite=0;s.revoir=true}
+  localStorage.setItem('sdm-bilan',JSON.stringify(b))}catch(e){}}
 const GARDIEN={nom:'Le gardien',gens:CHAPS.slice(1).flatMap(t=>t.gens)};
 // Chapitre choisi sur l'écran titre : « parcours » suit les nuits (puis le gardien mélange tout), sinon un seul chapitre (ou tout)
 function themeDe(niv){const c=etat.jour?'prog':chapitre;
@@ -715,7 +730,7 @@ function question(niv,cle=''){const th=themeDe(niv),ins=x=>x.replace(/ %/g,' %'
   let gens=[];for(let n=p;n>=1&&!gens.length;n--)gens=th.gens.filter(g=>g.niv===n);
   if(etat.jour)RND=graine(etat.jour+'|'+niv+'|'+cle);
   try{for(let essai=0;;essai++){const G=pick(gens),g=G(),o=[g.bonne,...g.pieges].map(ins);
-    if(new Set(o).size===4&&(!etat.vues.has(g.q)||essai>30)){etat.vues.add(g.q);return{q:ins(g.q),expl:ins(g.expl),bonne:ins(g.bonne),opts:melanger(o),theme:th.nom,niv:G.niv,chap:G.chap}}}}
+    if(new Set(o).size===4&&(!etat.vues.has(g.q)||essai>30)){etat.vues.add(g.q);return{q:ins(g.q),expl:ins(g.expl),bonne:ins(g.bonne),opts:melanger(o),theme:th.nom,niv:G.niv,chap:G.chap,fam:G.fam}}}}
   finally{RND=null}}
 
 // ---------- Calcul mental (dans les parchemins), de plus en plus dur au fil des nuits ----------
@@ -948,7 +963,7 @@ class Nuit extends Phaser.Scene{
     this.fini=true;this.physics.pause();
     this.reponses.getChildren().forEach(r=>{const bon=r.getData('txt')===this.Q.bonne;if(bon){r.setTint(0x66ff99).setAlpha(1);r.getData('etiq').classList.add('ok')}
       else if(r===l){r.setTint(0xff5555);r.getData('etiq').classList.add('ko')}else if(r.body.enable)r.setAlpha(.35)});
-    const res=n===this.rival?'rival':ok?'ok':'ko';etat.questions++;if(res!=='rival')noterReponse(ok);if(ok&&res==='ok')etat.bonnes++;else etat.ratees.push({q:this.Q.q,bonne:this.Q.bonne,expl:this.Q.expl,chap:this.Q.chap});
+    const res=n===this.rival?'rival':ok?'ok':'ko';etat.questions++;if(res!=='rival'){noterReponse(ok);noterBilan(this.Q.fam,ok)}if(ok&&res==='ok')etat.bonnes++;else etat.ratees.push({q:this.Q.q,bonne:this.Q.bonne,expl:this.Q.expl,chap:this.Q.chap});
     if(res==='ok'){etat.sceaux++;SON.gagne();this.eclat(l.x,l.y,16)}
     else{if(res==='rival')etat.sceauxRival++;SON.aie();this.cameras.main.shake(120,.006)}
     setTimeout(()=>this.bilan(res),1100)}
@@ -960,7 +975,7 @@ class Nuit extends Phaser.Scene{
       l.setData('eteinte',true).setAlpha(.25);l.body.enable=false;l.getData('etiq').classList.add('ko')});
     if(this.rival)this.rival.decision=null}
   choisirM(l){const P=this.porteM;if(!P||P.faite||this.fini||!l.body.enable||!this.tombe(this.moi,l.body.top+10))return;
-    P.faite=true;const ok=l.getData('txt')===P.Q.bonne;etat.questions++;noterReponse(ok);this.ajusterQ();this.moi.s.setVelocityY(-200);this.moi.sauts=1;
+    P.faite=true;const ok=l.getData('txt')===P.Q.bonne;etat.questions++;noterReponse(ok);noterBilan(P.Q.fam,ok);this.ajusterQ();this.moi.s.setVelocityY(-200);this.moi.sauts=1;
     this.repM.getChildren().forEach(r=>{r.body.enable=false;const bon=r.getData('txt')===P.Q.bonne;
       if(bon){r.setTint(0x66ff99).setAlpha(1);r.getData('etiq').classList.add('ok')}else if(r===l){r.setTint(0xff5555);r.getData('etiq').classList.add('ko')}else r.setAlpha(.35)});
     if(ok){etat.bonnes++;etat.mon+=10;ecrireLS('tdl-mon',banque()+10);SON.gagne();this.eclat(l.x,l.y,16)}

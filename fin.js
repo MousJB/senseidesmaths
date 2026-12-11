@@ -62,6 +62,15 @@ font:14px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif;text-transform:none
       p.append('Pour aller plus loin : ', lien('les mini-cours des 8 chapitres', '/cours', `clic-cours-${jeu}-tous`), '.');
       div.appendChild(p);
     }
+    // Bilan local des Séries flash (« sdm-bilan », rempli aussi par les jeux) : notions encore à retravailler
+    let aRevoir = 0;
+    try { const b = JSON.parse(localStorage.getItem('sdm-bilan')); if (b && b.f) aRevoir = Object.values(b.f).filter((s) => s && s.revoir).length; } catch (e) { /* navigation privée */ }
+    if (aRevoir && jeu !== 'flash') {
+      const p = document.createElement('p'); p.style.margin = '8px 0 0';
+      p.append(`🔁 ${aRevoir} notion${aRevoir > 1 ? 's' : ''} à retravailler : `,
+        lien('série flash sur mes erreurs →', '/flash/?revoir=1', `clic-flash-revoir-${jeu}`));
+      div.appendChild(p);
+    }
     const offre = document.createElement('div'); offre.className = 'sf-offre';
     const p = document.createElement('p');
     p.innerHTML = '<b>⚔️ Groupes de janvier</b><br>4 élèves de Première par groupe, en visio, le week-end.<br>119 €/mois · sans engagement · 1<sup>re</sup> séance offerte';

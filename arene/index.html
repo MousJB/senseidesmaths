@@ -281,10 +281,17 @@ THEMES.push({nom:'Le gardien',gens:[
   ()=>{const u=ri(1,5),q=pick([2,3]),n=ri(3,4);return{q:`Suite géométrique : u₀ = ${u}, raison ${q}. Que vaut u${sub(n)} ?`,bonne:String(u*q**n),pieges:[String(u*q**(n-1)),String(u+n*q),String(u*q*n)],expl:`uₙ = u₀ × qⁿ = ${u} × ${q}${sup(n)} = ${u*q**n}.`}},
   ...THEMES[1].gens,...THEMES[2].gens]});
 THEMES.forEach((t,i)=>t.gens.forEach(g=>{g.chap??=['automatismes','second-degre','derivation','suites'][i]}));
+// Notion de chaque modèle (identifiants des familles des Séries flash, dans l'ordre des gens ; le gardien réutilise ceux du 2nd degré et de la dérivation)
+[['auto-coef','auto-puissances','auto-puissances','auto-successives'],['sd-discriminant','sd-nombre','sd-racines','sd-sommet'],
+ ['der-usuelles','der-polynome','der-nombre','der-variations'],['sui-arith','sui-geom']].forEach((fs,i)=>fs.forEach((f,j)=>{THEMES[i].gens[j].fam=f}));
+// Bilan local partagé avec les Séries flash (localStorage « sdm-bilan », même format) : une notion ratée reste à revoir jusqu'à 2 bonnes réponses d'affilée
+function noterBilan(fam,juste){if(!fam)return;try{let b=JSON.parse(localStorage.getItem('sdm-bilan'));if(!b||!b.f)b={f:{},series:[]};
+  const s=b.f[fam]||(b.f[fam]={ok:0,ko:0,revoir:false,suite:0});if(juste){s.ok++;s.suite++;if(s.suite>=2)s.revoir=false}else{s.ko++;s.suite=0;s.revoir=true}
+  localStorage.setItem('sdm-bilan',JSON.stringify(b))}catch(e){}}
 function melanger(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function question(niv){const th=THEMES[Math.min(niv,THEMES.length-1)];
   const ins=x=>x.replace(/ %/g,'\u00a0%');
-  for(;;){const G=pick(th.gens),g=G(),o=[g.bonne,...g.pieges].map(ins);if(new Set(o).size===4)return{q:ins(g.q),expl:ins(g.expl),bonne:ins(g.bonne),opts:melanger(o),theme:th.nom,chap:G.chap}}}
+  for(;;){const G=pick(th.gens),g=G(),o=[g.bonne,...g.pieges].map(ins);if(new Set(o).size===4)return{q:ins(g.q),expl:ins(g.expl),bonne:ins(g.bonne),opts:melanger(o),theme:th.nom,chap:G.chap,fam:G.fam}}}
 
 
 
@@ -392,7 +399,7 @@ class Arene extends Phaser.Scene{
     this.ninjas.forEach(n=>{if(n.elimine)return;const x=n.s.x,ok=!n.dehors&&x>=bon.x0-2&&x<=bon.x1+2&&n.s.y<bon.top+4;
       if(ok){const gain=100+Math.round(100*(n.arrivee||0));n.points+=gain;if(n===this.moi){moiOk=true;gainMoi=gain;this.bonnes++}this.flotte(x,n.s.y-18,'+'+gain,n===this.moi?'#ffe9a8':'#59d993')}
       else{n.coeurs--;if(n===this.moi)moiOk=false;if(n.coeurs<=0){n.elimine=true;n.mancheElim=this.manche}}});
-    const q=$('question');q.classList.add('fini');
+    const q=$('question');q.classList.add('fini');if(moiOk!==null)noterBilan(this.Q.fam,moiOk);
     if(moiOk===true){q.classList.add('bien');$('qTexte').textContent=`Juste ! +${gainMoi} points`;SON.gagne()}
     else if(moiOk===false){this.rates[this.Q.chap]=(this.rates[this.Q.chap]||0)+1;q.classList.add('mal');$('qTexte').textContent=`Raté. La bonne réponse : ${this.Q.bonne}`;SON.aie();this.cameras.main.shake(150,.008)}
     else $('qTexte').textContent=`Bonne réponse : ${this.Q.bonne}`;
