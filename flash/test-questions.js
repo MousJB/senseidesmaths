@@ -14,6 +14,35 @@ for (const f of Q.FAMILLES) {
     if (q.choix.some((c) => c.length > 60)) signale(f, 'choix trop long', q.choix);
   }
 }
+// ---------- réponse courte ----------
+const courtes = Q.FAMILLES.filter((f) => f.courte);
+if (courtes.length < 15) { erreurs++; console.log('✗ trop peu de familles à réponse courte :', courtes.length); }
+for (const f of courtes) {
+  for (let i = 0; i < 400; i++) {
+    let q;
+    try { q = Q.questionCourte(f); } catch (e) { signale(f, e.message, ''); break; }
+    if (Q.valeur(q.reponse) === null) signale(f, 'réponse illisible en mode court', q);
+    if (Q.verifier(q, q.reponse) !== true) signale(f, 'la réponse affichée n\'est pas acceptée', q);
+    // l'élève tape avec un point au lieu de la virgule, un tiret simple, des espaces
+    const tape = q.reponse.replace(/,/g, '.').replace(/−/g, '-').replace(/^x = /, '');
+    if (Q.verifier(q, ' ' + tape + ' ') !== true) signale(f, 'saisie « ' + tape + ' » refusée', q);
+  }
+}
+const cas = [
+  // [saisie, réponse attendue (texte du site), juste ?]  (null = saisie illisible)
+  ['0,5', '1/2', true], ['0.5', '1/2', true], ['1/2', '0,5', true], [' 1 / 2 ', '0,5', true], ['2/4', '1/2', true],
+  ['-3', '−3', true], ['−3', '−3', true], ['–3', '−3', true], ['-3/5', '−3/5', true], ['3/-5', '−3/5', true], ['−0,6', 'x = −3/5', true],
+  ['x = −3/5', 'x = −3/5', true], ['X=-0.6', 'x = −3/5', true], ['1 000', '1000', true], ['1 000', '1000', true], ['+4', '4', true],
+  ['.5', '0,5', true], ['5.', '5', true], ['0,33', '1/3', false], ['3', '−3', false], ['1/3', '0,3', false], ['0,1', '0,10', true],
+  ['', '3', null], ['abc', '3', null], ['1/0', '3', null], ['3x', '3', null], ['1,2,3', '3', null], ['√2', '3', null], ['--3', '−3', null],
+];
+for (const [saisie, rep, attendu] of cas) {
+  const q = { valeur: Q.valeur(rep) };
+  const r = Q.verifier(q, saisie);
+  if (r !== attendu) { erreurs++; console.log(`✗ verifier « ${saisie} » contre « ${rep} » : ${r}, attendu ${attendu}`); }
+}
+console.log(courtes.length, 'familles à réponse courte,', cas.length, 'cas de saisie vérifiés');
+
 const parChap = {};
 for (const f of Q.FAMILLES) parChap[f.chap] = (parChap[f.chap] || 0) + 1;
 console.log(parChap, Q.FAMILLES.length, 'familles ;', erreurs ? erreurs + ' erreurs' : 'tout est bon');

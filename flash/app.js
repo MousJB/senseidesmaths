@@ -1,7 +1,7 @@
 // Séries flash : déroulé d'une série, chrono, bilan local (localStorage « sdm-bilan »).
 (function () {
   'use strict';
-  const { FAMILLES, CHAPITRES, question } = window.SenseiQuestions;
+  const { FAMILLES, CHAPITRES, question, questionCourte, verifier } = window.SenseiQuestions;
   const $ = (s) => document.querySelector(s);
   const CHAP = Object.fromEntries(CHAPITRES.map((c) => [c.id, c]));
   const SECONDES_PAR_QUESTION = 24; // 5 questions = 2 minutes
@@ -47,6 +47,21 @@
   const params = new URLSearchParams(location.search);
   if (params.get('chap') && (CHAP[params.get('chap')] || params.get('chap') === 'tout')) choixChap = params.get('chap');
   if (params.get('n') === '10') n = 10;
+  // façon de répondre : QCM par défaut ; « courte » = l'élève tape le résultat (familles numériques seulement)
+  const CLE_MODE = 'sdm-flash-mode';
+  let mode = 'qcm';
+  try { if (localStorage.getItem(CLE_MODE) === 'courte') mode = 'courte'; } catch (e) { /* navigation privée */ }
+  if (params.get('mode') === 'courte' || params.get('mode') === 'qcm') mode = params.get('mode');
+  function choisirMode(m) {
+    mode = m;
+    document.querySelectorAll('.mode').forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.mode === m)));
+    $('#mode-info').hidden = m !== 'courte';
+  }
+  document.querySelectorAll('.mode').forEach((b) => {
+    b.onclick = () => { choisirMode(b.dataset.mode); try { localStorage.setItem(CLE_MODE, mode); } catch (e) { /* tant pis */ } };
+  });
+  choisirMode(mode);
+  if (mode === 'courte') $('.opts').open = true; // l'option choisie reste visible
   if (params.get('chap')) {
     const e = $('#envoi'); e.hidden = false;
     e.textContent = `On t'a envoyé une série : ${choixChap === 'tout' ? 'tout le programme' : CHAP[choixChap].nom}, ${n} questions. Appuie sur « C'est parti ».`;
@@ -108,7 +123,7 @@
   });
   $('#go').onclick = () => lancer(choixChap, n);
   $('#partager').onclick = async () => {
-    const url = `${location.origin}${location.pathname}?chap=${choixChap}&n=${n}`;
+    const url = `${location.origin}${location.pathname}?chap=${choixChap}&n=${n}${mode === 'courte' ? '&mode=courte' : ''}`;
     try { await navigator.clipboard.writeText(url); $('#partager').textContent = '✅ Lien copié : ' + url; }
     catch (e) { prompt('Copie ce lien :', url); }
     compter('flash-partage');
@@ -126,13 +141,14 @@
       pool = [];
       while (pool.length < combien) pool.push(...melange(fs));
     }
+    const une = (f) => (mode === 'courte' && f.courte ? questionCourte(f) : question(f));
     const out = [];
     for (const f of pool) {
       if (out.length >= combien) break;
       if (out.length && out[out.length - 1].famille === f.id && pool.length > combien) continue; // pas deux fois de suite
-      out.push(question(f));
+      out.push(une(f));
     }
-    while (out.length < combien) out.push(question(pool[out.length % pool.length]));
+    while (out.length < combien) out.push(une(pool[out.length % pool.length]));
     return out;
   }
   function melange(t) { t = t.slice(); for (let i = t.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [t[i], t[j]] = [t[j], t[i]]; } return t; }
@@ -146,6 +162,7 @@
     $('#envoi').hidden = true;
     S = { chap, qs: tirer(chap, combien), i: 0, reponses: [], reste: combien * SECONDES_PAR_QUESTION, total: combien * SECONDES_PAR_QUESTION, minuteur: null, attente: false };
     compter(`flash-serie-${chap}`);
+    if (mode === 'courte') compter('flash-mode-courte');
     montrer(['serie']);
     afficherQuestion();
   }
@@ -168,15 +185,63 @@
     $('#numero').textContent = `${S.i + 1}/${S.qs.length}`;
     $('#sujet').textContent = `${CHAP[q.chap].icone} ${CHAP[q.chap].nom} · ${FAMILLES.find((f) => f.id === q.famille).nom}`;
     rendre($('#enonce'), q.q);
-    $('#choix').replaceChildren(...q.choix.map((c, k) => {
-      const b = document.createElement('button'); const n_ = document.createElement('b'); n_.textContent = k + 1;
-      const t = document.createElement('span'); rendre(t, c); b.append(n_, t);
-      b.onclick = () => repondre(k); return b;
-    }));
     $('#retour').hidden = true; $('#suivante').hidden = true; S.attente = false;
+    if (q.courte) afficherSaisie();
+    else {
+      $('#choix').replaceChildren(...q.choix.map((c, k) => {
+        const b = document.createElement('button'); const n_ = document.createElement('b'); n_.textContent = k + 1;
+        const t = document.createElement('span'); rendre(t, c); b.append(n_, t);
+        b.onclick = () => repondre(k); return b;
+      }));
+    }
     majChrono(); demarrerChrono();
-    $('#choix button')?.focus({ preventScroll: true });
+    (q.courte ? $('#saisie') : $('#choix button'))?.focus({ preventScroll: true });
   }
+  // réponse courte : champ (pavé numérique sur téléphone), touches − et / (absentes du pavé de l'iPhone)
+  function afficherSaisie() {
+    const box = document.createElement('div'); box.className = 'courte';
+    const ligne = document.createElement('div'); ligne.className = 'saisie';
+    const champ = document.createElement('input');
+    Object.assign(champ, { id: 'saisie', type: 'text', inputMode: 'decimal', autocomplete: 'off', spellcheck: false, placeholder: 'ta réponse' });
+    champ.setAttribute('enterkeyhint', 'done'); champ.setAttribute('aria-label', 'Ta réponse');
+    champ.setAttribute('autocapitalize', 'off'); champ.setAttribute('autocorrect', 'off');
+    const touche = (txt, insere, titre) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'touche'; b.textContent = txt; b.title = titre;
+      b.onclick = () => {
+        const a = champ.selectionStart ?? champ.value.length, z = champ.selectionEnd ?? champ.value.length;
+        champ.value = champ.value.slice(0, a) + insere + champ.value.slice(z);
+        champ.focus(); champ.setSelectionRange(a + insere.length, a + insere.length);
+      };
+      return b;
+    };
+    const valider = document.createElement('button'); valider.type = 'button'; valider.className = 'btn bleu'; valider.id = 'valider'; valider.textContent = 'Valider';
+    valider.onclick = () => repondreCourte(champ.value);
+    champ.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); repondreCourte(champ.value); } });
+    ligne.append(champ, touche('−', '-', 'signe moins'), touche('/', '/', 'fraction'), valider);
+    const aide = nouveau('p', 'aide-saisie', ''); aide.id = 'aide-saisie'; aide.hidden = true;
+    const passe = document.createElement('button'); passe.type = 'button'; passe.className = 'lien'; passe.textContent = 'Je ne sais pas';
+    passe.onclick = () => repondreCourte(null);
+    box.append(ligne, aide, passe);
+    $('#choix').replaceChildren(box);
+  }
+  function repondreCourte(saisie) {
+    if (S.attente) return;
+    const q = S.qs[S.i];
+    let juste = false;
+    if (saisie !== null) {
+      if (!saisie.trim()) { montrerAide('Écris ta réponse, ou appuie sur « Je ne sais pas ».'); return; }
+      juste = verifier(q, saisie);
+      if (juste === null) { montrerAide('Écris un nombre, par exemple : 7 ; −2,5 ; 3/4.'); return; }
+    }
+    S.attente = true; clearInterval(S.minuteur);
+    S.reponses.push({ q, saisie: saisie === null ? '' : saisie.trim(), juste });
+    noter(q.famille, juste); ecrireBilan();
+    const champ = $('#saisie'); champ.disabled = true; champ.classList.add(juste ? 'bon' : 'mauvais');
+    document.querySelectorAll('#choix button').forEach((b) => { b.disabled = true; });
+    $('#aide-saisie').hidden = true;
+    retour(q, juste, q.reponse);
+  }
+  function montrerAide(t) { const a = $('#aide-saisie'); a.textContent = t; a.hidden = false; $('#saisie').focus({ preventScroll: true }); }
   function repondre(k) {
     if (S.attente) return;
     S.attente = true; clearInterval(S.minuteur);
@@ -185,8 +250,11 @@
     noter(q.famille, juste); ecrireBilan();
     const bs = [...$('#choix').children];
     bs.forEach((b, j) => { b.disabled = true; if (j === q.bonne) b.classList.add('bon'); else if (j === k) b.classList.add('mauvais'); });
+    retour(q, juste, q.choix[q.bonne]);
+  }
+  function retour(q, juste, bonne) {
     const r = $('#retour'); r.hidden = false; r.className = 'retour ' + (juste ? 'ok' : 'ko'); r.replaceChildren();
-    r.append(nouveau('p', '', juste ? '✅ Juste !' : `❌ La bonne réponse : ${q.choix[q.bonne]}`));
+    r.append(nouveau('p', '', juste ? '✅ Juste !' : `❌ La bonne réponse : ${bonne}`));
     r.append(nouveau('p', '', q.expl));
     const s = $('#suivante'); s.hidden = false; s.textContent = S.i + 1 < S.qs.length ? 'Suivante ⏎' : 'Voir mon résultat ⏎'; s.focus({ preventScroll: true });
   }
@@ -194,7 +262,7 @@
   $('#abandon').onclick = () => { if (S) { clearInterval(S.minuteur); S = null; } montrer(['accueil', 'bilan', 'aide']); dessinerAccueil(); };
   document.addEventListener('keydown', (e) => {
     if (!S || $('#serie').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (!S.attente && /^[1-4]$/.test(e.key)) { e.preventDefault(); repondre(Number(e.key) - 1); }
+    if (!S.attente && /^[1-4]$/.test(e.key) && !S.qs[S.i].courte) { e.preventDefault(); repondre(Number(e.key) - 1); }
     else if (S.attente && e.key === 'Enter') { e.preventDefault(); $('#suivante').click(); }
   });
 
@@ -232,7 +300,9 @@
       const box = document.createElement('div'); box.className = 'erreurs';
       for (const r of erreurs) {
         const d = document.createElement('div'); d.className = 'erreur';
-        d.append(nouveau('p', 'q', r.q.q), nouveau('p', '', `Ta réponse : ${r.q.choix[r.choisi]}`), nouveau('p', '', `✅ ${r.q.choix[r.q.bonne]}`), nouveau('p', 'muted', r.q.expl));
+        const ta = r.q.courte ? (r.saisie || 'je ne sais pas') : r.q.choix[r.choisi];
+        const bonne = r.q.courte ? r.q.reponse : r.q.choix[r.q.bonne];
+        d.append(nouveau('p', 'q', r.q.q), nouveau('p', '', `Ta réponse : ${ta}`), nouveau('p', '', `✅ ${bonne}`), nouveau('p', 'muted', r.q.expl));
         box.append(d);
       }
       fin.append(box);

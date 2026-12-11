@@ -587,7 +587,43 @@
     throw new Error('famille sans 4 choix distincts : ' + f.id);
   }
 
-  const api = { FAMILLES: F, CHAPITRES, question, outils: { num, fr, piF, poly } };
+  // ---------- réponse courte (option) ----------
+  // Familles dont la réponse est toujours un nombre facile à taper (entier, décimal, fraction a/b) :
+  // en mode « Réponse courte », l'élève tape la réponse ; les autres familles restent en QCM.
+  // test-questions.js vérifie que chaque réponse de ces familles se lit avec valeur().
+  const COURTES = ['auto-coef', 'auto-fractions', 'auto-equation', 'auto-pourcentage', 'sd-discriminant', 'sd-somme', 'der-nombre',
+    'sui-arith', 'sui-geom', 'sui-recurrence', 'sui-somme', 'sui-somme-geom', 'tri-pythagore', 'ps-coordonnees', 'ps-orthogonal',
+    'ps-alkashi', 'geo-distance', 'pro-intersection', 'pro-totales', 'pro-conditionnelle', 'pro-esperance', 'pro-lineaire', 'pro-loi'];
+  for (const f of F) f.courte = COURTES.includes(f.id);
+
+  // Lit un nombre tapé par l'élève : « −3 », « 0,5 », « 0.5 », « 1/2 », « 1 000 », « x = 3/5 ». null si illisible.
+  function valeur(texte) {
+    let s = String(texte).replace(/[\s  ]/g, '').replace(/[−–—‐]/g, '-').replace(/,/g, '.');
+    s = s.replace(/^x=/i, '');
+    const nb = '[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)';
+    if (new RegExp(`^${nb}$`).test(s)) return Number(s);
+    const m = s.match(new RegExp(`^(${nb})/(${nb})$`));
+    if (m && Number(m[2]) !== 0) return Number(m[1]) / Number(m[2]);
+    return null;
+  }
+  const egal = (a, b) => a !== null && b !== null && Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b));
+
+  // Une question à réponse courte de la famille f (f.courte doit être vrai).
+  function questionCourte(f) {
+    for (let essai = 0; essai < 40; essai++) {
+      const g = f.gen(), v = valeur(g.ok);
+      if (v === null) continue;
+      return { famille: f.id, chap: f.chap, q: g.q, courte: true, reponse: g.ok, valeur: v, expl: g.expl };
+    }
+    throw new Error('famille sans réponse numérique : ' + f.id);
+  }
+  // juste : la saisie vaut la réponse (0,5 = 1/2 = 0.5) ; null si la saisie n'est pas un nombre lisible.
+  function verifier(q, saisie) {
+    const v = valeur(saisie);
+    return v === null ? null : egal(v, q.valeur);
+  }
+
+  const api = { FAMILLES: F, CHAPITRES, question, questionCourte, valeur, verifier, outils: { num, fr, piF, poly } };
   global.SenseiQuestions = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
