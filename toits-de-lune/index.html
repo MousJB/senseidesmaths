@@ -698,16 +698,18 @@ const FON={nom:'Fonctions et exponentielle',gens:[
 const CHAPS=[AUTO,DEG,DER,SUI,PROB,FON];
 // Chapitre de chaque modèle de question (clés = ancres des mini-cours du site)
 CHAPS.forEach((t,i)=>t.gens.forEach(g=>{g.chap=['automatismes','second-degre','derivation','suites','probabilites','exponentielle'][i]}));
-// Notion de chaque modèle (identifiants des familles des Séries flash du site, dans l'ordre des gens ; null = pas d'équivalent)
+// Notion de chaque modèle (identifiants des familles des Séries flash du site, dans l'ordre des gens ; null = pas d'équivalent).
+// Les questions de fonctions du chapitre « exponentielle » vont dans les familles d'automatismes des séries (auto-images, auto-affine…).
 const FAMS={
-  automatismes:['auto-pourcentage','auto-coef','auto-coef','auto-puissances','auto-puissances',null,'auto-fractions','auto-fractions',null,'auto-equation','auto-equation',
-    'auto-identites','auto-identites','auto-successives','auto-successives','auto-puissances','auto-successives','auto-identites',null],
-  'second-degre':[null,'sd-discriminant','sd-nombre','sd-racines','sd-racines',null,'sd-racines','sd-sommet','sd-sommet','sd-signe','sd-nombre','sd-discriminant','sd-sommet','sd-signe','sd-nombre'],
+  automatismes:['auto-pourcentage','auto-coef','auto-coef','auto-puissances','auto-puissances','auto-racines','auto-fractions','auto-fractions','auto-developper','auto-equation','auto-equation',
+    'auto-identites','auto-identites','auto-successives','auto-successives','auto-puissances','auto-successives','auto-identites','auto-racines'],
+  'second-degre':['sd-forme','sd-discriminant','sd-nombre','sd-racines','sd-racines','sd-forme','sd-racines','sd-sommet','sd-sommet','sd-signe','sd-nombre','sd-discriminant','sd-sommet','sd-signe','sd-nombre'],
   derivation:['der-usuelles','der-usuelles','der-polynome','der-nombre','der-variations','der-nombre','der-tangente','der-nombre','der-tangente','der-variations','der-extremum',
     'der-usuelles','der-variations','der-extremum','der-regles','der-tangente'],
   suites:['sui-arith','sui-geom','sui-nature','sui-arith','sui-geom','sui-sens','sui-arith','sui-arith','sui-geom','sui-arith','sui-sens','sui-nature','sui-somme','sui-arith','sui-sens','sui-somme-geom'],
-  probabilites:[null,'pro-loi','pro-loi','pro-intersection','pro-conditionnelle',null,'pro-totales','pro-independance','pro-conditionnelle','pro-independance'],
-  exponentielle:[null,null,'exp-proprietes','exp-equation','exp-calcul','exp-proprietes','exp-proprietes','exp-derivee','exp-derivee',null,null,null,'exp-equation',null,'exp-equation',null,'exp-equation']};
+  probabilites:['pro-equiprobabilite','pro-loi','pro-loi','pro-intersection','pro-conditionnelle','pro-reunion','pro-totales','pro-independance','pro-conditionnelle','pro-independance'],
+  exponentielle:['auto-images','auto-images','exp-proprietes','exp-equation','exp-calcul','exp-proprietes','exp-proprietes','exp-derivee','exp-derivee','auto-definition','auto-affine','auto-affine',
+    'exp-equation','auto-monotonie','exp-equation','auto-images','exp-equation']};
 CHAPS.forEach(t=>t.gens.forEach((g,j)=>{g.fam=FAMS[g.chap][j]??null}));
 // Bilan local partagé avec les Séries flash (localStorage « sdm-bilan », même format) : une notion ratée reste à revoir jusqu'à 2 bonnes réponses d'affilée
 function noterBilan(fam,juste){if(!fam)return;try{let b=JSON.parse(localStorage.getItem('sdm-bilan'));if(!b||!b.f)b={f:{},series:[]};

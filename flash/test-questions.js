@@ -43,6 +43,20 @@ for (const [saisie, rep, attendu] of cas) {
 }
 console.log(courtes.length, 'familles à réponse courte,', cas.length, 'cas de saisie vérifiés');
 
+// ---------- familles reliées aux questions de Toits de lune (table FAMS du jeu) ----------
+const NOUVELLES = { 'auto-racines': true, 'auto-developper': false, 'auto-images': true, 'auto-affine': true, 'auto-definition': false,
+  'auto-monotonie': false, 'sd-forme': false, 'pro-equiprobabilite': true, 'pro-reunion': true }; // id : accepte la réponse courte ?
+for (const [id, courte] of Object.entries(NOUVELLES)) {
+  const f = Q.FAMILLES.find((x) => x.id === id);
+  if (!f) { erreurs++; console.log('✗ famille absente :', id); continue; }
+  if (f.courte !== courte) { erreurs++; console.log(`✗ ${id} : réponse courte ${f.courte}, attendu ${courte}`); }
+}
+// pro-reunion : une probabilité reste entre 0 et 1
+for (let i = 0; i < 400; i++) {
+  const q = Q.questionCourte(Q.FAMILLES.find((x) => x.id === 'pro-reunion'));
+  if (!(q.valeur > 0 && q.valeur <= 1)) { erreurs++; console.log('✗ pro-reunion hors de [0 ; 1] :', q.q, q.reponse); break; }
+}
+
 const parChap = {};
 for (const f of Q.FAMILLES) parChap[f.chap] = (parChap[f.chap] || 0) + 1;
 console.log(parChap, Q.FAMILLES.length, 'familles ;', erreurs ? erreurs + ' erreurs' : 'tout est bon');
