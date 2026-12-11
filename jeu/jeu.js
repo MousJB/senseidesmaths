@@ -14,6 +14,29 @@
   ];
   const VIES = 3, TEMPS = { 1: 30, 2: 45 };
 
+  // Bilan local partagé avec les Séries flash (localStorage « sdm-bilan », même format) :
+  // une notion ratée reste à revoir jusqu'à 2 bonnes réponses d'affilée. Familles = flash/questions.js.
+  const FAMILLES = {
+    'derivation/cours': 'der-usuelles', valPoly: 'der-polynome', valRacine: 'der-nombre', valInverse: 'der-nombre', valCarre: 'der-regles',
+    exprInverse: 'der-usuelles', tangente: 'der-tangente', produit: 'der-regles', quotient: 'der-regles', zerosDerivee: 'der-extremum',
+    delta: 'sd-discriminant', nbSolutions: 'sd-nombre', sommet: 'sd-sommet', sommeProduit: 'sd-racines', racines: 'sd-racines',
+    factoriser: 'sd-racines', inequation: 'sd-signe', autreRacine: 'sd-racines',
+    termeArith: 'sui-arith', termeGeo: 'sui-geom', raison: 'sui-arith', recurrence: 'sui-recurrence', variation: 'sui-sens',
+    sommeEntiers: 'sui-somme', sommeGeo: 'sui-somme-geom', explicite: 'sui-nature', sommeArith: 'sui-somme',
+    intersection: 'pro-intersection', intersectionBarre: 'pro-intersection', conditionnelle: 'pro-conditionnelle', esperance: 'pro-esperance',
+    totales: 'pro-totales', union: 'pro-reunion', independance: 'pro-independance',
+  };
+  function noterBilan(q, juste) {
+    const fam = FAMILLES[q.modele] || FAMILLES[q.chap + '/' + q.modele];
+    if (!fam) return;
+    try {
+      let b = JSON.parse(localStorage.getItem('sdm-bilan')); if (!b || !b.f) b = { f: {}, series: [] };
+      const s = b.f[fam] || (b.f[fam] = { ok: 0, ko: 0, revoir: false, suite: 0 });
+      if (juste) { s.ok++; s.suite++; if (s.suite >= 2) s.revoir = false; } else { s.ko++; s.suite = 0; s.revoir = true; }
+      localStorage.setItem('sdm-bilan', JSON.stringify(b));
+    } catch { /* navigation privée */ }
+  }
+
   // hasard à graine : même graine = mêmes questions (défi entre amis)
   function graineDe(txt) { let h = 1779033703; for (const c of txt) h = Math.imul(h ^ c.charCodeAt(0), 3432918353), h = h << 13 | h >>> 19; return h >>> 0; }
   function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -148,6 +171,7 @@
     const boutons = [...$('choix').children];
     boutons.forEach(b => (b.disabled = true));
     P.total++;
+    noterBilan(Q, k === Q.bonne);
     if (k === Q.bonne) {
       boutons[k].classList.add('bon');
       P.serie++; P.justes++; P.meilleure = Math.max(P.meilleure, P.serie);
