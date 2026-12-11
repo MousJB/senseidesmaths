@@ -2,7 +2,9 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
 <title>Ninsū · Sensei des Maths</title>
 <meta name="description" content="Duel de ninjas en maths de Première : 4 réponses, la bonne frappe. Dérivation, second degré, suites, probabilités. Gratuit, sans inscription.">
 <link rel="canonical" href="https://senseidesmaths.com/jeu/">
@@ -20,7 +22,8 @@
 :root{color-scheme:dark;--laque:#d8343c;--lune:#ffe9a8;--case:#221b44;--nuit:#0d0a1e;--nuit2:#221b44;--or:#ffe9a8;--parch:#f3e3c0;--encre:#2a1d10;--vert:#3ecf8e;--rouge:#ff5a4e;--violet:#b48cff;--orange:#ff9a3c;--foudre:#5ad1ff}
 *{box-sizing:border-box}
 *{min-width:0}
-body{margin:0;background:radial-gradient(ellipse at 50% -10%,#2c2160 0,#110d24 60%) fixed;color:#f3ecff;font:17px/1.4 'Atkinson Hyperlegible',system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#2c2160 0,#110d24 60%) fixed;color:#f3ecff;font:17px/1.4 'Atkinson Hyperlegible',system-ui,sans-serif;overflow-x:clip;min-height:100vh;min-height:100dvh;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
 header{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 16px;max-width:600px;margin:0 auto;padding:18px 16px 10px;font-family:Silkscreen,monospace}
 .retour-site{flex-basis:100%;font-size:13px;color:var(--lune)}
 header h1{margin:0;font-size:clamp(24px,6vw,38px);line-height:1.05;color:var(--lune);text-shadow:3px 3px 0 var(--laque)}
@@ -30,40 +33,70 @@ header p{margin:0;font-size:13px;opacity:.75}
 .pied{display:flex;justify-content:space-between;align-items:center;gap:8px 20px;padding:12px 4px;font:12px Silkscreen,monospace;opacity:.85}
 .pied b{color:var(--lune);font-weight:400}
 @media (pointer:coarse){.clavier{display:none}}
-button{font:inherit;cursor:pointer;border:0;color:inherit}
+#jouer{position:sticky;bottom:max(10px,env(safe-area-inset-bottom));z-index:5}
+button{font:inherit;cursor:pointer;border:0;color:inherit;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible{outline:3px solid var(--foudre);outline-offset:2px}
+.ecran img{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none}
 .boitier{max-width:600px;margin:0 auto;padding:0 16px 40px}
-.son{background:var(--case);color:#f3ecff;padding:6px 12px;min-height:34px;font:12px Silkscreen,monospace;border-radius:4px}
+.son{background:var(--case);color:#f3ecff;padding:6px 12px;min-height:44px;font:12px Silkscreen,monospace;border-radius:4px}
 .son{white-space:nowrap}.son::before{content:"Son "}
 [hidden]{display:none!important}
 .gros{display:block;width:100%;padding:16px;border-radius:6px;background:var(--lune);color:#1a1533;font:700 1.2rem Silkscreen,monospace;box-shadow:0 4px 0 #b39a4a;transition:transform .08s}
 .gros:active{transform:translateY(4px);box-shadow:0 1px 0 #b39a4a}
 .second{display:block;width:100%;margin-top:12px;padding:12px;border-radius:6px;background:var(--nuit2);border:2px solid var(--violet);color:#f4f0ff;font:700 1rem Silkscreen,monospace}
-.lien{background:none;color:#bfb4e8;text-decoration:underline;margin:14px auto 0;display:block;font-size:.95rem}
+.lien{background:none;color:#bfb4e8;text-decoration:underline;margin:6px auto 0;padding:12px;display:block;font-size:.95rem}
 /* accueil */
 h2.titre{font:700 2.2rem/1 Silkscreen,monospace;text-align:center;margin:4px 0 4px;color:var(--or);text-shadow:3px 3px 0 var(--laque)}
 .sous{text-align:center;color:#bfb4e8;margin:0}
-.heros{display:block;margin:6px auto 0;height:min(34vh,250px);width:auto;filter:drop-shadow(0 0 18px #5ad1ff55);animation:respire 2.6s ease-in-out infinite}
+.heros{display:block;margin:6px auto 0;height:min(34vh,250px);height:clamp(110px,26dvh,250px);width:auto;filter:drop-shadow(0 0 18px #5ad1ff55);animation:respire 2.6s ease-in-out infinite}
 @keyframes respire{50%{translate:0 -4px}}
 .regle{background:#0d0a1ee6;border:1px solid var(--lune);border-radius:6px;padding:10px 12px;text-align:center;margin:8px 0 12px}
 .regle b{color:var(--or)}
 .chaps{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 14px}
-.chaps button{padding:8px 11px;border-radius:20px;background:var(--nuit2);color:#d8d0f5;border:2px solid #3a2f70;font-size:.9rem}
+.chaps button{min-height:44px;padding:8px 12px;border-radius:20px;background:var(--nuit2);color:#d8d0f5;border:2px solid #3a2f70;font-size:.9rem}
 .chaps button[aria-checked=true]{background:#2a1f55;color:var(--lune);border-color:var(--lune)}
 .record{text-align:center;color:#bfb4e8;margin:12px 0 0;font-size:.95rem}
 .defi{background:#ff5a4e22;border:2px solid var(--rouge);border-radius:6px;padding:10px;text-align:center;margin:8px 0}
-/* combat */
-.hud{display:flex;justify-content:space-between;align-items:center;font:700 .95rem Silkscreen,monospace;padding:0 4px 8px;text-shadow:2px 2px 0 #0006}
-#score::after{content:" pts"}
-.vies{font-size:1rem;letter-spacing:2px;background:#0d0a1e;border-radius:4px;padding:1px 6px}.vies .perdue{filter:grayscale(1);opacity:.25}
-.combo{color:var(--lune);min-width:3.2em;text-align:right;transition:transform .15s}
+/* combat : tout tient dans l'écran du téléphone, réponses sous le pouce */
+body[data-ecran=combat]{overflow:hidden}
+body[data-ecran=combat] header,body[data-ecran=combat] .pied{display:none}
+body[data-ecran=combat] .boitier{display:flex;flex-direction:column;height:100vh;height:100dvh;max-height:920px;max-width:520px;
+  padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+body[data-ecran=combat] .ecran{flex:1;display:flex;flex-direction:column;min-height:0;padding:6px}
+body[data-ecran=combat] .cadre{flex:1;display:flex;flex-direction:column;min-height:0;padding:8px}
+#combat:not([hidden]){flex:1;display:flex;flex-direction:column;min-height:0;overflow-y:auto}
+.hud{display:flex;align-items:center;gap:10px;font:700 .95rem Silkscreen,monospace;padding:0 2px 6px;text-shadow:2px 2px 0 #0006}
+#duel{color:#d8d0f5;font-size:.8rem}
+#score{flex:1;text-align:center}#score::after{content:" pts"}
+.combo{color:var(--lune);min-width:2.6em;text-align:right;transition:transform .15s}
 .combo.pop{transform:scale(1.5)}
-.arene{position:relative;height:clamp(150px,28vh,240px);border-radius:8px;overflow:hidden;background:#1d1640 url(img/fond-dojo.webp) center 40%/cover;box-shadow:inset 0 -40px 40px #110d24cc}
+.pause{min-width:44px;min-height:40px;border-radius:6px;background:#0d0a1e;font-size:1rem;line-height:1}
+/* arène */
+.arene{position:relative;flex:1 1 0;min-height:150px;border-radius:8px;overflow:hidden;container-type:size;background:#1d1640 url(img/fond-dojo.webp) center 40%/cover;box-shadow:inset 0 -40px 40px #110d24cc}
 .arene.secousse{animation:secousse .3s}
 @keyframes secousse{25%{transform:translate(-6px,3px)}50%{transform:translate(5px,-3px)}75%{transform:translate(-3px,2px)}}
-.combattant{position:absolute;bottom:3%;height:76%;transition:translate .12s ease-out}
-.combattant img{height:100%;width:auto;display:block}
-#moi{left:4%}
-#lui{right:4%}#lui img{transform:scaleX(-1)}
+/* barres de vie façon jeu de combat : Raikō à gauche, l'adversaire à droite */
+.barres{position:absolute;top:6px;left:6px;right:6px;display:flex;align-items:flex-start;gap:6px;z-index:2;font:700 .75rem Silkscreen,monospace;text-shadow:1px 1px 0 #000}
+.jauge{flex:1}.jauge.lui{text-align:right}
+.jauge .nom{display:block;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vs{padding-top:12px;color:var(--lune);font-size:.8rem}
+.barre{--n:3;position:relative;height:14px;background:#0d0a1ecc;border:2px solid #000;box-shadow:0 0 0 1px var(--lune);overflow:hidden;border-radius:2px}
+.barre b{position:absolute;inset:0;transform-origin:left;transition:transform .25s ease-out}
+.lui .barre b{transform-origin:right}
+.barre .fantome{background:#fff;transition:transform .5s ease-in .35s}
+.moi .plein{background:linear-gradient(#a8ffd2,#2fbf74 60%,#1d8a52)}
+.lui .plein{background:linear-gradient(#ffb199,#ff5a4e 60%,#b3261e)}
+.barre::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(100% / var(--n) - 2px),#000 0 calc(100% / var(--n)))}
+.moi .barre.bas{animation:alerte .8s steps(2) infinite}
+.moi .barre.bas .plein{background:linear-gradient(#ffd0a0,#ff9a3c 60%,#c25a10)}
+@keyframes alerte{50%{box-shadow:0 0 0 2px var(--rouge)}}
+/* combattants : taille calée sur l'arène (largeur ET hauteur), ombre au sol, respiration */
+.combattant{position:absolute;bottom:5%;transition:translate .12s ease-out}
+.combattant img{display:block;width:40vw;max-width:200px;width:min(42cqw,68cqh);max-width:none;height:auto;animation:respire 2.4s ease-in-out infinite}
+#lui img{animation-delay:-1.2s}
+.combattant::after{content:"";position:absolute;left:18%;right:18%;bottom:-3%;height:7%;border-radius:50%;background:#000a;filter:blur(3px);z-index:-1}
+#moi{left:3%}
+#lui{right:3%}#lui img{transform:scaleX(-1)}
 #moi.eveil img{filter:drop-shadow(0 0 12px var(--foudre)) drop-shadow(0 0 3px #fff)}
 .frappe-d{translate:45% 0}.frappe-g{translate:-45% 0}
 .touche{animation:touche .45s}
@@ -72,31 +105,43 @@ h2.titre{font:700 2.2rem/1 Silkscreen,monospace;text-align:center;margin:4px 0 4
 @keyframes ko{to{opacity:0;transform:translateY(20%) rotate(12deg)}}
 .entre{animation:entre .5s ease-out}
 @keyframes entre{from{opacity:0;transform:translateX(40%)}}
-.adv{position:absolute;top:6px;right:8px;text-align:right;font:700 .8rem Silkscreen,monospace;text-shadow:1px 1px 0 #000;z-index:2}
-.pv{display:flex;gap:3px;justify-content:flex-end;margin-top:3px}
-.pv i{width:14px;height:10px;background:var(--rouge);border:1px solid #000}
-.pv i.vide{background:#ffffff22}
-.duel{position:absolute;top:6px;left:8px;font:700 .8rem Silkscreen,monospace;color:#d8d0f5;text-shadow:1px 1px 0 #000;z-index:2}
-.degat{position:absolute;top:30%;font:700 1.8rem Silkscreen,monospace;color:var(--or);text-shadow:2px 2px 0 #000;animation:monte .8s forwards;pointer-events:none;z-index:3}
+.degat{position:absolute;top:34%;font:700 1.8rem Silkscreen,monospace;color:var(--or);text-shadow:2px 2px 0 #000;animation:monte .8s forwards;pointer-events:none;z-index:3}
 .degat.mal{color:var(--rouge)}
 @keyframes monte{to{transform:translateY(-50px);opacity:0}}
 .annonce{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font:700 1.9rem Silkscreen,monospace;color:var(--or);text-shadow:3px 3px 0 var(--laque);background:#110d2499;animation:annonce 1.2s forwards;z-index:4}
 @keyframes annonce{0%{opacity:0;transform:scale(1.6)}15%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0}}
-.chrono{height:6px;background:#ffffff14;border-radius:3px;overflow:hidden;margin:8px 0}
+.chrono{flex:none;height:8px;background:#ffffff14;border-radius:4px;overflow:hidden;margin:8px 0}
 .chrono i{display:block;height:100%;width:100%;background:var(--or);transform-origin:left}
 .chrono i.urgent{background:var(--rouge)}
-.carte{background:var(--parch);color:var(--encre);border-radius:6px;padding:12px 14px;box-shadow:0 4px 0 #b39a6b;font-size:1.08rem}
+.carte{flex:none;background:var(--parch);color:var(--encre);border-radius:6px;padding:12px 14px;box-shadow:0 4px 0 #b39a6b;font-size:1.08rem}
 .tag{font:700 .7rem Silkscreen,monospace;color:#8a5a2b;display:block;margin-bottom:2px}
 .loi{border-collapse:collapse;margin:8px auto 0}.loi th,.loi td{border:1px solid #8a5a2b;padding:3px 10px;text-align:center}
-.choix{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.choix{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .choix.long{grid-template-columns:1fr}
-.choix button{min-height:52px;padding:9px 8px;border-radius:6px;background:var(--nuit2);border:2px solid #4a3d8f;font-size:1.05rem;box-shadow:0 4px 0 #0a0718;transition:transform .08s}
+.choix button{min-height:56px;padding:9px 8px;border-radius:6px;background:var(--nuit2);border:2px solid #4a3d8f;font-size:1.05rem;box-shadow:0 4px 0 #0a0718;transition:transform .08s}
 .choix button:active{transform:translateY(3px);box-shadow:0 1px 0 #0a0718}
 .choix button.bon{background:#1f6b4a;border-color:var(--vert)}
 .choix button.mauvais{background:#7a2420;border-color:var(--rouge)}
 .choix button:disabled{cursor:default}
-.correction{margin-top:10px;background:var(--nuit2);border:2px solid var(--rouge);border-radius:6px;padding:10px 12px}
-.correction p{margin:0 0 10px}.correction b{color:var(--or)}
+/* correction : feuille qui monte du bas, bouton à portée du pouce */
+.correction{position:fixed;z-index:20;left:50%;bottom:0;width:min(100%,520px);max-height:70dvh;overflow:auto;transform:translateX(-50%);
+  background:var(--nuit2);border:2px solid var(--rouge);border-bottom:0;border-radius:12px 12px 0 0;
+  padding:14px 14px max(14px,env(safe-area-inset-bottom));box-shadow:0 -12px 30px #000c;animation:feuille .25s ease-out}
+@keyframes feuille{from{transform:translate(-50%,100%)}}
+.correction p{margin:0 0 12px}.correction b{color:var(--or)}
+/* pause (bouton ⏸, retour Android, appli quittée) */
+.pause-voile{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:24px;background:#0d0a1ef2}
+.pause-voile>div{width:min(100%,360px);text-align:center}
+.pause-voile h2{font:700 2rem Silkscreen,monospace;color:var(--or);text-shadow:3px 3px 0 var(--laque);margin:0 0 6px}
+.pause-voile p{color:#bfb4e8;margin:0 0 18px}
+/* téléphone couché : arène à gauche, question à droite */
+@media (orientation:landscape) and (max-height:560px){
+  body[data-ecran=combat] .boitier{max-width:980px}
+  #combat:not([hidden]){display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;column-gap:12px}
+  #combat .arene{grid-column:1;grid-row:1/4;min-height:0}
+  #combat .chrono{margin-top:0}
+  .choix{align-content:start}
+}
 /* fin */
 .fin{text-align:center}
 .fin h2{font:700 2rem Silkscreen,monospace;margin:14px 0 0;color:var(--or);text-shadow:3px 3px 0 var(--laque)}
@@ -115,7 +160,7 @@ h2.titre{font:700 2.2rem/1 Silkscreen,monospace;text-align:center;margin:4px 0 4
 </header>
 <main class="boitier">
  <div class="ecran">
-  <div class="hud" aria-live="polite"><span class="vies" id="vies">❤️❤️❤️</span><span id="score">0</span><span class="combo" id="combo"></span></div>
+  <div class="hud" id="hud" hidden><span id="duel"></span><span id="score" aria-live="polite">0</span><span class="combo" id="combo"></span><button class="pause" id="pause" type="button" aria-label="Pause">⏸</button></div>
   <div class="cadre">
 
   <section id="accueil">
@@ -131,15 +176,23 @@ h2.titre{font:700 2.2rem/1 Silkscreen,monospace;text-align:center;margin:4px 0 4
 
   <section id="combat" hidden>
     <div class="arene" id="arene">
-      <div class="duel" id="duel"></div>
-      <div class="adv"><span id="adv-nom"></span><div class="pv" id="pv"></div></div>
+      <div class="barres">
+        <div class="jauge moi"><span class="nom">Raikō</span><div class="barre" id="barre-moi" role="img"><b class="fantome"></b><b class="plein"></b></div></div>
+        <span class="vs">VS</span>
+        <div class="jauge lui"><span class="nom" id="adv-nom"></span><div class="barre" id="barre-lui" role="img"><b class="fantome"></b><b class="plein"></b></div></div>
+      </div>
       <div class="combattant" id="moi"><img src="img/raiko.webp" alt="Ton ninja"></div>
       <div class="combattant" id="lui"><img alt="Ninja adverse"></div>
     </div>
     <div class="chrono"><i id="chrono"></i></div>
     <div class="carte"><span class="tag" id="tag"></span><div id="enonce"></div></div>
     <div class="choix" id="choix"></div>
-    <div class="correction" id="correction" hidden><p id="corr-texte"></p><button class="gros" id="continuer">CONTINUER</button></div>
+    <div class="correction" id="correction" role="dialog" aria-label="Correction" hidden><p id="corr-texte"></p><button class="gros" id="continuer">CONTINUER</button></div>
+    <div class="pause-voile" id="pause-voile" role="dialog" aria-modal="true" aria-labelledby="pause-titre" hidden><div>
+      <h2 id="pause-titre">PAUSE</h2><p>Le chrono est arrêté.</p>
+      <button class="gros" id="reprendre" type="button">REPRENDRE</button>
+      <button class="second" id="abandonner" type="button">Abandonner le combat</button>
+    </div></div>
   </section>
 
   <section id="fin" class="fin" hidden>

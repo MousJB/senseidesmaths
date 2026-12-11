@@ -1,0 +1,16 @@
+{
+  "name": "Ninsū · Duel de ninjas en maths",
+  "short_name": "Ninsū",
+  "description": "Duel de ninjas en maths de Première : 4 réponses, la bonne frappe.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#110d24",
+  "theme_color": "#110d24",
+  "icons": [
+    { "src": "img/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "img/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
