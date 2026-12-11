@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Séries flash : automatismes de Première spé · Sensei des Maths</title>
+<meta name="description" content="5 questions en 2 minutes sur le chapitre de ton choix : second degré, suites, dérivation, exponentielle, trigonométrie, produit scalaire, probabilités. Gratuit, sans inscription, avec un bilan de tes erreurs.">
+<meta name="theme-color" content="#0c0f17">
+<link rel="canonical" href="https://senseidesmaths.com/flash/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Sensei des Maths">
+<meta property="og:url" content="https://senseidesmaths.com/flash/">
+<meta property="og:title" content="Séries flash : 5 questions en 2 minutes">
+<meta property="og:description" content="Les automatismes des 9 chapitres de Première spé, avec correction immédiate et bilan de tes erreurs.">
+<meta property="og:image" content="https://senseidesmaths.com/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<script data-goatcounter="https://senseidesmaths.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<style>
+:root {
+  --night: #0c0f17; --paper: #f5f6f9; --card: #fff; --ink: #141a2b; --muted: #525c74; --line: #dfe3eb;
+  --red: #d4202f; --blue: #2f6be0; --soft-red: #fde9ea; --soft-blue: #e8effd; --ok: #1d6b4f; --soft-ok: #e3f1ea; --gold: #ffd166;
+  --display: "Dela Gothic One", "Arial Black", system-ui, sans-serif;
+  --body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--paper) radial-gradient(#d9dde8 1px, transparent 1px) 0 0/22px 22px; color: var(--ink); font: 17px/1.5 var(--body); }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.15; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+a { color: var(--red); }
+button { font: inherit; color: inherit; cursor: pointer; }
+[hidden] { display: none !important; }
+.top { background: radial-gradient(120% 90% at 85% 10%, #2f6be047, transparent 55%), radial-gradient(90% 80% at 5% 100%, #d4202f42, transparent 60%), var(--night); color: #fff; border-bottom: 4px solid var(--red); }
+.top-in { max-width: 680px; margin: 0 auto; padding: 14px 16px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.top img { width: 36px; height: 36px; border-radius: 50%; }
+.top a { color: #fff; font-weight: 700; text-decoration: none; }
+.top nav { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+.top nav a { font-size: .88rem; border: 1px solid #ffffff40; border-radius: 99px; padding: 4px 12px; font-weight: 400; }
+main { max-width: 680px; margin: 0 auto; padding: 20px 16px 50px; display: flex; flex-direction: column; gap: 18px; }
+.carte { background: var(--card); border: 2px solid var(--ink); border-radius: 16px; padding: 20px 18px; box-shadow: 5px 5px 0 var(--ink); display: flex; flex-direction: column; gap: 14px; }
+.carte.rouge { box-shadow: 5px 5px 0 var(--red); }
+.kicker { align-self: flex-start; font-family: var(--display); font-size: .78rem; color: #fff; background: var(--ink); padding: 4px 12px; }
+h1 { font-size: clamp(1.6rem, 6vw, 2.2rem); }
+h2 { font-size: 1.25rem; }
+.muted { color: var(--muted); font-size: .95rem; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; background: var(--red); color: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 10px 20px; font-weight: 700; text-decoration: none; box-shadow: 3px 3px 0 var(--ink); }
+.btn.bleu { background: var(--blue); }
+.btn.blanc { background: #fff; color: var(--ink); }
+.btn:hover { transform: translate(-1px, -2px); }
+.btn:active { transform: translate(2px, 2px); box-shadow: none; }
+.btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+.rangee { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.lien { background: none; border: 0; padding: 0; color: var(--blue); text-decoration: underline; font-size: .92rem; }
+
+/* choix du chapitre */
+.chaps { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.chap { position: relative; background: #fff; border: 2px solid var(--ink); border-radius: 14px; padding: 12px 10px 10px; text-align: center; font-weight: 700; font-size: .95rem; box-shadow: 3px 3px 0 var(--ink); line-height: 1.25; }
+.chap span { display: block; font-size: 1.7rem; margin-bottom: 4px; }
+.chap small { display: block; font-weight: 400; color: var(--muted); font-size: .8rem; margin-top: 4px; }
+.chap[aria-pressed="true"] { background: var(--soft-blue); box-shadow: 3px 3px 0 var(--blue); border-color: var(--blue); }
+.chap .pastille { position: absolute; top: -8px; right: -6px; background: var(--red); color: #fff; border-radius: 99px; font-size: .75rem; padding: 1px 7px; border: 2px solid var(--ink); }
+.longueurs { display: flex; gap: 10px; flex-wrap: wrap; }
+.longueur { flex: 1; min-width: 140px; background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 10px; font-weight: 700; }
+.longueur small { display: block; font-weight: 400; color: var(--muted); }
+.longueur[aria-pressed="true"] { background: var(--soft-blue); border-color: var(--blue); }
+
+/* bilan */
+.bilan { background: #fff8e1; border: 2px solid var(--ink); border-radius: 16px; padding: 16px 18px; box-shadow: 5px 5px 0 var(--gold); display: flex; flex-direction: column; gap: 10px; }
+.bilan ul { margin: 0; padding-left: 20px; }
+.envoi { background: var(--soft-blue); border-radius: 12px; padding: 12px 14px; font-weight: 700; }
+
+/* série */
+.barre { display: flex; align-items: center; gap: 12px; font-weight: 700; }
+.chrono { flex: 1; height: 12px; background: var(--line); border-radius: 99px; overflow: hidden; border: 2px solid var(--ink); }
+.chrono div { height: 100%; background: var(--blue); transition: width .25s linear; }
+.chrono.urgent div { background: var(--red); }
+.enonce { font-size: 1.25rem; font-weight: 700; line-height: 1.45; }
+.choix { display: grid; gap: 10px; }
+.choix button { text-align: left; background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 12px 14px; font-size: 1.08rem; display: flex; gap: 12px; align-items: baseline; box-shadow: 2px 2px 0 var(--ink); }
+.choix button:hover:not(:disabled) { background: var(--soft-blue); }
+.choix button b { font-family: var(--display); font-weight: 400; font-size: .85rem; color: var(--muted); min-width: 1em; }
+.choix button.bon { background: var(--soft-ok); border-color: var(--ok); box-shadow: 2px 2px 0 var(--ok); }
+.choix button.mauvais { background: var(--soft-red); border-color: var(--red); box-shadow: 2px 2px 0 var(--red); }
+.choix button:disabled { cursor: default; }
+.retour { border-radius: 12px; padding: 12px 14px; }
+.retour.ok { background: var(--soft-ok); }
+.retour.ko { background: var(--soft-red); }
+.retour p + p { margin-top: 6px; }
+sup, sub { font-size: .72em; line-height: 0; }
+
+/* fin */
+.score { font-family: var(--display); font-size: clamp(2.4rem, 12vw, 3.4rem); line-height: 1; }
+.erreurs { display: flex; flex-direction: column; gap: 10px; }
+.erreur { border-left: 5px solid var(--red); background: #fff; border-radius: 8px; padding: 10px 12px; border: 1px solid var(--line); border-left-width: 5px; border-left-color: var(--red); }
+.erreur p + p { margin-top: 4px; }
+.erreur .q { font-weight: 700; }
+footer { background: var(--night); color: #aab2c8; text-align: center; font-size: .92rem; padding: 24px 14px; }
+footer a { margin: 0 8px; color: #fff; display: inline-block; }
+@media (prefers-reduced-motion: reduce) { .btn, .chrono div { transition: none; transform: none !important; } }
+</style>
+</head>
+<body>
+<div class="top"><div class="top-in">
+  <img src="../logo.jpg" alt=""><a href="../">Sensei des Maths</a>
+  <nav><a href="../#jeux">Jeux</a><a href="../cours">Cours</a><a href="../apropos">À propos</a></nav>
+</div></div>
+
+<main>
+  <!-- Accueil -->
+  <section id="accueil" class="carte rouge">
+    <span class="kicker">Séries flash</span>
+    <h1>5 questions, 2 minutes, un chapitre</h1>
+    <p>Pour réactiver tes automatismes juste avant un contrôle. Correction immédiate, et le site retient ce que tu as raté pour te le reproposer.</p>
+    <p id="envoi" class="envoi" hidden></p>
+    <h2>1. Choisis un chapitre</h2>
+    <div class="chaps" id="chaps"></div>
+    <h2>2. Choisis la longueur</h2>
+    <div class="longueurs">
+      <button class="longueur" data-n="5" aria-pressed="true">⚡ 5 questions<small>2 minutes</small></button>
+      <button class="longueur" data-n="10" aria-pressed="false">🔥 10 questions<small>4 minutes</small></button>
+    </div>
+    <div class="rangee">
+      <button class="btn" id="go">C'est parti</button>
+      <button class="lien" id="partager">Copier le lien de cette série (pour un ami ou une classe)</button>
+    </div>
+  </section>
+
+  <section id="bilan" class="bilan" hidden></section>
+
+  <!-- Question -->
+  <section id="serie" class="carte" hidden>
+    <div class="barre"><span id="numero">1/5</span><div class="chrono" id="chrono"><div></div></div><span id="temps">2:00</span></div>
+    <p class="muted" id="sujet"></p>
+    <p class="enonce" id="enonce"></p>
+    <div class="choix" id="choix"></div>
+    <div id="retour" class="retour" hidden></div>
+    <div class="rangee"><button class="btn bleu" id="suivante" hidden>Suivante ⏎</button><button class="lien" id="abandon">Arrêter la série</button></div>
+  </section>
+
+  <!-- Fin -->
+  <section id="fin" class="carte rouge" hidden></section>
+
+  <section class="carte" id="aide">
+    <h2>Comment ça marche</h2>
+    <p>Chaque question est tirée au hasard dans une famille d'exercices (discriminant, terme d'une suite, valeur remarquable du cosinus…), avec de nouveaux nombres à chaque fois. Les mauvaises réponses proposées sont les erreurs classiques.</p>
+    <p>Quand tu rates une famille, elle passe dans « à retravailler ». Elle en sort quand tu la réussis <b>deux fois de suite</b>. Ton bilan reste dans ton navigateur, sur cet appareil : pas de compte, rien n'est envoyé.</p>
+    <p class="muted">Clavier : touches 1 à 4 pour répondre, Entrée pour passer à la suite.</p>
+  </section>
+</main>
+
+<footer>Sensei des Maths<br><a href="../">Accueil</a><a href="../jeu/">Ninsū</a><a href="../toits-de-lune/">Toits de lune</a><a href="../arene/">Arène</a><a href="../cours">Cours</a><a href="../apropos">À propos</a><a href="../mentions-legales.html">Mentions légales</a></footer>
+
+<script src="questions.js"></script>
+<script src="../fin.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
