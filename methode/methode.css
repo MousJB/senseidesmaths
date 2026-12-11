@@ -1,0 +1,168 @@
+/* Les boutons .btn sont en inline-flex : l'attribut hidden doit gagner */
+[hidden]{display:none!important}
+
+/* Articles de méthode : une leçon écrite sur le cahier, des notes dans la marge,
+   et une seule « ardoise » interactive par article. S'ajoute à site.css. */
+
+/* ===== Bandeau : titre, chapô, ninja ===== */
+.bandeau.art{background-size:cover;background-position:center 40%}
+.bandeau.art .bandeau-in{display:grid;gap:0 24px;align-items:end}
+.bandeau.art h1{max-width:18ch;font-size:clamp(1.8rem,1.3rem + 2.4vw,3.1rem)}
+.bandeau.art .chapo{font-size:clamp(1.05rem,1rem + .3vw,1.22rem);color:#e4e8f8;max-width:52ch;margin:0 0 .8em}
+.bandeau.art .lecture{font-size:.92rem;color:#aab3d6;margin:0}
+.bandeau.art .ninja{display:none;height:clamp(96px,11vw,142px);width:auto;image-rendering:pixelated;filter:drop-shadow(0 6px 0 #0006)}
+.fil{font-size:.92rem;margin:0 0 14px;color:#c9d0ea}
+.fil a{color:#fff}
+@media (min-width:700px){
+  .bandeau.art .bandeau-in{grid-template-columns:1fr auto}
+  .bandeau.art .ninja{display:block;grid-column:2;grid-row:1 / span 4}
+}
+@media (prefers-reduced-motion:no-preference){.bandeau.art .ninja{animation:souffle 2.6s ease-in-out infinite}}
+@keyframes souffle{50%{transform:translateY(-3px)}}
+
+/* ===== Le texte de la leçon ===== */
+main.article{font-size:var(--t-0);line-height:1.65}
+main.article>h2{margin-top:1.8em;scroll-margin-top:80px}
+main.article>h2:first-child{margin-top:.4em}
+main.article h3{margin-top:1.4em}
+main.article li{margin-bottom:.45em}
+main.article li::marker{color:var(--marge);font-weight:700}
+
+/* Notes dans la marge : en ligne sur téléphone, dans la marge rouge sur grand écran */
+.marge{display:block;font-style:italic;color:var(--marge);font-size:.95rem;line-height:1.4;margin:0 0 .6em}
+@media (min-width:880px){
+  .marge{float:left;clear:left;width:calc(var(--col-marge) - 14px);margin:.25em 0 0 calc(-1 * var(--col-marge) - 22px);text-align:end}
+}
+
+/* Encadré « À retenir » : la règle que le prof fait encadrer */
+.retenir{margin:28px 0;padding:18px 20px 8px;background:#fff;border:2px solid var(--encre);border-radius:4px;box-shadow:6px 6px 0 var(--lanterne);max-width:68ch}
+.retenir h3{margin:0 0 .5em;font-size:1.1rem}
+.retenir ul{padding-inline-start:1.2em}
+
+/* Rature et correction au stylo rouge */
+.rature{display:block;font-size:var(--t-1);font-family:"Dela Gothic One",sans-serif;color:var(--brume);text-decoration:line-through;text-decoration-color:var(--marge);text-decoration-thickness:3px;margin:0}
+.correction{display:block;font-style:italic;color:var(--marge);font-size:1.12rem;font-weight:700;margin:.15em 0 .6em}
+
+/* Croquis : figures dessinées sur le cahier */
+.croquis{margin:24px 0;text-align:start}
+.croquis svg{width:100%;max-width:640px;height:auto;display:block}
+.croquis figcaption{font-size:.9rem;color:var(--brume);margin-top:6px;max-width:60ch}
+.croquis text{font-family:"Atkinson Hyperlegible",sans-serif}
+
+/* Étapes d'une routine (vraie séquence) */
+.etapes{list-style:none;padding:0;margin:18px 0;counter-reset:e;max-width:68ch}
+.etapes li{counter-increment:e;position:relative;padding:4px 0 10px 52px;min-height:40px}
+.etapes li::before{content:counter(e);position:absolute;left:0;top:0;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
+  background:var(--encre);color:#fff;font:400 1rem "Dela Gothic One",sans-serif}
+.etapes li b{display:block}
+
+/* ===== L'ardoise : le moment interactif de l'article ===== */
+.ardoise{position:relative;margin:30px 0;background:var(--nuit);color:#fff;border-radius:18px;padding:clamp(18px,3vw,28px);
+  box-shadow:0 30px 60px -36px #1b1745;max-width:680px;scroll-margin-top:80px}
+.ardoise h2,.ardoise h3{color:#fff;margin-top:0}
+.ardoise h2{font-size:clamp(1.3rem,1.1rem + 1vw,1.7rem)}
+.ardoise p{color:#d3d8f0}
+.ardoise a{color:var(--lanterne)}
+.ardoise label{font-weight:700}
+.ardoise input[type=date]{font:inherit;min-height:48px;padding:8px 12px;border-radius:10px;border:2px solid #ffb23f66;background:#ffffff10;color:#fff;color-scheme:dark}
+.ardoise .btn{margin:10px 10px 0 0}
+.ardoise .btn.calme{color:#fff;box-shadow:inset 0 0 0 2px #fff}
+.ardoise .btn.calme:hover{background:#fff;color:var(--nuit)}
+.ardoise .sortie{margin-top:16px}
+.ardoise .discret{font-size:.92rem;color:#aab3d6}
+
+/* Choix (cases à cocher, réponses) en style lanterne */
+.choix{display:grid;gap:10px;margin:14px 0}
+.choix label,.choix button{display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 14px;border-radius:12px;border:2px solid #ffb23f55;
+  background:linear-gradient(#ffb23f1c,#ffb23f06);color:#fff;font:inherit;font-weight:400;text-align:start;cursor:pointer;transition:background .15s,border-color .15s}
+.choix label:hover,.choix button:hover{border-color:var(--lanterne)}
+.choix input{width:22px;height:22px;accent-color:var(--lanterne);flex:none}
+.choix label:has(input:checked){background:#ffb23f33;border-color:var(--lanterne)}
+.choix button.ok{background:var(--juste);border-color:#7ff0c3}
+.choix button.ko{background:#4a1520;border-color:var(--marge);color:#ffb3bf}
+.choix button:disabled{cursor:default}
+@media (min-width:600px){.choix.deux{grid-template-columns:1fr 1fr}}
+
+/* Planning (article Réviser) */
+.planning{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.planning li{display:grid;gap:2px 14px;padding:10px 14px;border-radius:12px;background:#ffffff0d;border-inline-start:4px solid var(--lanterne)}
+.planning li.jour-j{border-color:var(--marge);background:#e8364f22}
+.planning b{color:var(--lanterne)}
+@media (min-width:560px){.planning li{grid-template-columns:11em 1fr}}
+.planning li.jour-j b{color:#ffb3bf}
+
+/* Flashcards (article Mémoriser) */
+.boites{display:flex;gap:8px;margin:6px 0 14px;flex-wrap:wrap}
+.boites span{flex:1 1 0;min-width:70px;text-align:center;padding:8px 6px;border-radius:10px;background:#ffffff10;font-size:.88rem;color:#c9d0ea}
+.boites b{display:block;font:400 1.4rem "Dela Gothic One",sans-serif;color:#fff}
+.boites span.ici{outline:2px solid var(--lanterne)}
+.carte-flash{perspective:1000px;margin:0 auto 12px;max-width:460px;cursor:pointer}
+.carte-flash .tourne{position:relative;height:190px;transform-style:preserve-3d;transition:transform .5s}
+.carte-flash.retournee .tourne{transform:rotateY(180deg)}
+.carte-flash .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;display:grid;place-items:center;text-align:center;padding:18px;
+  background:var(--papier) repeating-linear-gradient(to bottom,transparent 0 23px,var(--seyes) 23px 24px);color:var(--encre)}
+.carte-flash .face small{position:absolute;top:10px;left:14px;font-size:.8rem;color:var(--brume);font-style:italic}
+.carte-flash .face .contenu{font:400 clamp(1.15rem,1rem + .8vw,1.5rem) "Dela Gothic One",sans-serif;line-height:1.35}
+.carte-flash .verso{transform:rotateY(180deg);background:#fff;box-shadow:inset 0 0 0 3px var(--lanterne)}
+.carte-flash .verso .contenu{color:var(--indigo)}
+@media (prefers-reduced-motion:reduce){.carte-flash .tourne{transition:none}}
+
+/* Fiche recto/verso (article Fiches) */
+.fiche{perspective:1200px;max-width:560px;margin:24px 0 14px;cursor:pointer}
+.fiche .tourne{display:grid;transform-style:preserve-3d;transition:transform .6s}
+.fiche.retournee .tourne{transform:rotateY(180deg)}
+.fiche .face{grid-area:1/1;backface-visibility:hidden;background:#fffdf4;border-radius:6px;padding:18px 20px 18px 54px;position:relative;
+  box-shadow:0 18px 36px -24px #1b1745,inset 0 0 0 1px #e8dfc0;
+  background-image:linear-gradient(90deg,transparent 40px,#e8364f99 40px 42px,transparent 42px),repeating-linear-gradient(to bottom,transparent 0 27px,#bcd0f0 27px 28px);
+  background-position:0 0,0 44px;line-height:28px;padding-bottom:34px;color:var(--encre)}
+.fiche .face h4{font:400 1.15rem "Dela Gothic One",sans-serif;margin:0 0 6px;line-height:28px}
+.fiche .face ul{margin:0;padding-inline-start:1.1em}
+.fiche .face li{margin:0}
+.fiche .face .piege-f{color:var(--marge);font-weight:700}
+.fiche .face .coin{position:absolute;right:14px;bottom:8px;line-height:1.2;font-size:.82rem;color:var(--brume);font-style:italic}
+.fiche .verso{transform:rotateY(180deg)}
+.fiche-aide{font-size:.95rem;color:var(--brume)}
+.fiche-aide .btn{margin-inline-start:8px}
+@media (prefers-reduced-motion:reduce){.fiche .tourne{transition:none}}
+
+/* Page de carnet d'erreurs (article Erreurs) */
+.carnet{max-width:680px;margin:24px 0;background:#fffdf4;border-radius:6px;box-shadow:0 18px 36px -24px #1b1745,inset 0 0 0 1px #e8dfc0;overflow-x:auto}
+.carnet table{min-width:520px;text-align:start;border:0}
+.carnet th,.carnet td{border:0;border-bottom:1px solid #bcd0f0;padding:10px 12px;vertical-align:top;text-align:start}
+.carnet th{background:transparent;font:400 .95rem "Dela Gothic One",sans-serif;color:var(--encre)}
+.carnet td:first-child{color:var(--marge);font-style:italic}
+.carnet td+td{border-inline-start:1px solid #e8364f55}
+
+/* Respiration (article Stress) */
+.souffle{display:grid;justify-items:center;gap:12px;padding:10px 0}
+.lanterne-r{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;text-align:center;
+  background:radial-gradient(circle at 50% 45%,#ffe2a6,var(--lanterne) 45%,#e07a1f);color:var(--nuit);font:400 1.05rem "Dela Gothic One",sans-serif;
+  box-shadow:0 0 50px 10px #ffb23f55;transform:scale(.62);transition:transform 5s ease-in-out}
+.lanterne-r.gonfle{transform:scale(1)}
+.souffle .compte{font-size:.95rem;color:#c9d0ea;min-height:1.5em}
+
+/* Fin d'article */
+.suite{margin-top:42px;padding-top:20px;border-top:2px dashed var(--seyes)}
+.suite h2{font-size:var(--t-1)}
+.suite ul{list-style:none;padding:0;display:grid;gap:10px;max-width:68ch}
+.suite li a{display:block;padding:12px 16px;background:#fff;border-radius:12px;text-decoration:none;font-weight:700;box-shadow:inset 0 0 0 1px var(--seyes)}
+.suite li a:hover{box-shadow:inset 0 0 0 2px var(--encre)}
+.suite li a span{display:block;font-weight:400;color:var(--brume);font-size:.93rem}
+
+/* ===== Étagère des articles (page articles.html) ===== */
+.etagere{list-style:none;padding:0;margin:18px 0 8px;display:grid;gap:14px}
+@media (min-width:700px){.etagere{grid-template-columns:1fr 1fr}}
+.etagere a{display:grid;grid-template-rows:auto 1fr auto;height:100%;padding:18px 18px 14px;border-radius:6px;text-decoration:none;color:var(--encre);
+  background:#fffdf4;box-shadow:0 14px 28px -22px #1b1745,inset 0 0 0 1px #e8dfc0;
+  background-image:linear-gradient(90deg,transparent 0 10px,#e8364f88 10px 12px,transparent 12px);transition:transform .15s}
+.etagere a:hover{transform:translateY(-3px) rotate(-.4deg)}
+.etagere h3{font-size:1.12rem;margin:0 0 .35em}
+.etagere p{margin:0 0 .5em;color:var(--brume);font-size:.95rem}
+.etagere small{color:var(--marge);font-style:italic}
+.etagere li.large{grid-column:1 / -1}
+@media (min-width:700px){.etagere li.large a{background-color:var(--nuit);color:#fff;background-image:linear-gradient(90deg,transparent 0 10px,var(--lanterne) 10px 12px,transparent 12px);box-shadow:0 18px 36px -24px #1b1745}
+  .etagere li.large p{color:#c9d0ea}.etagere li.large small{color:var(--lanterne)}}
+
+/* Les 5 erreurs : le titre barré est le moment fort de la page */
+main.article>h2.rature{font-size:clamp(1.35rem,1.05rem + 1.3vw,1.95rem);margin-top:1.5em;margin-bottom:.1em}
+main.texte .etagere li,main.texte .suite li,main.texte .planning li{max-width:none}

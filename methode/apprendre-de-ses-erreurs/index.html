@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apprendre de ses erreurs pour progresser · Sensei des Maths</title><meta name="description" content="Une erreur corrigée en rouge puis oubliée revient au contrôle suivant. Les quatre familles d&#x27;erreurs, le carnet d&#x27;erreurs, et la routine à suivre après chaque copie rendue.">
+<link rel="canonical" href="https://senseidesmaths.com/methode/apprendre-de-ses-erreurs/">
+<meta property="og:type" content="article"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="Apprendre de ses erreurs pour progresser"><meta property="og:description" content="Une erreur corrigée en rouge puis oubliée revient au contrôle suivant. Les quatre familles d&#x27;erreurs, le carnet d&#x27;erreurs, et la routine à suivre après chaque copie rendue.">
+<meta property="og:url" content="https://senseidesmaths.com/methode/apprendre-de-ses-erreurs/"><meta property="og:image" content="https://senseidesmaths.com/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1b1745"><link rel="icon" href="../../logo.jpg">
+<script data-goatcounter="https://senseidesmaths.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css"><link rel="stylesheet" href="../methode.css">
+</head><body>
+<header class="tete"><div class="tete-in"><a class="logo" href="../../"><img src="../../logo.jpg" alt="" width="36" height="36">Sensei des Maths</a><nav class="nav" aria-label="Principal"><a href="../../#jeux">Jeux</a><a href="../../flash/">Séries flash</a><a href="../../cours">Cours</a><a href="../../exercices">Exercices</a><a href="../../groupes">Groupes</a><a href="../../apropos">À propos</a></nav><details class="menu-tel"><summary>Menu</summary><nav aria-label="Principal"><a href="../../#jeux">Jeux</a><a href="../../flash/">Séries flash</a><a href="../../cours">Cours</a><a href="../../exercices">Exercices</a><a href="../../articles">Articles</a><a href="../../test">Test éclair</a><a href="../../groupes">Groupes</a><a href="../../apropos">À propos</a></nav></details></div></header>
+<section class="bandeau art" style="background-image:linear-gradient(to bottom,#1b1745d9,#1b1745f5 75%),url(../../img/pano/arene.webp)"><div class="bandeau-in">
+<p class="fil"><a href="../../articles">Articles</a> / Méthode</p>
+<h1>Apprendre de ses erreurs pour progresser</h1>
+<p class="chapo">Une erreur corrigée en rouge puis oubliée revient au contrôle suivant. Une erreur comprise et notée ne revient presque jamais.</p>
+<p class="lecture">Lecture : 6 min</p>
+<img class="ninja" src="../../img/ninjas/yoru.png" alt="" width="124" height="148">
+</div></section>
+<main class="texte article">
+<h2>Se tromper fait partie de l'apprentissage</h2>
+<span class="marge">Chercher, se tromper, être corrigé : c'est l'ordre qui fait retenir.</span>
+<p>Quand tu cherches un exercice avant de voir la solution, même si tu te trompes, tu retiens mieux la bonne méthode ensuite. Ton cerveau a préparé la place où ranger la correction. C'est pour ça que regarder le corrigé tout de suite fait perdre l'essentiel de l'exercice.</p>
+<p>Mais une erreur n'aide que si tu la regardes vraiment. Une copie rangée dans le classeur sans être relue, c'est une erreur gâchée.</p>
+
+<h2>Les quatre familles d'erreurs</h2>
+<p>Pour corriger une erreur, il faut d'abord savoir de quel genre elle est, parce que le remède n'est pas le même :</p>
+<ul>
+<li><b>Une erreur de cours :</b> la formule, la définition ou la propriété était fausse ou oubliée. Remède : la fiche et les flashcards.</li>
+<li><b>Une erreur de calcul :</b> la méthode était bonne, le calcul a déraillé. Remède : de l'entraînement régulier et des vérifications.</li>
+<li><b>Une erreur de méthode :</b> tu n'as pas reconnu ce qu'il fallait faire. Remède : les exercices types et leur signal.</li>
+<li><b>Une erreur de lecture :</b> tu as répondu à une autre question que celle posée. Remède : relire la question avant de conclure.</li>
+</ul>
+
+<section class="ardoise" id="tri" aria-labelledby="tri-t">
+<h2 id="tri-t">À toi de classer</h2>
+<p id="tri-n" class="discret"></p>
+<p id="tri-q" style="font-size:1.15rem;color:#fff"></p>
+<div class="choix deux" id="tri-choix">
+<button type="button" data-f="cours">Erreur de cours</button>
+<button type="button" data-f="calcul">Erreur de calcul</button>
+<button type="button" data-f="methode">Erreur de méthode</button>
+<button type="button" data-f="lecture">Erreur de lecture</button>
+</div>
+<div class="sortie" aria-live="polite" id="tri-sortie"></div>
+<button class="btn" type="button" id="tri-suivant" hidden>Erreur suivante</button>
+</section>
+
+<h2>Le carnet d'erreurs</h2>
+<p>Un petit cahier, ou les dernières pages de ton cahier de maths. Pour chaque erreur, trois colonnes :</p>
+<div class="carnet">
+<table>
+<thead><tr><th scope="col">L'erreur</th><th scope="col">Pourquoi</th><th scope="col">Ce que je retiens</th></tr></thead>
+<tbody>
+<tr><td>(x³)′ = 3x³</td><td>J'ai multiplié par 3 sans baisser l'exposant.</td><td>(xⁿ)′ = n xⁿ⁻¹ : l'exposant descend devant, et il diminue de 1.</td></tr>
+<tr><td>−(x − 4) = −x − 4</td><td>J'ai changé un seul signe.</td><td>Un moins devant une parenthèse change tous les signes : −x + 4.</td></tr>
+<tr><td>Variations « vues » avec f(0), f(1), f(2)</td><td>Je n'ai pas reconnu la question.</td><td>« Sens de variation » : je dérive, puis j'étudie le signe de f′.</td></tr>
+</tbody>
+</table>
+</div>
+<p>La colonne « Ce que je retiens » est la plus importante. Écris-la comme une règle que tu pourrais relire la veille d'un contrôle, sans avoir besoin du reste.</p>
+
+<h2>La routine après chaque copie rendue</h2>
+<ol class="etapes">
+<li><b>Le jour même</b>Refais les exercices ratés sans regarder la correction du prof.</li>
+<li><b>Compare</b>Avec la correction, trouve l'endroit exact où ça a déraillé, et la famille de l'erreur.</li>
+<li><b>Note</b>Ajoute la ligne dans ton carnet d'erreurs.</li>
+<li><b>Une semaine après</b>Refais les mêmes exercices, cette fois du premier coup.</li>
+</ol>
+<p>Avant chaque contrôle, relis ton carnet en cachant la dernière colonne : es-tu capable de dire ce que tu retiens ?</p>
+<p>Les <a href="../../flash/">séries flash</a> font ce travail pour toi sur les automatismes : les questions ratées reviennent dans « Retravailler mes erreurs » jusqu'à ce que tu les réussisses deux fois de suite.</p>
+
+<h2>Changer la phrase qu'on se dit</h2>
+<span class="marge">« Pas encore » au lieu de « jamais ».</span>
+<p>« Je suis nul en maths » ne donne aucune piste. « Je me trompe dans les signes quand il y a des parenthèses » en donne une, précise, qui se travaille en une semaine. Décrire l'erreur plutôt que se juger, c'est déjà commencer à la corriger.</p>
+
+<div class="retenir">
+<h3>À retenir</h3>
+<ul>
+<li>Cherche avant de regarder la correction, même si tu te trompes.</li>
+<li>Trouve la famille de l'erreur : cours, calcul, méthode ou lecture.</li>
+<li>Note ce que tu retiens, et refais l'exercice une semaine plus tard.</li>
+</ul>
+</div>
+
+<section class="suite">
+<h2>À lire ensuite</h2>
+<ul>
+<li><a href="../ameliorer-ses-notes/">Comment améliorer ses notes en maths ?<span>Trouve où partent tes points avec le diagnostic en 1 minute.</span></a></li>
+<li><a href="../fiches-de-revision/">Comment créer des fiches de révision efficaces ?<span>La règle du recto-verso, et une fiche modèle à retourner.</span></a></li>
+</ul>
+<p><a class="btn" href="../../flash/">Retravailler mes erreurs</a></p>
+</section>
+</main>
+<footer class="pied"><div class="pied-in"><div><h3>Jouer</h3><a href="../../jeu/">Ninsū</a><a href="../../toits-de-lune/">Toits de lune</a><a href="../../arene/">Arène des lanternes</a><a href="../../echo/">L'Écho des Inconnues</a></div><div><h3>Réviser</h3><a href="../../flash/">Séries flash</a><a href="../../cours">Cours</a><a href="../../exercices">Exercices</a><a href="../../test">Test éclair</a></div><div><h3>Le site</h3><a href="../../groupes">Groupes</a><a href="../../articles">Articles</a><a href="../../apropos">À propos</a><a href="../../mentions-legales.html">Mentions légales</a></div></div></footer><script>
+(function(){
+  var noms={cours:"une erreur de cours",calcul:"une erreur de calcul",methode:"une erreur de méthode",lecture:"une erreur de lecture"};
+  var erreurs=[
+    ["Pour f(x) = x³, un élève écrit f′(x) = 3x³.","cours","La formule (xⁿ)′ = n xⁿ⁻¹ n'est pas sue. Dans le carnet : « l'exposant descend devant et diminue de 1 »."],
+    ["Un élève simplifie −(x − 4) en −x − 4.","calcul","La règle est connue, mais le calcul a déraillé. Dans le carnet : « un moins devant une parenthèse change tous les signes »."],
+    ["On demande le sens de variation de f. Un élève calcule f(0), f(1) et f(2), puis conclut.","methode","Il n'a pas reconnu la question. Dans le carnet : « sens de variation : je dérive, puis j'étudie le signe de f′ »."],
+    ["On demande la valeur exacte de √2 × √3. Un élève répond 2,45.","lecture","Le calcul est juste, mais « valeur exacte » voulait dire √6. Dans le carnet : « valeur exacte : pas de nombre à virgule arrondi »."],
+    ["Une suite géométrique a pour premier terme u₀ = 5 et pour raison 2. Un élève écrit u₁₀ = 5 + 10 × 2.","cours","C'est la formule d'une suite arithmétique. Dans le carnet : « géométrique : on multiplie, uₙ = u₀ × qⁿ »."],
+    ["On demande P(A ∩ B). Un élève répond avec la probabilité de B sachant A.","lecture","Il a répondu à une autre question. Dans le carnet : « ∩ veut dire A et B ; “sachant” est une autre probabilité »."]
+  ];
+  var i=0,bons=0,q=document.getElementById("tri-q"),n=document.getElementById("tri-n"),s=document.getElementById("tri-sortie"),
+      suiv=document.getElementById("tri-suivant"),btns=[].slice.call(document.querySelectorAll("#tri-choix button"));
+  function montrer(){
+    var e=erreurs[i];n.textContent="Erreur "+(i+1)+" sur "+erreurs.length;q.textContent=e[0];s.innerHTML="";suiv.hidden=true;
+    btns.forEach(function(b){b.disabled=false;b.className=""});
+  }
+  btns.forEach(function(b){b.onclick=function(){
+    var e=erreurs[i],ok=b.dataset.f===e[1];if(ok)bons++;
+    btns.forEach(function(x){x.disabled=true;if(x.dataset.f===e[1])x.className="ok"});
+    if(!ok)b.className="ko";
+    s.innerHTML="<p><b style=\"color:var(--lanterne)\">"+(ok?"Oui, ":"Non : c'est ")+noms[e[1]]+".</b> "+e[2]+"</p>";
+    if(i<erreurs.length-1){suiv.hidden=false;suiv.textContent="Erreur suivante";suiv.focus()}
+    else{s.innerHTML+="<p>Tu as bien classé "+bons+" erreur"+(bons>1?"s":"")+" sur "+erreurs.length+". Fais pareil avec ta prochaine copie.</p>";suiv.hidden=false;suiv.textContent="Recommencer";suiv.focus()}
+  }});
+  suiv.onclick=function(){if(i<erreurs.length-1)i++;else{i=0;bons=0}montrer();q.focus&&btns[0].focus()};
+  montrer();
+})();
+</script></body></html>
