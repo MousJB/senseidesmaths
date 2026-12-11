@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Test éclair : es-tu prêt pour l'épreuve anticipée de maths ? · Sensei des Maths</title>
 <meta name="description" content="8 questions sans calculatrice, 5 minutes, corrigé immédiat. Teste tes automatismes avant l'épreuve anticipée de maths de première (juin 2027).">
-<meta name="theme-color" content="#0c0f17">
+<meta name="theme-color" content="#1b1745">
 <link rel="canonical" href="https://senseidesmaths.com/test">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
@@ -18,13 +18,13 @@
 <link rel="icon" href="logo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <script data-goatcounter="https://senseidesmaths.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <style>
 /* Same palette as index.html. Body text in a font with an unslashed zero: this page is all numbers. */
 :root {
-  --night: #0c0f17; --paper: #f5f6f9; --card: #ffffff; --ink: #141a2b; --muted: #525c74; --line: #dfe3eb;
-  --red: #d4202f; --blue: #2f6be0; --soft-red: #fde9ea; --soft-blue: #e8effd; --ok: #1d6b4f; --soft-ok: #e3f1ea; --hl: #fff3b0;
+  --night: #1b1745; --paper: #f6f8fd; --card: #ffffff; --ink: #1b2140; --muted: #5c6688; --line: #c9d5f2;
+  --red: #e8364f; --blue: #4b3fb8; --soft-red: #fdecef; --soft-blue: #eeedfb; --ok: #1d6b4f; --soft-ok: #e3f1ea; --hl: #fff3b0;
   --display: "Dela Gothic One", "Arial Black", system-ui, sans-serif;
   --body: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
@@ -39,14 +39,14 @@ a { color: var(--red); }
 .top img { width: 36px; height: 36px; border-radius: 50%; }
 .top a { color: #d9dcea; font-weight: 700; font-size: .82rem; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; }
 main { max-width: 640px; margin: 0 auto; padding: 24px 18px 60px; }
-.card { background: var(--card); border: 2px solid var(--ink); border-radius: 16px; padding: 22px 20px; box-shadow: 6px 6px 0 var(--red); display: flex; flex-direction: column; gap: 16px; }
+.card { background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 22px 20px; box-shadow: 6px 6px 0 var(--red); display: flex; flex-direction: column; gap: 16px; }
 .kicker { align-self: flex-start; font-family: var(--display); font-size: .78rem; color: #fff; background: var(--ink); padding: 4px 12px; }
 h1 { font-size: clamp(1.5rem, 6vw, 2.1rem); }
 .facts { display: flex; flex-wrap: wrap; gap: 8px; }
 .facts span { background: var(--soft-blue); border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: .92rem; }
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 22px; border-radius: 10px; font: inherit; font-weight: 700; text-decoration: none; border: 0; cursor: pointer; text-align: center; }
 .btn.primary { background: var(--red); color: #fff; box-shadow: 4px 4px 0 #000; }
-.btn.ghost { background: transparent; color: var(--ink); border: 2px solid var(--ink); }
+.btn.ghost { background: transparent; color: var(--ink); border: 2px solid var(--line); }
 .btn:disabled { opacity: .45; cursor: default; }
 .btn:focus-visible, .opt:focus-within { outline: 3px solid #ffd166; outline-offset: 3px; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -71,10 +71,16 @@ fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 10px; }
 .dom.ok { background: var(--soft-ok); } .dom.mid { background: var(--hl); } .dom.ko { background: var(--soft-red); }
 .small { font-size: .9rem; color: var(--muted); }
 [hidden] { display: none !important; }
+/* Cahier de nuit */
+html { background: var(--night); }
+body { background: var(--paper) repeating-linear-gradient(to bottom, transparent 0 31px, #c9d5f2 31px 32px); }
+.btn { border: 0; } .btn.primary { box-shadow: 0 4px 0 #a3192d; }
+.kicker { background: var(--night); border-radius: 4px; }
 </style>
-</head>
+<link rel="stylesheet" href="entete.css"></head>
 <body>
-<header class="top"><div class="top-in"><img src="logo.jpg" alt="" width="36" height="36"><a href="/">Sensei des Maths</a></div></header>
+<header class="tete"><div class="tete-in"><a class="logo" href="./"><img src="logo.jpg" alt="" width="36" height="36">Sensei des Maths</a><nav class="nav" aria-label="Principal"><a href="./#jeux">Jeux</a><a href="flash/">Séries flash</a><a href="cours">Cours</a><a href="exercices">Exercices</a><a href="groupes">Groupes</a><a href="apropos">À propos</a></nav><details class="menu-tel"><summary>Menu</summary><nav aria-label="Principal"><a href="./#jeux">Jeux</a><a href="flash/">Séries flash</a><a href="cours">Cours</a><a href="exercices">Exercices</a><a href="articles">Articles</a><a href="test" aria-current="page">Test éclair</a><a href="groupes">Groupes</a><a href="apropos">À propos</a></nav></details></div></header>
+
 
 <main>
   <!-- Intro -->
@@ -213,5 +219,6 @@ $("share").onclick = async () => {
   else { window.open("https://wa.me/?text=" + encodeURIComponent(text + " " + url), "_blank", "noopener"); }
 };
 </script>
+<footer class="pied"><div class="pied-in"><div><h3>Jouer</h3><a href="jeu/">Ninsū</a><a href="toits-de-lune/">Toits de lune</a><a href="arene/">Arène des lanternes</a></div><div><h3>Réviser</h3><a href="flash/">Séries flash</a><a href="cours">Cours</a><a href="exercices">Exercices</a><a href="test">Test éclair</a></div><div><h3>Le site</h3><a href="groupes">Groupes</a><a href="articles">Articles</a><a href="apropos">À propos</a><a href="mentions-legales.html">Mentions légales</a></div></div></footer>
 </body>
 </html>
