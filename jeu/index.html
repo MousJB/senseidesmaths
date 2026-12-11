@@ -1,72 +1,165 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ninsū · Sensei des Maths</title>
-  <script data-goatcounter="https://senseidesmaths.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ninsū · Sensei des Maths</title>
+<meta name="description" content="Duel de ninjas en maths de Première : 4 réponses, la bonne frappe. Dérivation, second degré, suites, probabilités. Gratuit, sans inscription.">
+<link rel="canonical" href="https://senseidesmaths.com/jeu/">
+<meta property="og:type" content="website"><meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Ninsū · Duel de ninjas en maths">
+<meta property="og:description" content="4 réponses, la bonne frappe. Bats les 4 ninjas du dojo… et mon score.">
+<meta property="og:url" content="https://senseidesmaths.com/jeu/"><meta property="og:image" content="https://senseidesmaths.com/img/ninsu.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#110d24"><link rel="icon" href="../logo.jpg">
+<script data-goatcounter="https://senseidesmaths.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--laque:#d8343c;--lune:#ffe9a8;--case:#221b44;--nuit:#0d0a1e;--nuit2:#221b44;--or:#ffe9a8;--parch:#f3e3c0;--encre:#2a1d10;--vert:#3ecf8e;--rouge:#ff5a4e;--violet:#b48cff;--orange:#ff9a3c;--foudre:#5ad1ff}
+*{box-sizing:border-box}
+*{min-width:0}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#2c2160 0,#110d24 60%) fixed;color:#f3ecff;font:17px/1.4 'Atkinson Hyperlegible',system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+header{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 16px;max-width:600px;margin:0 auto;padding:18px 16px 10px;font-family:Silkscreen,monospace}
+.retour-site{flex-basis:100%;font-size:13px;color:var(--lune)}
+header h1{margin:0;font-size:clamp(24px,6vw,38px);line-height:1.05;color:var(--lune);text-shadow:3px 3px 0 var(--laque)}
+header p{margin:0;font-size:13px;opacity:.75}
+.ecran{background:var(--laque);padding:10px;border-radius:6px;box-shadow:0 0 0 4px #7a1820,0 18px 40px #0009}
+.cadre{border-radius:2px;padding:12px;background:linear-gradient(#0d0a1e 0 60%,#1d1640)}
+.pied{display:flex;justify-content:space-between;align-items:center;gap:8px 20px;padding:12px 4px;font:12px Silkscreen,monospace;opacity:.85}
+.pied b{color:var(--lune);font-weight:400}
+@media (pointer:coarse){.clavier{display:none}}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+.boitier{max-width:600px;margin:0 auto;padding:0 16px 40px}
+.son{background:var(--case);color:#f3ecff;padding:6px 12px;min-height:34px;font:12px Silkscreen,monospace;border-radius:4px}
+.son{white-space:nowrap}.son::before{content:"Son "}
+[hidden]{display:none!important}
+.gros{display:block;width:100%;padding:16px;border-radius:6px;background:var(--lune);color:#1a1533;font:700 1.2rem Silkscreen,monospace;box-shadow:0 4px 0 #b39a4a;transition:transform .08s}
+.gros:active{transform:translateY(4px);box-shadow:0 1px 0 #b39a4a}
+.second{display:block;width:100%;margin-top:12px;padding:12px;border-radius:6px;background:var(--nuit2);border:2px solid var(--violet);color:#f4f0ff;font:700 1rem Silkscreen,monospace}
+.lien{background:none;color:#bfb4e8;text-decoration:underline;margin:14px auto 0;display:block;font-size:.95rem}
+/* accueil */
+h2.titre{font:700 2.2rem/1 Silkscreen,monospace;text-align:center;margin:4px 0 4px;color:var(--or);text-shadow:3px 3px 0 var(--laque)}
+.sous{text-align:center;color:#bfb4e8;margin:0}
+.heros{display:block;margin:6px auto 0;height:min(34vh,250px);width:auto;filter:drop-shadow(0 0 18px #5ad1ff55);animation:respire 2.6s ease-in-out infinite}
+@keyframes respire{50%{translate:0 -4px}}
+.regle{background:#0d0a1ee6;border:1px solid var(--lune);border-radius:6px;padding:10px 12px;text-align:center;margin:8px 0 12px}
+.regle b{color:var(--or)}
+.chaps{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 14px}
+.chaps button{padding:8px 11px;border-radius:20px;background:var(--nuit2);color:#d8d0f5;border:2px solid #3a2f70;font-size:.9rem}
+.chaps button[aria-checked=true]{background:#2a1f55;color:var(--lune);border-color:var(--lune)}
+.record{text-align:center;color:#bfb4e8;margin:12px 0 0;font-size:.95rem}
+.defi{background:#ff5a4e22;border:2px solid var(--rouge);border-radius:6px;padding:10px;text-align:center;margin:8px 0}
+/* combat */
+.hud{display:flex;justify-content:space-between;align-items:center;font:700 .95rem Silkscreen,monospace;padding:0 4px 8px;text-shadow:2px 2px 0 #0006}
+#score::after{content:" pts"}
+.vies{font-size:1rem;letter-spacing:2px;background:#0d0a1e;border-radius:4px;padding:1px 6px}.vies .perdue{filter:grayscale(1);opacity:.25}
+.combo{color:var(--lune);min-width:3.2em;text-align:right;transition:transform .15s}
+.combo.pop{transform:scale(1.5)}
+.arene{position:relative;height:clamp(150px,28vh,240px);border-radius:8px;overflow:hidden;background:#1d1640 url(img/fond-dojo.webp) center 40%/cover;box-shadow:inset 0 -40px 40px #110d24cc}
+.arene.secousse{animation:secousse .3s}
+@keyframes secousse{25%{transform:translate(-6px,3px)}50%{transform:translate(5px,-3px)}75%{transform:translate(-3px,2px)}}
+.combattant{position:absolute;bottom:3%;height:76%;transition:translate .12s ease-out}
+.combattant img{height:100%;width:auto;display:block}
+#moi{left:4%}
+#lui{right:4%}#lui img{transform:scaleX(-1)}
+#moi.eveil img{filter:drop-shadow(0 0 12px var(--foudre)) drop-shadow(0 0 3px #fff)}
+.frappe-d{translate:45% 0}.frappe-g{translate:-45% 0}
+.touche{animation:touche .45s}
+@keyframes touche{0%,100%{filter:none}20%{filter:brightness(3) saturate(0)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}}
+.ko{animation:ko .7s forwards}
+@keyframes ko{to{opacity:0;transform:translateY(20%) rotate(12deg)}}
+.entre{animation:entre .5s ease-out}
+@keyframes entre{from{opacity:0;transform:translateX(40%)}}
+.adv{position:absolute;top:6px;right:8px;text-align:right;font:700 .8rem Silkscreen,monospace;text-shadow:1px 1px 0 #000;z-index:2}
+.pv{display:flex;gap:3px;justify-content:flex-end;margin-top:3px}
+.pv i{width:14px;height:10px;background:var(--rouge);border:1px solid #000}
+.pv i.vide{background:#ffffff22}
+.duel{position:absolute;top:6px;left:8px;font:700 .8rem Silkscreen,monospace;color:#d8d0f5;text-shadow:1px 1px 0 #000;z-index:2}
+.degat{position:absolute;top:30%;font:700 1.8rem Silkscreen,monospace;color:var(--or);text-shadow:2px 2px 0 #000;animation:monte .8s forwards;pointer-events:none;z-index:3}
+.degat.mal{color:var(--rouge)}
+@keyframes monte{to{transform:translateY(-50px);opacity:0}}
+.annonce{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font:700 1.9rem Silkscreen,monospace;color:var(--or);text-shadow:3px 3px 0 var(--laque);background:#110d2499;animation:annonce 1.2s forwards;z-index:4}
+@keyframes annonce{0%{opacity:0;transform:scale(1.6)}15%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0}}
+.chrono{height:6px;background:#ffffff14;border-radius:3px;overflow:hidden;margin:8px 0}
+.chrono i{display:block;height:100%;width:100%;background:var(--or);transform-origin:left}
+.chrono i.urgent{background:var(--rouge)}
+.carte{background:var(--parch);color:var(--encre);border-radius:6px;padding:12px 14px;box-shadow:0 4px 0 #b39a6b;font-size:1.08rem}
+.tag{font:700 .7rem Silkscreen,monospace;color:#8a5a2b;display:block;margin-bottom:2px}
+.loi{border-collapse:collapse;margin:8px auto 0}.loi th,.loi td{border:1px solid #8a5a2b;padding:3px 10px;text-align:center}
+.choix{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.choix.long{grid-template-columns:1fr}
+.choix button{min-height:52px;padding:9px 8px;border-radius:6px;background:var(--nuit2);border:2px solid #4a3d8f;font-size:1.05rem;box-shadow:0 4px 0 #0a0718;transition:transform .08s}
+.choix button:active{transform:translateY(3px);box-shadow:0 1px 0 #0a0718}
+.choix button.bon{background:#1f6b4a;border-color:var(--vert)}
+.choix button.mauvais{background:#7a2420;border-color:var(--rouge)}
+.choix button:disabled{cursor:default}
+.correction{margin-top:10px;background:var(--nuit2);border:2px solid var(--rouge);border-radius:6px;padding:10px 12px}
+.correction p{margin:0 0 10px}.correction b{color:var(--or)}
+/* fin */
+.fin{text-align:center}
+.fin h2{font:700 2rem Silkscreen,monospace;margin:14px 0 0;color:var(--or);text-shadow:3px 3px 0 var(--laque)}
+.fin .score{font:700 3rem Silkscreen,monospace;margin:4px 0}
+.stats{color:#bfb4e8;margin:0 0 14px}
+.fin img{height:150px;width:auto;margin:6px 0}
+#fin-bloc{text-align:left;margin-top:18px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
-  <div id="chargement" role="status">
-    <div class="rond" aria-hidden="true"></div>
-    <p>Chargement du jeu… (un peu long la première fois)</p>
-  </div>
-  <main>
-    <div id="outils">
-      <button id="menu-equipe" class="lien">← Menu</button>
-      <button id="btn-aide" aria-label="Comment jouer">?</button>
-      <button id="btn-son" aria-label="Couper ou remettre le son">🔊</button>
+<header>
+  <a class="retour-site" href="../#jeux">← Sensei des Maths</a>
+  <h1>Ninsū</h1>
+  <p>Duel de ninjas. 4 réponses : la bonne frappe.</p>
+</header>
+<main class="boitier">
+ <div class="ecran">
+  <div class="hud" aria-live="polite"><span class="vies" id="vies">❤️❤️❤️</span><span id="score">0</span><span class="combo" id="combo"></span></div>
+  <div class="cadre">
+
+  <section id="accueil">
+    <h2 class="titre">NINSU</h2>
+    <p class="sous">Maths de Première</p>
+    <p class="defi" id="defi" hidden></p>
+    <img class="heros" src="img/raiko.webp" alt="Raikō, le ninja de la foudre" width="437" height="440">
+    <p class="regle">4 réponses : <b>la bonne frappe</b>.<br>Bats les 4 ninjas du dojo. 3 erreurs, KO.</p>
+    <div class="chaps" id="chaps" role="radiogroup" aria-label="Chapitre"></div>
+    <button class="gros" id="jouer">COMBATTRE</button>
+    <p class="record" id="record"></p>
+  </section>
+
+  <section id="combat" hidden>
+    <div class="arene" id="arene">
+      <div class="duel" id="duel"></div>
+      <div class="adv"><span id="adv-nom"></span><div class="pv" id="pv"></div></div>
+      <div class="combattant" id="moi"><img src="img/raiko.webp" alt="Ton ninja"></div>
+      <div class="combattant" id="lui"><img alt="Ninja adverse"></div>
     </div>
+    <div class="chrono"><i id="chrono"></i></div>
+    <div class="carte"><span class="tag" id="tag"></span><div id="enonce"></div></div>
+    <div class="choix" id="choix"></div>
+    <div class="correction" id="correction" hidden><p id="corr-texte"></p><button class="gros" id="continuer">CONTINUER</button></div>
+  </section>
 
-    <section id="titre">
-      <h1>NINSŪ</h1>
-      <img src="img/raiko.webp" alt="">
-      <button id="jouer" class="principal gros">JOUER</button>
-      <button id="comment">Comment jouer</button>
-      <p><a href="../cours.html" style="color:#2ee6e6">Réviser le cours</a></p>
-    </section>
-
-    <section id="accueil" hidden>
-      <h2>Choisis tes 3 ninjas</h2>
-      <p id="selection" role="status" aria-live="polite"></p>
-      <div id="choix-equipe" class="grille"></div>
-      <h2>Difficulté</h2>
-      <div id="difficulte" class="rangee">
-        <button type="button" data-niveau="facile">Facile</button>
-        <button type="button" data-niveau="normal">Normal</button>
-        <button type="button" data-niveau="difficile">Difficile</button>
-      </div>
-      <button id="commencer" class="principal gros" disabled>COMBATTRE</button>
-    </section>
-
-    <dialog id="aide">
-      <div class="etape"><span>⚔️</span>Attaque</div>
-      <div class="etape"><span>🧮</span>Bonne réponse = gros coup</div>
-      <div class="etape"><span>🏆</span>Mets les 3 ninjas KO</div>
-      <form method="dialog"><button class="principal">Compris</button></form>
-    </dialog>
-
-    <section id="combat" hidden>
-      <div id="barres">
-        <div class="camp" id="camp0"></div>
-        <div id="manche"></div>
-        <div class="camp droite" id="camp1"></div>
-      </div>
-      <div id="scene"></div>
-      <div id="equipe-bas" aria-label="Ton équipe"></div>
-      <div id="message" role="status" aria-live="polite"></div>
-      <div id="panneau"></div>
-    </section>
-  </main>
-  <script src="vendor/phaser.min.js"></script>
-  <script src="vendor/katex/katex.min.js"></script>
-  <script src="son.js"></script>
-  <script src="scene.js"></script>
-  <script src="pont.js"></script>
-  <script src="../fin.js"></script>
-  <script src="app.js"></script>
+  <section id="fin" class="fin" hidden>
+    <h2 id="fin-titre"></h2>
+    <img id="fin-img" alt="">
+    <div class="score" id="fin-score"></div>
+    <p class="stats" id="fin-stats"></p>
+    <p class="defi" id="fin-defi" hidden></p>
+    <button class="gros" id="rejouer">REJOUER</button>
+    <button class="second" id="partager">⚔️ Défier un ami</button>
+    <button class="lien" id="menu">Changer de chapitre</button>
+    <div id="fin-bloc"></div>
+  </section>
+  </div>
+ </div>
+ <div class="pied"><span class="clavier"><b>1 2 3 4</b> pour répondre · <b>Entrée</b> pour continuer</span><button class="son" id="son" aria-label="Couper ou remettre le son">🔊</button></div>
+</main>
+<script src="../fin.js"></script>
+<script src="son.js"></script>
+<script src="questions.js"></script>
+<script src="jeu.js"></script>
 </body>
 </html>
