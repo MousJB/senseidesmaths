@@ -123,7 +123,7 @@ aside h3{margin:0 0 6px;font-size:13px;color:var(--lune)}
   </div>
   <aside><h3>En lice</h3><ol id="classement"></ol></aside>
   <div class="aide">
-    <span class="clavier"><b>← →</b> ou <b>Q D</b> pour courir · <b>Espace</b>, <b>↑</b> ou <b>Z</b> pour sauter (deux fois en l'air) · <b>E</b> pour lancer un défi</span>
+    <span class="clavier"><b>← →</b> ou <b>Q D</b> pour courir · <b>↑</b> ou <b>Z</b> pour sauter (deux fois en l'air) · <b>Espace</b> ou <b>E</b> pour lancer un défi</span>
     <span><button class="son" id="son" aria-pressed="true">Son : oui</button></span>
   </div>
   <div class="tactile" aria-hidden="true">
@@ -472,11 +472,11 @@ class Arene extends Phaser.Scene{
     const actif=this.phase==='question';
     if(actif){this.t-=dt;const b=$('qBarre');b.style.width=Math.max(0,this.t/this.duree*100)+'%';b.classList.toggle('urgent',this.t<3000)}
     this.majVols(dt);
-    const k=this.clavier,JD=Phaser.Input.Keyboard.JustDown,lance=JD(k.E)||JD(k.X)||appuis.x,tap=appuis.s;appuis.x=appuis.s=false;
+    const k=this.clavier,JD=Phaser.Input.Keyboard.JustDown,lance=JD(k.E)||JD(k.X)||JD(k.SPACE)||appuis.x,tap=appuis.s;appuis.x=appuis.s=false;
     for(const n of this.ninjas){if(n.dehors)continue;let c={g:false,d:false,saut:false,appui:false};
       if(n.gele>0){n.gele-=dt;n.s.setAlpha(Math.floor(t/90)%2?.5:1);if(n.gele<=0)n.s.setAlpha(1)}
       else if(actif)c=n===this.moi?{g:k.LEFT.isDown||k.Q.isDown||k.A.isDown||touches.g,d:k.RIGHT.isDown||k.D.isDown||touches.d,
-        saut:k.SPACE.isDown||k.UP.isDown||k.Z.isDown||k.W.isDown||touches.s,appui:tap}:this.cerveau(n,dt);
+        saut:k.UP.isDown||k.Z.isDown||k.W.isDown||touches.s,appui:tap}:this.cerveau(n,dt);
       this.piloter(n,c,dt);
       if(actif){const pi=this.platSous(n);if(pi===this.bon){if(n.arrivee==null)n.arrivee=Math.max(0,this.t/this.duree)}else if(pi>=0)n.arrivee=null}}
     if(lance&&actif){const m=this.moi;if(!m.dehors&&!m.elimine&&m.gele<=0&&m.defis>0){const v=this.plusProche(m);if(v){m.defis--;this.lancer(m,v)}}else bip(140,.1,'square')}
@@ -513,7 +513,8 @@ document.querySelectorAll('#choixNinja button').forEach(b=>{const P=PERSOS[b.dat
 majNinja();
 $('pAutre').onclick=()=>{$('pTitre').textContent='Arène des lanternes';$('pTexte').textContent='Choisis le thème et la taille de l’arène.';$('pExtra').textContent='';
   $('options').hidden=false;$('choixNinja').hidden=false;$('options').open=true;$('pAutre').hidden=true;$('pBouton').textContent='Entrer dans l’arène'};
-window.addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault()});
+// Ne pas bloquer ↑ ni Espace ici : Phaser ignore les touches déjà bloquées (defaultPrevented) ; il empêche lui-même le défilement pour ses touches.
+window.addEventListener('keydown',e=>{if(e.code==='ArrowDown')e.preventDefault()});
 }
 </script>
 </body>
