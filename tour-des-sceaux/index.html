@@ -722,6 +722,7 @@ function sauverRecord(score, rang, victoire) {
   } catch { return {}; }
 }
 
+const PARADES_GUIDEES = 2;
 const PV_BOSS = 7; // 7 et pas 6 : au parchemin il reste 3 PV, donc Lame Fendante (3 dégâts) fait gagner un combo
 const etat = {
   vies: 3,
@@ -1047,8 +1048,8 @@ function dessinerRepereEtCourbe(w, h) {
   ctx.lineWidth = 3;
   ctx.beginPath(); ctx.moveTo(lx1, ly1); ctx.lineTo(lx2, ly2); ctx.stroke();
 
-  // Point cible A + projectile d'attaque glissant sur la tangente
-  if (!etat.verrou) {
+  // Point cible A + projectile glissant sur la tangente : il montre la réponse, donc seulement pour apprendre le geste
+  if (!etat.verrou && etat.paradeIndex < PARADES_GUIDEES) {
     const phase = (etat.anim.t * 0.75) % 1;
     const dist = (1 - phase) * 2.1;
     const ox = toX(d.a + dist);
