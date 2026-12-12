@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>La Tour des Sceaux · Sensei des Maths</title>
+<meta name="description" content="Jeu de maths de Première sur la dérivation : incline ton katana à la pente de la tangente, puis enchaîne dérivée, tableau de signes et variations pour vaincre le Gardien des Pentes. Gratuit, sans inscription.">
+<link rel="canonical" href="https://senseidesmaths.com/tour-des-sceaux/">
+<meta property="og:type" content="website"><meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="La Tour des Sceaux · Sensei des Maths"><meta property="og:description" content="Jeu de maths de Première sur la dérivation : incline ton katana à la pente de la tangente, puis enchaîne dérivée, tableau de signes et variations pour vaincre le Gardien des Pentes. Gratuit, sans inscription.">
+<meta property="og:url" content="https://senseidesmaths.com/tour-des-sceaux/"><meta property="og:image" content="https://senseidesmaths.com/tour-des-sceaux/titre.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#110d24"><link rel="icon" href="../logo.jpg">
+<script data-goatcounter="https://senseidesmaths.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script src="../fin.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --nuit:#110d24;
+  --arene:#171230;
+  --case:#231c46;
+  --grille:#2b2354;
+  --laque:#d8343c;
+  --laque-sombre:#7a1820;
+  --lune:#ffe9a8;
+  --lune-ombre:#b39a4a;
+  --jade:#4cd98a;
+  --jade-sombre:#1e6b43;
+  --encre:#f3ecff;
+  --encre-douce:#b7add9;
+  --pixel:'Silkscreen',ui-monospace,monospace;
+  --ui:system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:radial-gradient(circle at 50% 0%,#261c54 0%,var(--nuit) 68%) fixed;color:var(--encre);font-family:var(--ui);touch-action:manipulation;-webkit-tap-highlight-color:transparent;overflow:hidden}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
+button:focus-visible{outline:3px solid var(--lune);outline-offset:2px}
+
+.app{
+  position:relative;
+  width:100%;
+  max-width:460px;
+  height:100dvh;
+  margin:0 auto;
+  display:grid;
+  grid-template-rows:auto minmax(210px,1.05fr) auto;
+  background:var(--arene);
+  border-left:2px solid #2b2354;
+  border-right:2px solid #2b2354;
+  overflow:hidden;
+}
+@media(min-width:500px){
+  .app{height:min(96dvh,840px);margin-top:2dvh;border:3px solid var(--laque);border-radius:10px;box-shadow:0 0 0 4px var(--laque-sombre),0 24px 60px #000b}
+}
+
+/* ---------- HUD ---------- */
+.hud{
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:6px 10px;
+  padding:10px 12px 8px;
+  background:#120d26;
+  border-bottom:2px solid #2d2458;
+  z-index:2;
+}
+.hud-top{display:flex;align-items:center;justify-content:space-between;gap:8px;grid-column:1/-1}
+.coeurs{font-family:var(--pixel);font-size:15px;letter-spacing:2px;color:var(--laque);text-shadow:0 2px 0 #000}
+.coeurs .vide{color:#3c3366}
+.etage{font-family:var(--pixel);font-size:11px;color:var(--lune);text-align:center;white-space:nowrap}
+.hud-btns{display:flex;gap:8px;align-items:center}
+.btn-mini{
+  font-family:var(--pixel);
+  font-size:11px;
+  padding:5px 8px;
+  min-height:30px;
+  border-radius:4px;
+  background:var(--case);
+  border:1px solid #3c3270;
+  color:var(--encre);
+}
+.btn-mini.actif{border-color:var(--lune);color:var(--lune)}
+
+.boss-barre-wrap{grid-column:1/-1;display:flex;align-items:center;gap:8px}
+.boss-nom{font-family:var(--pixel);font-size:10px;color:var(--encre-douce);white-space:nowrap}
+.boss-segments{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;flex:1}
+.seg{height:10px;border-radius:2px;background:var(--laque);box-shadow:inset 0 -2px 0 var(--laque-sombre);transition:transform .2s,background .2s}
+.seg.vide{background:#29214d;box-shadow:none;transform:scaleY(.75)}
+.parchemin-badge{position:absolute;left:10px;top:8px;font-family:var(--pixel);font-size:10px;padding:4px 8px;border-radius:4px;background:#110d24e6;border:1px solid var(--lune);color:var(--lune);white-space:nowrap;pointer-events:none}
+.parchemin-badge[hidden]{display:none}
+
+/* ---------- ARENE / CANVAS ---------- */
+.arene{
+  position:relative;
+  background:#0e0a1f;
+  overflow:hidden;
+  display:flex;
+  align-items:stretch;
+  justify-content:stretch;
+}
+#scene{display:block;width:100%;height:100%;touch-action:none}
+.toast-combat{
+  position:absolute;
+  left:50%;
+  top:10px;
+  transform:translateX(-50%);
+  width:min(92%,400px);
+  padding:7px 11px;
+  border-radius:6px;
+  background:#0d0a1ee8;
+  border:2px solid var(--lune);
+  text-align:center;
+  font-size:13px;
+  font-weight:600;
+  line-height:1.3;
+  pointer-events:none;
+  box-shadow:0 8px 24px #0009;
+  transition:opacity .2s,transform .2s;
+}
+.toast-combat[hidden]{display:none}
+.toast-combat.ok{border-color:var(--jade);color:#c8ffe0}
+.toast-combat.ko{border-color:var(--laque);color:#ffd4d6}
+.toast-combat small{display:block;font-family:var(--pixel);font-size:10px;color:var(--lune);margin-bottom:2px}
+
+.phase-pilule{
+  position:absolute;
+  left:10px;
+  bottom:8px;
+  font-family:var(--pixel);
+  font-size:10px;
+  padding:4px 8px;
+  border-radius:4px;
+  background:#110d24d9;
+  border:1px solid #3c3270;
+  color:var(--lune);
+  pointer-events:none;
+}
+.combo-badge{
+  position:absolute;
+  right:10px;
+  bottom:8px;
+  font-family:var(--pixel);
+  font-size:10px;
+  padding:4px 8px;
+  border-radius:4px;
+  background:#110d24d9;
+  border:1px solid var(--jade);
+  color:var(--jade);
+  pointer-events:none;
+}
+.combo-badge[hidden]{display:none}
+
+/* ---------- ZONE D'ACTION (POUCE) ---------- */
+.console{
+  background:#140f2c;
+  border-top:2px solid #2d2458;
+  padding:10px 12px calc(12px + env(safe-area-inset-bottom));
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  min-height:245px;
+  justify-content:space-between;
+}
+.consigne{
+  font-size:14px;
+  line-height:1.35;
+  color:var(--encre);
+  background:var(--case);
+  border-left:3px solid var(--lune);
+  padding:8px 10px;
+  border-radius:4px;
+}
+.consigne b{color:var(--lune)}
+.math{font-family:var(--ui);font-weight:700;letter-spacing:.2px}
+.expr{display:inline-block;padding:1px 6px;border-radius:4px;background:#120d26;color:var(--lune);font-weight:700}
+
+/* Controles Parade Katana */
+.parade-ctrl{display:flex;flex-direction:column;gap:8px}
+.pente-ligne{display:flex;align-items:center;gap:8px}
+.cran-btn{
+  font-family:var(--pixel);
+  font-size:18px;
+  width:46px;
+  height:46px;
+  border-radius:6px;
+  background:var(--case);
+  border:2px solid #41367a;
+  color:var(--lune);
+  flex-shrink:0;
+}
+.cran-btn:active{transform:translateY(2px);background:#312761}
+.pente-affiche{
+  flex:1;
+  text-align:center;
+  font-family:var(--pixel);
+  font-size:14px;
+  padding:8px 6px;
+  border-radius:6px;
+  background:#100c22;
+  border:2px solid #3c3270;
+}
+.pente-affiche span{color:var(--lune);font-size:17px}
+.glissiere-wrap{padding:2px 2px}
+input[type=range].pente-slider{
+  width:100%;
+  height:32px;
+  accent-color:var(--lune);
+  cursor:pointer;
+}
+.pente-reperes{display:flex;justify-content:space-between;font-family:var(--pixel);font-size:9px;color:var(--encre-douce);padding:0 4px}
+
+.btn-action{
+  font-family:var(--pixel);
+  font-size:15px;
+  width:100%;
+  min-height:48px;
+  padding:11px 14px;
+  border-radius:6px;
+  background:var(--lune);
+  color:#191233;
+  font-weight:700;
+  box-shadow:0 4px 0 var(--lune-ombre);
+  transition:transform .08s,box-shadow .08s;
+}
+.btn-action:active{transform:translateY(3px);box-shadow:0 1px 0 var(--lune-ombre)}
+.btn-action.rouge{background:var(--laque);color:#fff;box-shadow:0 4px 0 var(--laque-sombre)}
+.btn-action.jade{background:var(--jade);color:#0f291c;box-shadow:0 4px 0 var(--jade-sombre)}
+.btn-action:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+/* Controles Combo 3 Coups */
+.combo-piste{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.etape-pill{
+  font-family:var(--pixel);
+  font-size:10px;
+  text-align:center;
+  padding:5px 4px;
+  border-radius:4px;
+  background:#1d163c;
+  border:1px solid #342b63;
+  color:var(--encre-douce);
+}
+.etape-pill.en-cours{border-color:var(--lune);color:var(--lune);background:#2a2057}
+.etape-pill.ok{border-color:var(--jade);color:var(--jade);background:#153628}
+.etape-pill.ko{border-color:var(--laque);color:#ffb3b6;background:#401520}
+
+.choix-grille{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.choix-btn{
+  min-height:48px;
+  padding:8px 10px;
+  border-radius:6px;
+  background:var(--case);
+  border:2px solid #41367a;
+  font-size:15px;
+  font-weight:700;
+  text-align:center;
+  box-shadow:0 3px 0 #100b24;
+}
+.choix-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #100b24}
+.choix-btn.ok{background:var(--jade-sombre);border-color:var(--jade);color:#fff}
+.choix-btn.ko{background:#5c1620;border-color:var(--laque);color:#fff}
+
+/* Tableau de signes / variations interactif en CSS Grid (alignement exact) */
+.grille-tableau{
+  background:#110d24;
+  border:2px solid #3c3270;
+  border-radius:6px;
+  overflow:hidden;
+  font-size:14px;
+}
+.gt-ligne{
+  display:grid;
+  align-items:center;
+  border-top:1px solid #2f2659;
+  min-height:42px;
+}
+.gt-ligne:first-child{border-top:0;background:#1a1438;min-height:30px;font-size:12px;color:var(--encre-douce);font-weight:700}
+.gt-lbl{
+  padding:4px 6px;
+  text-align:center;
+  font-weight:700;
+  color:var(--lune);
+  font-size:13px;
+  border-right:1px solid #2f2659;
+  height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.gt-zone{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:3px 2px;
+  position:relative;
+}
+.gt-borne-g{position:absolute;left:5px;font-size:12px;color:var(--encre-douce)}
+.gt-borne-d{position:absolute;right:5px;font-size:12px;color:var(--encre-douce)}
+.gt-pivot{
+  text-align:center;
+  font-weight:700;
+  color:var(--encre);
+  font-size:13px;
+  border-left:1px dashed #342b63;
+  border-right:1px dashed #342b63;
+  height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.gt-pivot.zero{color:var(--encre-douce);font-family:var(--pixel);font-size:12px}
+.cell-tap{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:46px;
+  height:36px;
+  border-radius:5px;
+  background:var(--case);
+  border:2px dashed #5d4ea6;
+  font-family:var(--pixel);
+  font-size:16px;
+  color:var(--lune);
+}
+.cell-tap.rempli{border-style:solid;border-color:var(--lune);background:#2d245c}
+.cell-tap.fleche{font-family:var(--ui);font-size:20px;font-weight:800}
+
+.record-pill{
+  font-family:var(--pixel);
+  font-size:11px;
+  color:var(--jade);
+  background:#142e24;
+  border:1px solid var(--jade-sombre);
+  padding:6px 10px;
+  border-radius:6px;
+  text-align:center;
+}
+.record-pill[hidden]{display:none}
+.score-hud{font-family:var(--pixel);font-size:11px;color:var(--lune);white-space:nowrap}
+.rang-ligne{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  background:#110d24;
+  border:2px solid var(--lune);
+  border-radius:8px;
+  padding:8px 12px;
+}
+.rang-lettre{
+  font-family:var(--pixel);
+  font-size:28px;
+  color:var(--lune);
+  text-shadow:2px 2px 0 var(--laque);
+}
+.rang-texte{font-size:13px;line-height:1.35;text-align:right}
+.rang-texte strong{display:block;font-family:var(--pixel);font-size:11px;color:var(--jade)}
+
+/* ---------- OVERLAYS (TITRE, PARCHEMIN, BILAN) ---------- */
+.ecran-modal{
+  position:absolute;
+  inset:0;
+  z-index:10;
+  background:rgba(13,9,28,.94);
+  display:flex;
+  flex-direction:column;
+  padding:20px 18px;
+  gap:14px;
+  overflow-y:auto;
+}
+.ecran-modal[hidden]{display:none}
+.modal-carte{
+  margin:auto 0;
+  flex-shrink:0;
+  background:var(--arene);
+  border:2px solid var(--laque);
+  border-radius:10px;
+  padding:18px 16px;
+  box-shadow:0 0 0 4px var(--laque-sombre),0 18px 40px #000c;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.modal-carte h1,.modal-carte h2{
+  margin:0;
+  font-family:var(--pixel);
+  font-size:22px;
+  line-height:1.15;
+  color:var(--lune);
+  text-shadow:2px 2px 0 var(--laque);
+}
+.modal-carte p{margin:0;font-size:14px;line-height:1.45;color:var(--encre)}
+.sceau-tag{
+  display:inline-block;
+  align-self:flex-start;
+  font-family:var(--pixel);
+  font-size:10px;
+  padding:4px 8px;
+  border-radius:4px;
+  background:var(--laque-sombre);
+  color:var(--lune);
+  border:1px solid var(--laque);
+}
+.regles-mini{
+  display:grid;
+  gap:8px;
+  background:#120d26;
+  padding:10px 12px;
+  border-radius:6px;
+  border:1px solid #2e2559;
+  font-size:13px;
+}
+.regles-mini div{display:flex;gap:8px;align-items:flex-start}
+.regles-mini b{color:var(--lune);font-family:var(--pixel);font-size:11px;flex-shrink:0;margin-top:2px}
+
+.parchemins-liste{display:grid;gap:8px}
+.parchemin-btn{
+  text-align:left;
+  padding:11px 12px;
+  border-radius:8px;
+  background:var(--case);
+  border:2px solid #493c8a;
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+}
+.parchemin-btn:hover,.parchemin-btn:active{border-color:var(--lune);background:#2e245c}
+.parchemin-btn strong{font-family:var(--pixel);font-size:12px;color:var(--lune)}
+.parchemin-btn span{font-size:13px;color:var(--encre-douce)}
+
+.bilan-stats{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+.stat-boite{
+  background:#110d24;
+  border:1px solid #342b63;
+  border-radius:6px;
+  padding:8px 10px;
+}
+.stat-boite small{display:block;font-family:var(--pixel);font-size:9px;color:var(--encre-douce);margin-bottom:3px}
+.stat-boite strong{font-family:var(--pixel);font-size:15px;color:var(--lune)}
+.diag-box{
+  background:#120d26;
+  border-left:3px solid var(--laque);
+  padding:9px 11px;
+  border-radius:4px;
+  font-size:13px;
+  line-height:1.4;
+}
+.diag-box.victoire{border-left-color:var(--jade)}
+.partage-pre{
+  font-family:ui-monospace,monospace;
+  font-size:12px;
+  background:#0b0818;
+  border:1px solid #342b63;
+  border-radius:6px;
+  padding:9px 10px;
+  white-space:pre-wrap;
+  color:var(--lune);
+}
+.actions-fin{display:grid;gap:8px}
+.btn-secondaire{
+  font-family:var(--pixel);
+  font-size:12px;
+  min-height:42px;
+  padding:9px 12px;
+  border-radius:6px;
+  background:var(--case);
+  border:2px solid #41367a;
+  color:var(--encre);
+  text-align:center;
+  text-decoration:none;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+</style>
+</head>
+<body>
+<main class="app">
+  <!-- HUD -->
+  <header class="hud">
+    <div class="hud-top">
+      <div class="coeurs" id="hudCoeurs" aria-label="Vies restantes">♥♥♥</div>
+      <div class="etage" id="hudPhase">SCEAU I</div>
+      <div class="hud-btns">
+        <span class="score-hud" id="hudScore">0 PTS</span>
+        <button class="btn-mini actif" id="btnSon" type="button" aria-label="Activer ou couper le son">SON</button>
+      </div>
+    </div>
+    <div class="boss-barre-wrap">
+      <span class="boss-nom">GARDIEN DES PENTES</span>
+      <div class="boss-segments" id="bossPV" aria-label="Points de vie du boss"></div>
+    </div>
+  </header>
+
+  <!-- ARENE + GRAPHE -->
+  <section class="arene" aria-label="Arène du boss">
+    <canvas id="scene"></canvas>
+    <span class="parchemin-badge" id="hudParchemin" hidden></span>
+    <div class="phase-pilule" id="piluleMode">PARADE</div>
+    <div class="combo-badge" id="badgeSerie" hidden>SÉRIE ×0</div>
+    <div class="toast-combat" id="toastCombat" hidden></div>
+  </section>
+
+  <!-- CONSOLE D'ACTION -->
+  <section class="console" id="console" aria-live="polite"></section>
+
+  <!-- ECRAN TITRE -->
+  <div class="ecran-modal" id="ecranTitre">
+    <div class="modal-carte">
+      <span class="sceau-tag">LA TOUR DES SCEAUX · SCEAU I</span>
+      <h1>Le Gardien des Pentes</h1>
+      <p>Brise le premier sceau de Première Spé. Alterne parades visuelles sur la courbe et combos d’étude de fonction.</p>
+      <div class="regles-mini">
+        <div><b>1. PARER</b><span>Incline la lame du katana à la pente exacte de la tangente au point d’or.</span></div>
+        <div><b>2. COMBO</b><span>Enchaîne 3 coups de DS : dériver f′(x), remplir le signe, tracer les variations.</span></div>
+        <div><b>3. PARCHEMIN</b><span>À mi-combat, choisis un bonus roguelite pour finir le boss.</span></div>
+      </div>
+      <div class="record-pill" id="titreRecord" hidden></div>
+      <button class="btn-action" id="btnDemarrer" type="button">ENTRER DANS LA TOUR</button>
+      <a class="btn-secondaire" href="../">← Sensei des Maths</a>
+    </div>
+  </div>
+
+  <!-- ECRAN PARCHEMIN (MI-COMBAT) -->
+  <div class="ecran-modal" id="ecranParchemin" hidden>
+    <div class="modal-carte">
+      <span class="sceau-tag">PHASE 2 · FUREUR DU GARDIEN</span>
+      <h2>Choisis un parchemin</h2>
+      <p>La garde du boss se fissure. Prends un bonus avant l’assaut final :</p>
+      <div class="parchemins-liste" id="listeParchemins"></div>
+    </div>
+  </div>
+
+  <!-- ECRAN FIN / BILAN -->
+  <div class="ecran-modal" id="ecranFin" hidden>
+    <div class="modal-carte">
+      <span class="sceau-tag" id="finTag">SCEAU BRISÉ</span>
+      <h2 id="finTitre">Victoire !</h2>
+      <div class="rang-ligne" id="finRang" hidden>
+        <div class="rang-lettre" id="finRangLettre">S</div>
+        <div class="rang-texte"><strong id="finRangTitre">MAÎTRE DES TANGENTES</strong><span id="finScoreDetail">0 pts</span></div>
+      </div>
+      <div class="bilan-stats" id="finStats"></div>
+      <div class="diag-box" id="finDiag"></div>
+      <div class="partage-pre" id="finPartage"></div>
+      <div class="actions-fin">
+        <button class="btn-action" id="btnCopier" type="button">COPIER MON RÉSULTAT</button>
+        <button class="btn-secondaire" id="btnRejouer" type="button">REJOUER LE BOSS</button>
+        <a class="btn-secondaire" href="../">← Sensei des Maths</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+(() => {
+'use strict';
+
+/* ==================== AUDIO RETRO WEB AUDIO ==================== */
+let audioCtx = null;
+let sonActif = true;
+function ctxAudio() {
+  if (!sonActif) return null;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  } catch { return null; }
+}
+function bip(freq, duree, type = 'square', vol = 0.08, glisse = 0) {
+  const c = ctxAudio();
+  if (!c) return;
+  const o = c.createOscillator();
+  const g = c.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, c.currentTime);
+  if (glisse) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq + glisse), c.currentTime + duree);
+  g.gain.setValueAtTime(vol, c.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + duree);
+  o.connect(g); g.connect(c.destination);
+  o.start(); o.stop(c.currentTime + duree);
+}
+const sfx = {
+  tic: () => bip(520, 0.03, 'triangle', 0.04),
+  paradeOk: () => { bip(660, 0.08, 'square', 0.08, 320); setTimeout(() => bip(990, 0.14, 'triangle', 0.08), 60); },
+  paradeKo: () => { bip(180, 0.18, 'sawtooth', 0.09, -90); },
+  coupOk: () => bip(580, 0.09, 'square', 0.07, 200),
+  critique: () => {
+    bip(440, 0.08, 'square', 0.08);
+    setTimeout(() => bip(660, 0.09, 'square', 0.08), 70);
+    setTimeout(() => bip(880, 0.18, 'triangle', 0.1), 140);
+  },
+  victoire: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => bip(f, 0.16, 'triangle', 0.09), i * 95)),
+  defaite: () => [311, 277, 233, 174].forEach((f, i) => setTimeout(() => bip(f, 0.18, 'sawtooth', 0.07), i * 120))
+};
+
+/* ==================== DONNÉES MATHÉMATIQUES ==================== */
+const PENTES = [-3, -2, -1, -0.5, 0, 0.5, 1, 2, 3];
+
+// Défis de tangente : f(x) = alpha*(x - a)^2 + m*(x - a) + y0  => f(a)=y0, f'(a)=m
+const PARADES = [
+  { a: 1,  y0: 1,  m: 2,    alpha: 0.35, indice: "Quand x avance de 1, la tangente monte de 2." },
+  { a: -1, y0: 1,  m: -2,   alpha: 0.35, indice: "Quand x avance de 1, la tangente descend de 2." },
+  { a: 0,  y0: 2,  m: 0,    alpha: -0.45, indice: "Au sommet de la bosse, la tangente est horizontale." },
+  { a: 1,  y0: -1, m: -1,   alpha: 0.4,  indice: "Quand x avance de 1, la tangente descend de 1." },
+  { a: -1, y0: -1, m: 1,    alpha: -0.3, indice: "Quand x avance de 1, la tangente monte de 1." },
+  { a: 0,  y0: 0,  m: 0.5,  alpha: 0.2,  indice: "Pente douce : +1 en hauteur pour +2 en largeur." },
+  { a: 0,  y0: 1,  m: -0.5, alpha: -0.2, indice: "Pente douce négative : −1 en hauteur pour +2 en largeur." },
+  { a: 1,  y0: 0,  m: 3,    alpha: -0.4, indice: "Montée raide : +3 en hauteur pour +1 vers la droite." },
+  { a: -1, y0: 0,  m: -3,   alpha: 0.4,  indice: "Descente raide : −3 en hauteur pour +1 vers la droite." },
+  { a: 2,  y0: -2, m: 0,    alpha: 0.45, indice: "Creux local : la dérivée s’annule, pente nulle." }
+];
+
+// Combos en 3 coups : f'(x) -> Tableau de signes de f'(x) -> Tableau de variations de f
+// Chaque item est exact mathématiquement (degré 2 ou 3 proprement factorisable).
+const COMBOS = [
+  {
+    titre: "f(x) = x² − 4x + 1",
+    deriveeOk: "2x − 4",
+    choixDerivee: ["2x − 4", "2x + 1", "x − 4", "2x² − 4"],
+    charnieres: ["2"],
+    intervalles: ["−∞", "2", "+∞"],
+    signesOk: ["−", "+"],
+    flechesOk: ["↘", "↗"],
+    explicationSigne: "2x − 4 > 0 quand x > 2 : négatif avant 2, positif après 2.",
+    explicationVar: "f' < 0 donne f décroissante (↘), puis f' > 0 donne f croissante (↗)."
+  },
+  {
+    titre: "f(x) = −x² + 6x − 5",
+    deriveeOk: "−2x + 6",
+    choixDerivee: ["−2x + 6", "−2x − 5", "−x + 6", "2x + 6"],
+    charnieres: ["3"],
+    intervalles: ["−∞", "3", "+∞"],
+    signesOk: ["+", "−"],
+    flechesOk: ["↗", "↘"],
+    explicationSigne: "−2x + 6 > 0 pour x < 3 : positif avant 3, négatif après 3.",
+    explicationVar: "f' passe de + à − : la fonction monte (↗) puis descend (↘)."
+  },
+  {
+    titre: "f(x) = 3x² + 6x − 2",
+    deriveeOk: "6x + 6",
+    choixDerivee: ["6x + 6", "3x + 6", "6x − 2", "6x² + 6"],
+    charnieres: ["−1"],
+    intervalles: ["−∞", "−1", "+∞"],
+    signesOk: ["−", "+"],
+    flechesOk: ["↘", "↗"],
+    explicationSigne: "6x + 6 s’annule en −1 ; comme 6 > 0, c’est − avant −1 puis +.",
+    explicationVar: "Décroissante (↘) jusqu’en −1, puis croissante (↗)."
+  },
+  {
+    titre: "f(x) = x³ − 3x + 2",
+    deriveeOk: "3x² − 3",
+    choixDerivee: ["3x² − 3", "3x² − 3x", "x² − 3", "3x − 3"],
+    charnieres: ["−1", "1"],
+    intervalles: ["−∞", "−1", "1", "+∞"],
+    signesOk: ["+", "−", "+"],
+    flechesOk: ["↗", "↘", "↗"],
+    explicationSigne: "3(x² − 1) a pour racines −1 et 1. Coefficient dominant 3 > 0 : + − +.",
+    explicationVar: "Signes + / − / + donnent ↗ puis ↘ puis ↗."
+  },
+  {
+    titre: "f(x) = −x³ + 12x",
+    deriveeOk: "−3x² + 12",
+    choixDerivee: ["−3x² + 12", "−3x² + 12x", "−x² + 12", "3x² − 12"],
+    charnieres: ["−2", "2"],
+    intervalles: ["−∞", "−2", "2", "+∞"],
+    signesOk: ["−", "+", "−"],
+    flechesOk: ["↘", "↗", "↘"],
+    explicationSigne: "−3(x² − 4) s’annule en −2 et 2. Coefficient −3 < 0 : − + −.",
+    explicationVar: "Signes − / + / − donnent ↘ puis ↗ puis ↘."
+  },
+  {
+    titre: "f(x) = 2x² − 8x + 7",
+    deriveeOk: "4x − 8",
+    choixDerivee: ["4x − 8", "2x − 8", "4x + 7", "4x² − 8"],
+    charnieres: ["2"],
+    intervalles: ["−∞", "2", "+∞"],
+    signesOk: ["−", "+"],
+    flechesOk: ["↘", "↗"],
+    explicationSigne: "4x − 8 = 0 pour x = 2 ; négatif à gauche de 2, positif à droite.",
+    explicationVar: "f décroît (↘) avant 2 et croît (↗) après 2."
+  },
+  {
+    titre: "f(x) = x³ − 12x + 4",
+    deriveeOk: "3x² − 12",
+    choixDerivee: ["3x² − 12", "3x² + 4", "3x − 12", "x² − 12"],
+    charnieres: ["−2", "2"],
+    intervalles: ["−∞", "−2", "2", "+∞"],
+    signesOk: ["+", "−", "+"],
+    flechesOk: ["↗", "↘", "↗"],
+    explicationSigne: "3(x² − 4) = 0 en −2 et 2 ; positif à l’extérieur des racines (+ − +).",
+    explicationVar: "f' : + / − / + donne les variations ↗ / ↘ / ↗."
+  }
+];
+
+const PARCHEMINS = [
+  { id: "coeur", nom: "+1 Cœur de Jade", desc: "Récupère immédiatement 1 cœur (jusqu’à 4 max)." },
+  { id: "lynx", nom: "Œil de Lynx", desc: "Affiche le triangle de pente Δy/Δx sur tes prochaines parades." },
+  { id: "double", nom: "Lame Fendante", desc: "Ton prochain Combo réussi inflige 3 dégâts au lieu de 2." }
+];
+
+/* ==================== ÉTAT DU JEU ==================== */
+const DUREE_CORRECTION = 3200; // ms : le temps de lire la correction avant la question suivante
+const CLE_RECORD = "tourDesSceaux_v1";
+function lireRecord() {
+  try { return JSON.parse(localStorage.getItem(CLE_RECORD) || "{}"); } catch { return {}; }
+}
+function sauverRecord(score, rang, victoire) {
+  try {
+    const r = lireRecord();
+    const ord = { C: 1, B: 2, A: 3, S: 4 };
+    const maj = {
+      bestScore: Math.max(r.bestScore || 0, score),
+      bestRang: (ord[rang] || 0) >= (ord[r.bestRang] || 0) ? rang : (r.bestRang || rang),
+      victoires: (r.victoires || 0) + (victoire ? 1 : 0)
+    };
+    localStorage.setItem(CLE_RECORD, JSON.stringify(maj));
+    return maj;
+  } catch { return {}; }
+}
+
+const PV_BOSS = 7; // 7 et pas 6 : au parchemin il reste 3 PV, donc Lame Fendante (3 dégâts) fait gagner un combo
+const etat = {
+  vies: 3,
+  viesMax: 3,
+  bossPv: PV_BOSS,
+  bossPvMax: PV_BOSS,
+  mode: "titre", // titre | parade | combo | parchemin | fin
+  paradeIndex: 0,
+  paradesOrdre: PARADES.map((_, i) => i),
+  combosOrdre: COMBOS.map((_, i) => i),
+  comboIndex: 0,
+  penteIdx: 4, // 0 par défaut
+  parcheminPris: false,
+  bonusLynx: false,
+  bonusLameDouble: false,
+  comboEtape: 0, // 0: deriv, 1: signe, 2: var
+  saisieSignes: [],
+  saisieFleches: [],
+  verrou: false,
+  serie: 0,
+  maxSerie: 0,
+  score: 0,
+  rapideCount: 0,
+  etapeDebutMs: 0,
+  stats: {
+    paradesOk: 0,
+    paradesTot: 0,
+    combosOk: 0,
+    erreurs: { tangente: 0, derivee: 0, signe: 0, variations: 0 }
+  },
+  anim: {
+    t: 0,
+    slash: 0,
+    bossHit: 0,
+    heroHit: 0,
+    shake: 0,
+    afficheVraieTangente: false,
+    particules: [],
+    textes: []
+  }
+};
+
+const $ = id => document.getElementById(id);
+const canvas = $("scene");
+const ctx = canvas.getContext("2d");
+
+function melanger(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function formatPente(m) {
+  if (m === 0.5) return "+0,5";
+  if (m === -0.5) return "−0,5";
+  return m > 0 ? `+${m}` : m < 0 ? `−${Math.abs(m)}` : "0";
+}
+
+function toast(titre, texte, genre = "") {
+  const el = $("toastCombat");
+  el.className = "toast-combat" + (genre ? " " + genre : "");
+  el.innerHTML = `<small>${titre}</small>${texte}`;
+  el.hidden = false;
+  clearTimeout(toast._tm);
+  toast._tm = setTimeout(() => { el.hidden = true; }, DUREE_CORRECTION);
+}
+
+/* ==================== HUD & RENDU ==================== */
+function majHud() {
+  const c = $("hudCoeurs");
+  let s = "";
+  for (let i = 0; i < etat.viesMax; i++) {
+    s += i < etat.vies ? "♥" : '<span class="vide">♥</span>';
+  }
+  c.innerHTML = s;
+
+  const pvWrap = $("bossPV");
+  pvWrap.innerHTML = "";
+  for (let i = 0; i < etat.bossPvMax; i++) {
+    const d = document.createElement("div");
+    d.className = "seg" + (i >= etat.bossPv ? " vide" : "");
+    pvWrap.appendChild(d);
+  }
+
+  $("piluleMode").textContent =
+    etat.mode === "parade" ? "PARADE TANGENTE" :
+    etat.mode === "combo" ? `COMBO ${etat.comboEtape + 1}/3` :
+    etat.mode.toUpperCase();
+
+  const b = $("badgeSerie");
+  if (etat.serie >= 2) {
+    b.hidden = false;
+    b.textContent = `SÉRIE ×${etat.serie}`;
+  } else {
+    b.hidden = true;
+  }
+
+  const pBadge = $("hudParchemin");
+  if (etat.bonusLynx) { pBadge.hidden = false; pBadge.textContent = "ŒIL DE LYNX"; }
+  else if (etat.bonusLameDouble) { pBadge.hidden = false; pBadge.textContent = "LAME ×3"; }
+  else { pBadge.hidden = true; }
+
+  $("hudScore").textContent = `${etat.score} PTS`;
+}
+
+function afficherRecordTitre() {
+  const r = lireRecord();
+  const el = $("titreRecord");
+  if (!el) return;
+  if (r.bestScore) {
+    el.hidden = false;
+    el.textContent = `RECORD : ${r.bestScore} PTS${r.bestRang ? " · RANG " + r.bestRang : ""}${r.victoires ? " · " + r.victoires + " SCEAU(X)" : ""}`;
+  } else {
+    el.hidden = true;
+  }
+}
+
+/* ==================== BOUCLE D'ANIMATION CANVAS ==================== */
+function dimensionnerCanvas() {
+  const r = canvas.parentElement.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.max(300, Math.round(r.width * dpr));
+  canvas.height = Math.max(200, Math.round(r.height * dpr));
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function emettreParticules(x, y, couleur, n = 16) {
+  for (let i = 0; i < n; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const vit = 40 + Math.random() * 140;
+    etat.anim.particules.push({
+      x, y,
+      vx: Math.cos(ang) * vit,
+      vy: Math.sin(ang) * vit,
+      vie: 0.45 + Math.random() * 0.25,
+      max: 0.7,
+      col: couleur,
+      taille: 3 + Math.floor(Math.random() * 4)
+    });
+  }
+}
+
+function texteFlottant(x, y, txt, col = "#ffe9a8") {
+  etat.anim.textes.push({ x, y, txt, col, vie: 1.0, max: 1.0 });
+}
+
+function dessinerNinjaPixel(x, y, couleurPrincipale, couleurBandeau, scale = 3, flip = false) {
+  ctx.save();
+  ctx.translate(x, y);
+  if (flip) ctx.scale(-1, 1);
+  const p = scale;
+  // Ombre
+  ctx.fillStyle = "rgba(0,0,0,0.45)";
+  ctx.fillRect(-5 * p, 6 * p, 10 * p, 2 * p);
+  // Corps
+  ctx.fillStyle = couleurPrincipale;
+  ctx.fillRect(-4 * p, -2 * p, 8 * p, 7 * p);
+  // Tête
+  ctx.fillRect(-4 * p, -8 * p, 8 * p, 6 * p);
+  // Bandeau
+  ctx.fillStyle = couleurBandeau;
+  ctx.fillRect(-4 * p, -7 * p, 8 * p, 2 * p);
+  ctx.fillRect(-7 * p, -7 * p, 3 * p, 1.4 * p);
+  // Yeux
+  ctx.fillStyle = "#ffe9a8";
+  ctx.fillRect(-2 * p, -5 * p, 2 * p, 1.5 * p);
+  ctx.fillRect(1 * p, -5 * p, 2 * p, 1.5 * p);
+  ctx.restore();
+}
+
+function dessinerBossOni(x, y, scale = 3.2) {
+  ctx.save();
+  const flotte = Math.sin(etat.anim.t * 3.1) * 4;
+  const secousse = etat.anim.bossHit > 0 ? Math.sin(etat.anim.t * 60) * 5 : 0;
+  ctx.translate(x + secousse, y + flotte);
+  const p = scale;
+  // Aura (plus intense en phase fureur <= 3 PV)
+  const fureur = etat.bossPv <= 3 && etat.mode !== "titre";
+  const auraR = (fureur ? 12.5 : 11) * p + Math.sin(etat.anim.t * 6) * (fureur ? 2 : 0.6);
+  ctx.fillStyle = etat.anim.bossHit > 0 ? "rgba(255,233,168,0.34)" : fureur ? "rgba(216,52,60,0.28)" : "rgba(216,52,60,0.16)";
+  ctx.beginPath(); ctx.arc(0, -p, auraR, 0, Math.PI * 2); ctx.fill();
+  // Cornes
+  ctx.fillStyle = "#ffe9a8";
+  ctx.fillRect(-5 * p, -12 * p, 2 * p, 3 * p);
+  ctx.fillRect(3 * p, -12 * p, 2 * p, 3 * p);
+  // Masque / tête
+  ctx.fillStyle = etat.anim.bossHit > 0 ? "#fff" : "#5e152e";
+  ctx.fillRect(-6 * p, -9 * p, 12 * p, 8 * p);
+  if (fureur) {
+    // Fissure sur le masque en Phase 2
+    ctx.fillStyle = "#ffe9a8";
+    ctx.fillRect(-1 * p, -9 * p, 1.2 * p, 3 * p);
+    ctx.fillRect(0, -6 * p, 1.2 * p, 3 * p);
+  }
+  // Cape / armure
+  ctx.fillStyle = "#2b1644";
+  ctx.fillRect(-7 * p, -1 * p, 14 * p, 9 * p);
+  ctx.fillStyle = "#d8343c";
+  ctx.fillRect(-5 * p, 0, 10 * p, 2 * p);
+  // Yeux ardents
+  ctx.fillStyle = "#ffe9a8";
+  ctx.fillRect(-4 * p, -6 * p, 3 * p, 2 * p);
+  ctx.fillRect(1 * p, -6 * p, 3 * p, 2 * p);
+  ctx.restore();
+}
+
+function paradeActuelle() {
+  return PARADES[etat.paradesOrdre[etat.paradeIndex % etat.paradesOrdre.length]];
+}
+
+function comboActuel() {
+  return COMBOS[etat.combosOrdre[etat.comboIndex % etat.combosOrdre.length]];
+}
+
+function dessinerRepereEtCourbe(w, h) {
+  const padX = 28;
+  const padY = 20;
+  const gw = w - padX * 2;
+  const gh = h - padY * 2;
+  const xMin = -3.5, xMax = 3.5;
+  const yMin = -3.2, yMax = 3.2;
+  const toX = x => padX + ((x - xMin) / (xMax - xMin)) * gw;
+  const toY = y => padY + ((yMax - y) / (yMax - yMin)) * gh;
+
+  // Fond carte graphe
+  ctx.fillStyle = "#120d26";
+  ctx.fillRect(padX - 6, padY - 6, gw + 12, gh + 12);
+  ctx.strokeStyle = "#312761";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(padX - 6, padY - 6, gw + 12, gh + 12);
+
+  // Grille entière
+  ctx.lineWidth = 1;
+  for (let gx = -3; gx <= 3; gx++) {
+    const px = toX(gx);
+    ctx.strokeStyle = gx === 0 ? "#5a4ca3" : "#241c4a";
+    ctx.beginPath(); ctx.moveTo(px, padY); ctx.lineTo(px, padY + gh); ctx.stroke();
+  }
+  for (let gy = -3; gy <= 3; gy++) {
+    const py = toY(gy);
+    ctx.strokeStyle = gy === 0 ? "#5a4ca3" : "#241c4a";
+    ctx.beginPath(); ctx.moveTo(padX, py); ctx.lineTo(padX + gw, py); ctx.stroke();
+  }
+
+  // Graduations discrètes
+  ctx.fillStyle = "#7e72b5";
+  ctx.font = "10px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  for (let gx = -3; gx <= 3; gx++) {
+    if (gx !== 0) ctx.fillText(String(gx), toX(gx), toY(0) + 12);
+  }
+  ctx.textAlign = "right";
+  for (let gy = -2; gy <= 2; gy++) {
+    if (gy !== 0) ctx.fillText(String(gy), toX(0) - 5, toY(gy) + 3);
+  }
+
+  const d = paradeActuelle();
+  const f = x => d.alpha * (x - d.a) * (x - d.a) + d.m * (x - d.a) + d.y0;
+
+  // Courbe f
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(padX - 4, padY - 4, gw + 8, gh + 8);
+  ctx.clip();
+
+  ctx.strokeStyle = "#7d9cff";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  let debut = true;
+  for (let i = 0; i <= 140; i++) {
+    const x = xMin + (i / 140) * (xMax - xMin);
+    const y = f(x);
+    const px = toX(x), py = toY(y);
+    if (debut) { ctx.moveTo(px, py); debut = false; }
+    else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+
+  // Triangle de pente si Œil de Lynx ou après erreur
+  if (etat.bonusLynx || etat.anim.afficheVraieTangente) {
+    const dx = Math.abs(d.m) === 0.5 ? 2 : 1;
+    const x2 = d.a + dx;
+    const y2 = d.y0 + d.m * dx;
+    if (x2 <= xMax && y2 >= yMin && y2 <= yMax) {
+      ctx.strokeStyle = "rgba(76,217,138,0.85)";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(toX(d.a), toY(d.y0));
+      ctx.lineTo(toX(x2), toY(d.y0));
+      ctx.lineTo(toX(x2), toY(y2));
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+
+  // Vraie tangente (après coup ou erreur)
+  if (etat.anim.afficheVraieTangente) {
+    ctx.strokeStyle = "#4cd98a";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(toX(d.a - 2.2), toY(d.y0 - d.m * 2.2));
+    ctx.lineTo(toX(d.a + 2.2), toY(d.y0 + d.m * 2.2));
+    ctx.stroke();
+  }
+
+  // Lame du joueur (pente choisie)
+  const mJoueur = PENTES[etat.penteIdx];
+  const ax = toX(d.a), ay = toY(d.y0);
+  const lx1 = toX(d.a - 2.4), ly1 = toY(d.y0 - mJoueur * 2.4);
+  const lx2 = toX(d.a + 2.4), ly2 = toY(d.y0 + mJoueur * 2.4);
+
+  // Halo lame
+  ctx.strokeStyle = etat.anim.slash > 0 ? "#4cd98a" : "rgba(255,233,168,0.35)";
+  ctx.lineWidth = 7;
+  ctx.beginPath(); ctx.moveTo(lx1, ly1); ctx.lineTo(lx2, ly2); ctx.stroke();
+
+  // Tranchant katana
+  ctx.strokeStyle = etat.anim.slash > 0 ? "#ffffff" : "#ffe9a8";
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(lx1, ly1); ctx.lineTo(lx2, ly2); ctx.stroke();
+
+  // Point cible A + projectile d'attaque glissant sur la tangente
+  if (!etat.verrou) {
+    const phase = (etat.anim.t * 0.75) % 1;
+    const dist = (1 - phase) * 2.1;
+    const ox = toX(d.a + dist);
+    const oy = toY(d.y0 + d.m * dist);
+    ctx.fillStyle = "rgba(216,52,60,0.38)";
+    ctx.beginPath(); ctx.arc(ox, oy, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#ff6b72";
+    ctx.beginPath(); ctx.arc(ox, oy, 4, 0, Math.PI * 2); ctx.fill();
+  }
+
+  const pulse = 5 + Math.sin(etat.anim.t * 6) * 1.5;
+  ctx.fillStyle = "rgba(216,52,60,0.35)";
+  ctx.beginPath(); ctx.arc(ax, ay, pulse + 4, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#ffe9a8";
+  ctx.beginPath(); ctx.arc(ax, ay, 5, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = "#d8343c";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.restore();
+
+  // Mini personnages en coins du graphe
+  dessinerBossOni(w - 42, 46, 2.1);
+  dessinerNinjaPixel(40, h - 30, "#24306e", "#d8343c", 2.1);
+}
+
+function dessinerAreneCombo(w, h) {
+  // Décor dojo nocturne
+  const grad = ctx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, "#120d29");
+  grad.addColorStop(1, "#221749");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Lune pixel
+  ctx.fillStyle = "rgba(255,233,168,0.14)";
+  ctx.beginPath(); ctx.arc(w * 0.5, h * 0.34, 46, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#ffe9a8";
+  ctx.beginPath(); ctx.arc(w * 0.5, h * 0.34, 28, 0, Math.PI * 2); ctx.fill();
+
+  // Sol tatami
+  ctx.fillStyle = "#191233";
+  ctx.fillRect(0, h - 42, w, 42);
+  ctx.fillStyle = "#3a2e6e";
+  ctx.fillRect(0, h - 42, w, 3);
+
+  // Combattants
+  const heroX = w * 0.24 + (etat.anim.slash > 0 ? 22 : 0) + (etat.anim.heroHit > 0 ? -10 : 0);
+  dessinerNinjaPixel(heroX, h - 54, "#24306e", "#d8343c", 3.4);
+  dessinerBossOni(w * 0.74, h * 0.52, 3.6);
+
+  // Onde slash lors d'un Jutsu critique
+  if (etat.anim.slash > 0) {
+    ctx.strokeStyle = "#ffe9a8";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(w * 0.72, h * 0.5, 48 * (1 - etat.anim.slash), -0.8, 1.1);
+    ctx.stroke();
+  }
+
+  // Formule géante du combo au centre haut (uniquement en phase combo)
+  if (etat.mode === "combo") {
+    const c = comboActuel();
+    ctx.fillStyle = "#0e0a1fe0";
+    const bw = Math.min(w - 28, 340);
+    ctx.fillRect((w - bw) / 2, 12, bw, 40);
+    ctx.strokeStyle = "#ffe9a8";
+    ctx.lineWidth = 2;
+    ctx.strokeRect((w - bw) / 2, 12, bw, 40);
+    ctx.fillStyle = "#ffe9a8";
+    ctx.font = "700 17px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(c.titre, w / 2, 32);
+  }
+}
+
+let dernierTemps = 0;
+function boucle(ts) {
+  const dt = Math.min(0.05, (ts - dernierTemps) / 1000 || 0.016);
+  dernierTemps = ts;
+  etat.anim.t += dt;
+  if (etat.anim.slash > 0) etat.anim.slash = Math.max(0, etat.anim.slash - dt);
+  if (etat.anim.bossHit > 0) etat.anim.bossHit = Math.max(0, etat.anim.bossHit - dt);
+  if (etat.anim.heroHit > 0) etat.anim.heroHit = Math.max(0, etat.anim.heroHit - dt);
+  if (etat.anim.shake > 0) etat.anim.shake = Math.max(0, etat.anim.shake - dt);
+
+  const w = canvas.clientWidth;
+  const h = canvas.clientHeight;
+  ctx.clearRect(0, 0, w, h);
+
+  ctx.save();
+  if (etat.anim.shake > 0) {
+    const amp = etat.anim.shake * 18;
+    ctx.translate((Math.random() - 0.5) * amp, (Math.random() - 0.5) * amp);
+  }
+
+  if (etat.mode === "parade") dessinerRepereEtCourbe(w, h);
+  else dessinerAreneCombo(w, h);
+
+  // Particules
+  for (let i = etat.anim.particules.length - 1; i >= 0; i--) {
+    const p = etat.anim.particules[i];
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vie -= dt;
+    if (p.vie <= 0) { etat.anim.particules.splice(i, 1); continue; }
+    ctx.globalAlpha = Math.max(0, p.vie / p.max);
+    ctx.fillStyle = p.col;
+    ctx.fillRect(p.x, p.y, p.taille, p.taille);
+    ctx.globalAlpha = 1;
+  }
+
+  // Textes flottants arcade
+  for (let i = etat.anim.textes.length - 1; i >= 0; i--) {
+    const tf = etat.anim.textes[i];
+    tf.y -= 32 * dt;
+    tf.vie -= dt;
+    if (tf.vie <= 0) { etat.anim.textes.splice(i, 1); continue; }
+    ctx.globalAlpha = Math.min(1, tf.vie * 1.6);
+    ctx.font = "700 13px 'Silkscreen', monospace";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#0b0818";
+    ctx.fillText(tf.txt, tf.x + 1, tf.y + 1);
+    ctx.fillStyle = tf.col;
+    ctx.fillText(tf.txt, tf.x, tf.y);
+    ctx.globalAlpha = 1;
+  }
+  ctx.restore();
+
+  requestAnimationFrame(boucle);
+}
+
+/* ==================== INTERACTION DIRECTE SUR LE GRAPHE ==================== */
+let dragGraphe = false;
+function reglerPenteDepuisPointeur(clientX, clientY) {
+  if (etat.mode !== "parade" || etat.verrou) return;
+  const rect = canvas.getBoundingClientRect();
+  const padX = 28, padY = 20;
+  const gw = rect.width - padX * 2;
+  const gh = rect.height - padY * 2;
+  const d = paradeActuelle();
+  const xMin = -3.5, xMax = 3.5, yMin = -3.2, yMax = 3.2;
+  const ax = rect.left + padX + ((d.a - xMin) / (xMax - xMin)) * gw;
+  const ay = rect.top + padY + ((yMax - d.y0) / (yMax - yMin)) * gh;
+  const dxPx = clientX - ax;
+  const dyPx = ay - clientY; // haut positif
+  if (Math.hypot(dxPx, dyPx) < 12) return;
+  // Convertir en pente mathématique (dx > 0 ou symétrique si doigt à gauche)
+  const dxMath = (dxPx / gw) * (xMax - xMin);
+  const dyMath = (dyPx / gh) * (yMax - yMin);
+  const mBrut = Math.abs(dxMath) < 0.08 ? (dyMath >= 0 ? 3 : -3) : dyMath / dxMath;
+  let meilleurIdx = 0;
+  let meilleurDiff = Infinity;
+  PENTES.forEach((m, i) => {
+    const diff = Math.abs(m - mBrut);
+    if (diff < meilleurDiff) { meilleurDiff = diff; meilleurIdx = i; }
+  });
+  if (meilleurIdx !== etat.penteIdx) {
+    etat.penteIdx = meilleurIdx;
+    sfx.tic();
+    majAffichagePente();
+  }
+}
+
+canvas.addEventListener("pointerdown", e => {
+  if (etat.mode !== "parade" || etat.verrou) return;
+  dragGraphe = true;
+  canvas.setPointerCapture(e.pointerId);
+  reglerPenteDepuisPointeur(e.clientX, e.clientY);
+});
+canvas.addEventListener("pointermove", e => {
+  if (dragGraphe) reglerPenteDepuisPointeur(e.clientX, e.clientY);
+});
+canvas.addEventListener("pointerup", () => { dragGraphe = false; });
+canvas.addEventListener("pointercancel", () => { dragGraphe = false; });
+
+function majAffichagePente() {
+  const val = $("penteVal");
+  const sl = $("penteSlider");
+  if (val) val.textContent = formatPente(PENTES[etat.penteIdx]);
+  if (sl) sl.value = String(etat.penteIdx);
+}
+
+/* ==================== LOGIQUE DES PHASES ==================== */
+function lancerParade() {
+  etat.mode = "parade";
+  etat.verrou = false;
+  etat.anim.afficheVraieTangente = false;
+  etat.penteIdx = 4; // 0
+  etat.etapeDebutMs = performance.now();
+  majHud();
+
+  const d = paradeActuelle();
+  $("console").innerHTML = `
+    <div class="consigne">
+      Incline ta lame à la pente <b>f′(${d.a})</b> de la tangente au point d’or (touche le graphe ou le curseur).
+    </div>
+    <div class="parade-ctrl">
+      <div class="pente-ligne">
+        <button class="cran-btn" id="penteMoins" type="button" aria-label="Diminuer la pente">−</button>
+        <div class="pente-affiche">Pente : <span id="penteVal">0</span></div>
+        <button class="cran-btn" id="pentePlus" type="button" aria-label="Augmenter la pente">+</button>
+      </div>
+      <div class="glissiere-wrap">
+        <input class="pente-slider" id="penteSlider" type="range" min="0" max="${PENTES.length - 1}" value="4" aria-label="Réglage de pente">
+        <div class="pente-reperes"><span>−3</span><span>−1</span><span>0</span><span>+1</span><span>+3</span></div>
+      </div>
+      <button class="btn-action" id="btnParer" type="button">PARER LA TANGENTE</button>
+    </div>
+  `;
+
+  $("penteMoins").onclick = () => {
+    if (etat.verrou) return;
+    etat.penteIdx = Math.max(0, etat.penteIdx - 1);
+    sfx.tic(); majAffichagePente();
+  };
+  $("pentePlus").onclick = () => {
+    if (etat.verrou) return;
+    etat.penteIdx = Math.min(PENTES.length - 1, etat.penteIdx + 1);
+    sfx.tic(); majAffichagePente();
+  };
+  $("penteSlider").oninput = e => {
+    if (etat.verrou) return;
+    etat.penteIdx = Number(e.target.value);
+    sfx.tic(); majAffichagePente();
+  };
+  $("btnParer").onclick = validerParade;
+}
+
+function validerParade() {
+  if (etat.verrou) return;
+  etat.verrou = true;
+  const d = paradeActuelle();
+  const mChoisi = PENTES[etat.penteIdx];
+  etat.stats.paradesTot++;
+  etat.anim.afficheVraieTangente = true;
+
+  if (mChoisi === d.m) {
+    etat.stats.paradesOk++;
+    etat.serie++;
+    etat.maxSerie = Math.max(etat.maxSerie, etat.serie);
+    const rapide = (performance.now() - etat.etapeDebutMs) < 6000;
+    if (rapide) etat.rapideCount++;
+    const gain = 100 + Math.min(4, etat.serie) * 25 + (rapide ? 50 : 0);
+    etat.score += gain;
+    etat.anim.slash = 0.35;
+    etat.anim.shake = 0.14;
+    sfx.paradeOk();
+    const cx = canvas.clientWidth * 0.5, cy = canvas.clientHeight * 0.45;
+    emettreParticules(cx, cy, "#4cd98a", 22);
+    texteFlottant(cx, cy - 12, rapide ? `PARADE ÉCLAIR +${gain}` : `PARADE +${gain}`, "#4cd98a");
+    toast("PARADE PARFAITE !", `f′(${d.a}) = ${formatPente(d.m)}. Garde brisée, place au Combo !`, "ok");
+    majHud();
+    setTimeout(() => { etat.paradeIndex++; lancerCombo(); }, 900);
+  } else {
+    etat.stats.erreurs.tangente++;
+    etat.serie = 0;
+    etat.vies--;
+    etat.anim.heroHit = 0.4;
+    etat.anim.shake = 0.25;
+    sfx.paradeKo();
+    const cx = canvas.clientWidth * 0.5, cy = canvas.clientHeight * 0.5;
+    emettreParticules(cx, cy, "#d8343c", 18);
+    texteFlottant(cx, cy - 12, "−1 ♥", "#ff6b72");
+    toast("GARDE PERCÉE (−1 ♥)", `Attendu : ${formatPente(d.m)}. ${d.indice}`, "ko");
+    majHud();
+    setTimeout(() => {
+      etat.paradeIndex++;
+      if (etat.vies <= 0) terminerPartie(false);
+      else lancerParade();
+    }, DUREE_CORRECTION);
+  }
+}
+
+/* ==================== COMBO EN 3 COUPS ==================== */
+function lancerCombo() {
+  etat.mode = "combo";
+  etat.comboEtape = 0;
+  etat.verrou = false;
+  etat.etapeDebutMs = performance.now();
+  const c = comboActuel();
+  etat.saisieSignes = new Array(c.signesOk.length).fill("");
+  etat.saisieFleches = new Array(c.flechesOk.length).fill("");
+  afficherEtapeCombo();
+}
+
+function pistesHtml() {
+  const labels = ["1. f′(x)", "2. Signe", "3. Variations"];
+  return `<div class="combo-piste">${labels.map((l, i) => {
+    const cls = i < etat.comboEtape ? "ok" : i === etat.comboEtape ? "en-cours" : "";
+    return `<div class="etape-pill ${cls}">${l}</div>`;
+  }).join("")}</div>`;
+}
+
+function construireGrilleTableau(c, avecVariations) {
+  const nbInt = c.signesOk.length;
+  // Colonnes : 54px (label) + [1fr (intervalle), 26px (pivot)] * (nbInt - 1) + 1fr (dernier intervalle)
+  const cols = ["54px"];
+  for (let i = 0; i < nbInt; i++) {
+    cols.push("1fr");
+    if (i < c.charnieres.length) cols.push("26px");
+  }
+  const tpl = `grid-template-columns:${cols.join(" ")}`;
+
+  // Ligne x
+  let ligneX = `<div class="gt-lbl">x</div>`;
+  for (let i = 0; i < nbInt; i++) {
+    const g = i === 0 ? `<span class="gt-borne-g">−∞</span>` : "";
+    const d = i === nbInt - 1 ? `<span class="gt-borne-d">+∞</span>` : "";
+    ligneX += `<div class="gt-zone">${g}${d}</div>`;
+    if (i < c.charnieres.length) ligneX += `<div class="gt-pivot">${c.charnieres[i]}</div>`;
+  }
+
+  // Ligne f'(x)
+  let ligneSigne = `<div class="gt-lbl">f′(x)</div>`;
+  for (let i = 0; i < nbInt; i++) {
+    if (avecVariations) {
+      ligneSigne += `<div class="gt-zone"><b>${c.signesOk[i]}</b></div>`;
+    } else {
+      const val = etat.saisieSignes[i] || "?";
+      ligneSigne += `<div class="gt-zone"><button type="button" class="cell-tap ${etat.saisieSignes[i] ? "rempli" : ""}" data-idx="${i}">${val}</button></div>`;
+    }
+    if (i < c.charnieres.length) ligneSigne += `<div class="gt-pivot zero">0</div>`;
+  }
+
+  let html = `<div class="grille-tableau">
+    <div class="gt-ligne" style="${tpl}">${ligneX}</div>
+    <div class="gt-ligne" style="${tpl}">${ligneSigne}</div>`;
+
+  if (avecVariations) {
+    let ligneVar = `<div class="gt-lbl">f</div>`;
+    for (let i = 0; i < nbInt; i++) {
+      const fl = etat.saisieFleches[i] || "?";
+      ligneVar += `<div class="gt-zone"><button type="button" class="cell-tap fleche ${etat.saisieFleches[i] ? "rempli" : ""}" data-idx="${i}">${fl}</button></div>`;
+      if (i < c.charnieres.length) ligneVar += `<div class="gt-pivot"></div>`;
+    }
+    html += `<div class="gt-ligne" style="${tpl}">${ligneVar}</div>`;
+  }
+
+  html += `</div>`;
+  return html;
+}
+
+function afficherEtapeCombo() {
+  majHud();
+  const c = comboActuel();
+
+  if (etat.comboEtape === 0) {
+    const choix = melanger(c.choixDerivee);
+    $("console").innerHTML = `
+      ${pistesHtml()}
+      <div class="consigne"><b>Coup 1 :</b> Quelle est la dérivée <span class="expr">f′(x)</span> de ${c.titre} ?</div>
+      <div class="choix-grille">
+        ${choix.map(ch => `<button class="choix-btn" type="button" data-val="${ch}">${ch}</button>`).join("")}
+      </div>
+    `;
+    $("console").querySelectorAll(".choix-btn").forEach(btn => {
+      btn.onclick = () => {
+        if (etat.verrou) return;
+        etat.verrou = true;
+        if (btn.dataset.val === c.deriveeOk) {
+          btn.classList.add("ok");
+          etat.score += 75;
+          sfx.coupOk();
+          etat.comboEtape = 1;
+          setTimeout(() => { etat.verrou = false; afficherEtapeCombo(); }, 320);
+        } else {
+          btn.classList.add("ko");
+          echecCombo("derivee", `Coup 1 raté : pour ${c.titre}, on obtient f′(x) = ${c.deriveeOk}.`);
+        }
+      };
+    });
+    return;
+  }
+
+  if (etat.comboEtape === 1) {
+    const complet = etat.saisieSignes.every(Boolean);
+    $("console").innerHTML = `
+      ${pistesHtml()}
+      <div class="consigne"><b>Coup 2 :</b> Tape chaque case pour remplir le signe de <span class="expr">f′(x) = ${c.deriveeOk}</span>.</div>
+      ${construireGrilleTableau(c, false)}
+      <button class="btn-action jade" id="btnValSigne" type="button" ${complet ? "" : "disabled"}>VALIDER LE SIGNE</button>
+    `;
+    $("console").querySelectorAll(".cell-tap").forEach(b => {
+      b.onclick = () => {
+        if (etat.verrou) return;
+        const idx = Number(b.dataset.idx);
+        const cur = etat.saisieSignes[idx];
+        etat.saisieSignes[idx] = cur === "+" ? "−" : "+";
+        sfx.tic();
+        afficherEtapeCombo();
+      };
+    });
+    $("btnValSigne").onclick = () => {
+      if (etat.verrou) return;
+      etat.verrou = true;
+      const ok = etat.saisieSignes.every((v, i) => v === c.signesOk[i]);
+      if (ok) {
+        etat.score += 100;
+        sfx.coupOk();
+        etat.comboEtape = 2;
+        setTimeout(() => { etat.verrou = false; afficherEtapeCombo(); }, 280);
+      } else {
+        echecCombo("signe", `Bloqué au Coup 2 (Signe) : ${c.explicationSigne}`);
+      }
+    };
+    return;
+  }
+
+  // Coup 3 : Variations
+  const complet = etat.saisieFleches.every(Boolean);
+  $("console").innerHTML = `
+    ${pistesHtml()}
+    <div class="consigne"><b>Jutsu Final :</b> Déduis les variations de <b>f</b> (↗ ou ↘).</div>
+    ${construireGrilleTableau(c, true)}
+    <button class="btn-action rouge" id="btnJutsu" type="button" ${complet ? "" : "disabled"}>FRAPPER (JUTSU CRITIQUE)</button>
+  `;
+  $("console").querySelectorAll(".cell-tap").forEach(b => {
+    b.onclick = () => {
+      if (etat.verrou) return;
+      const idx = Number(b.dataset.idx);
+      etat.saisieFleches[idx] = etat.saisieFleches[idx] === "↗" ? "↘" : "↗";
+      sfx.tic();
+      afficherEtapeCombo();
+    };
+  });
+  $("btnJutsu").onclick = () => {
+    if (etat.verrou) return;
+    etat.verrou = true;
+    const ok = etat.saisieFleches.every((v, i) => v === c.flechesOk[i]);
+    if (ok) {
+      reussiteCombo();
+    } else {
+      echecCombo("variations", `Bloqué au Coup 3 (Variations) : ${c.explicationVar}`);
+    }
+  };
+}
+
+function reussiteCombo() {
+  const degats = etat.bonusLameDouble ? 3 : 2;
+  etat.bonusLameDouble = false;
+  etat.bossPv = Math.max(0, etat.bossPv - degats);
+  etat.stats.combosOk++;
+  etat.serie++;
+  etat.maxSerie = Math.max(etat.maxSerie, etat.serie);
+  const rapide = (performance.now() - etat.etapeDebutMs) < 12000;
+  if (rapide) etat.rapideCount++;
+  const gain = 200 + Math.min(5, etat.serie) * 40 + (rapide ? 75 : 0);
+  etat.score += gain;
+  etat.anim.slash = 0.45;
+  etat.anim.bossHit = 0.55;
+  etat.anim.shake = 0.24;
+  sfx.critique();
+  const bx = canvas.clientWidth * 0.72, by = canvas.clientHeight * 0.5;
+  emettreParticules(bx, by, "#ffe9a8", 30);
+  texteFlottant(bx, by - 24, `CRITIQUE −${degats} PV !`, "#ffe9a8");
+  texteFlottant(canvas.clientWidth * 0.35, canvas.clientHeight * 0.38, `+${gain} PTS`, "#4cd98a");
+  toast(`JUTSU CRITIQUE (−${degats} PV BOSS)`, `Combo 3/3 validé (+${gain} pts) !`, "ok");
+  majHud();
+
+  setTimeout(() => {
+    etat.comboIndex++;
+    if (etat.bossPv <= 0) {
+      terminerPartie(true);
+    } else if (!etat.parcheminPris && etat.bossPv <= Math.ceil(etat.bossPvMax / 2)) {
+      ouvrirParchemin();
+    } else {
+      lancerParade();
+    }
+  }, 1150);
+}
+
+function echecCombo(type, msg) {
+  etat.stats.erreurs[type]++;
+  etat.serie = 0;
+  etat.vies--;
+  etat.anim.heroHit = 0.45;
+  etat.anim.shake = 0.25;
+  sfx.paradeKo();
+  texteFlottant(canvas.clientWidth * 0.24, canvas.clientHeight * 0.65, "−1 ♥", "#ff6b72");
+  toast("COMBO BRISÉ (−1 ♥)", msg, "ko");
+  majHud();
+  setTimeout(() => {
+    etat.comboIndex++;
+    if (etat.vies <= 0) terminerPartie(false);
+    else lancerParade();
+  }, DUREE_CORRECTION);
+}
+
+/* ==================== PARCHEMIN ROGUELITE ==================== */
+function ouvrirParchemin() {
+  etat.mode = "parchemin";
+  etat.parcheminPris = true;
+  majHud();
+  const liste = $("listeParchemins");
+  liste.innerHTML = "";
+  PARCHEMINS.forEach(p => {
+    const b = document.createElement("button");
+    b.className = "parchemin-btn";
+    b.type = "button";
+    b.innerHTML = `<strong>${p.nom}</strong><span>${p.desc}</span>`;
+    b.onclick = () => {
+      sfx.coupOk();
+      if (p.id === "coeur") {
+        etat.viesMax = Math.max(etat.viesMax, Math.min(4, etat.vies + 1));
+        etat.vies = Math.min(4, etat.vies + 1);
+      } else if (p.id === "lynx") {
+        etat.bonusLynx = true;
+      } else if (p.id === "double") {
+        etat.bonusLameDouble = true;
+      }
+      $("ecranParchemin").hidden = true;
+      toast("PARCHEMIN ACTIVÉ", p.nom, "ok");
+      lancerParade();
+    };
+    liste.appendChild(b);
+  });
+  $("ecranParchemin").hidden = false;
+}
+
+/* ==================== FIN & PARTAGE ==================== */
+function diagnosticPrincipal() {
+  const e = etat.stats.erreurs;
+  const entries = [
+    ["tangente", "la lecture de pente d’une tangente (Δy / Δx)"],
+    ["derivee", "le calcul de la fonction dérivée f′(x)"],
+    ["signe", "l’étude du signe de f′(x) autour de ses zéros"],
+    ["variations", "le lien entre le signe de f′(x) et le sens de variation de f"]
+  ];
+  entries.sort((a, b) => e[b[0]] - e[a[0]]);
+  if (e[entries[0][0]] === 0) {
+    return "Aucune erreur détectée : tu maîtrises tangentes, dérivée et tableaux de variations.";
+  }
+  return `Point à travailler en priorité : <b>${entries[0][1]}</b> (${e[entries[0][0]]} blocage${e[entries[0][0]] > 1 ? "s" : ""}).`;
+}
+
+function calculerRang(victoire) {
+  const totErr = Object.values(etat.stats.erreurs).reduce((a, b) => a + b, 0);
+  if (!victoire) return { lettre: "C", titre: "APPRENTI DE LA LAME" };
+  if (totErr === 0) return { lettre: "S", titre: "MAÎTRE DES TANGENTES" };
+  if (totErr <= 1) return { lettre: "A", titre: "SHINOBI DÉRIVATEUR" };
+  return { lettre: "B", titre: "GARDIEN ÉPROUVÉ" };
+}
+
+function terminerPartie(victoire) {
+  etat.mode = "fin";
+  if (victoire) etat.score += etat.vies * 150;
+  majHud();
+  if (victoire) sfx.victoire(); else sfx.defaite();
+
+  const rang = calculerRang(victoire);
+  const rec = sauverRecord(etat.score, rang.lettre, victoire);
+  afficherRecordTitre();
+
+  $("finTag").textContent = victoire ? "SCEAU I BRISÉ" : "CHUTE DANS LA TOUR";
+  $("finTitre").textContent = victoire ? "Gardien vaincu !" : "Vaincu par le Gardien";
+  $("finRang").hidden = false;
+  $("finRangLettre").textContent = rang.lettre;
+  $("finRangTitre").textContent = rang.titre;
+  $("finScoreDetail").textContent = `${etat.score} pts${rec.bestScore ? ` · Record ${rec.bestScore}` : ""}`;
+
+  $("finStats").innerHTML = `
+    <div class="stat-boite"><small>PARADES TANGENTE</small><strong>${etat.stats.paradesOk}/${etat.stats.paradesTot}</strong></div>
+    <div class="stat-boite"><small>COMBOS 3/3</small><strong>${etat.stats.combosOk}</strong></div>
+    <div class="stat-boite"><small>MEILLEURE SÉRIE</small><strong>×${etat.maxSerie}</strong></div>
+    <div class="stat-boite"><small>COUPS ÉCLAIRS</small><strong>⚡${etat.rapideCount}</strong></div>
+  `;
+  const diag = $("finDiag");
+  diag.className = "diag-box" + (victoire ? " victoire" : "");
+  diag.innerHTML = diagnosticPrincipal();
+
+  const iconeFin = victoire ? `🏆 Sceau I · Rang ${rang.lettre}` : `💀 Bloqué à ${etat.bossPv}/${etat.bossPvMax} PV`;
+  const textePartage =
+    `🏯 Tour des Sceaux · Dérivation\n` +
+    `${iconeFin} · ${etat.score} pts · 🔥 Série ×${etat.maxSerie}\n` +
+    `🗡️ Parades ${etat.stats.paradesOk}/${etat.stats.paradesTot} · ⚡ Combos ${etat.stats.combosOk}`;
+  $("finPartage").textContent = textePartage;
+  $("btnCopier").textContent = "COPIER MON RÉSULTAT";
+  // Site : écran de fin commun et compteur
+  if (window.SenseiFin) {
+    SenseiFin.compter(victoire ? 'tour-fin-gagne' : 'tour-fin-perdu');
+    const ancien = $('finSite'); if (ancien) ancien.remove();
+    const rates = { derivation: Object.values(etat.stats.erreurs).reduce((a, b) => a + b, 0) };
+    const b = SenseiFin.bloc({ jeu: 'tour', rates }); b.id = 'finSite';
+    document.querySelector('#ecranFin .actions-fin').after(b);
+  }
+  $("ecranFin").hidden = false;
+}
+
+/* ==================== DÉMARRAGE & ÉVÉNEMENTS ==================== */
+function demarrerPartie() {
+  if (window.SenseiFin) SenseiFin.compter('tour-partie');
+  etat.vies = 3;
+  etat.viesMax = 3;
+  etat.bossPv = PV_BOSS;
+  etat.bossPvMax = PV_BOSS;
+  etat.paradeIndex = 0;
+  etat.comboIndex = 0;
+  etat.paradesOrdre = melanger(PARADES.map((_, i) => i));
+  etat.combosOrdre = melanger(COMBOS.map((_, i) => i));
+  etat.parcheminPris = false;
+  etat.bonusLynx = false;
+  etat.bonusLameDouble = false;
+  etat.serie = 0;
+  etat.maxSerie = 0;
+  etat.score = 0;
+  etat.rapideCount = 0;
+  etat.stats = {
+    paradesOk: 0, paradesTot: 0, combosOk: 0,
+    erreurs: { tangente: 0, derivee: 0, signe: 0, variations: 0 }
+  };
+  $("ecranTitre").hidden = true;
+  $("ecranParchemin").hidden = true;
+  $("ecranFin").hidden = true;
+  dimensionnerCanvas();
+  lancerParade();
+}
+
+$("btnDemarrer").onclick = () => { sfx.coupOk(); demarrerPartie(); };
+$("btnRejouer").onclick = () => { sfx.coupOk(); demarrerPartie(); };
+$("btnSon").onclick = () => {
+  sonActif = !sonActif;
+  $("btnSon").textContent = sonActif ? "SON" : "MUET";
+  $("btnSon").classList.toggle("actif", sonActif);
+};
+$("btnCopier").onclick = async () => {
+  const txt = $("finPartage").textContent;
+  try {
+    await navigator.clipboard.writeText(txt);
+    $("btnCopier").textContent = "COPIÉ !";
+  } catch {
+    $("btnCopier").textContent = "SÉLECTIONNE LE TEXTE CI-DESSUS";
+  }
+};
+
+window.addEventListener("keydown", e => {
+  if (etat.mode !== "parade" || etat.verrou) return;
+  if (e.key === "ArrowLeft") {
+    e.preventDefault();
+    etat.penteIdx = Math.max(0, etat.penteIdx - 1);
+    sfx.tic(); majAffichagePente();
+  } else if (e.key === "ArrowRight") {
+    e.preventDefault();
+    etat.penteIdx = Math.min(PENTES.length - 1, etat.penteIdx + 1);
+    sfx.tic(); majAffichagePente();
+  } else if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    validerParade();
+  }
+});
+
+window.addEventListener("resize", dimensionnerCanvas);
+dimensionnerCanvas();
+afficherRecordTitre();
+majHud();
+requestAnimationFrame(boucle);
+})();
+</script>
+</body>
+</html>

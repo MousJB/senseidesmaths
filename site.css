@@ -130,7 +130,7 @@ img{max-width:100%;height:auto;display:block}
   .affiche.vedette p{font-size:1.05rem;max-width:52ch}
   .affiche.vedette .jouer{margin-top:8px;font-size:1.1rem}
 }
-@media (min-width:1180px){.affiches:has(.vedette){grid-template-columns:repeat(3,1fr)}}
+@media (min-width:1180px){.affiches:has(.vedette){grid-template-columns:repeat(4,1fr)}}
 
 /* Séries flash : chronomètre */
 .bloc-flash{display:grid;gap:18px;align-items:center;background:#fff;border-radius:18px;padding:clamp(18px,3vw,30px);box-shadow:0 0 0 2px var(--encre),8px 8px 0 var(--lanterne)}
