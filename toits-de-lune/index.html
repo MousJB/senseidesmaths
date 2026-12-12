@@ -13,6 +13,7 @@
 <meta name="theme-color" content="#110d24"><link rel="icon" href="../logo.jpg">
 <script data-goatcounter="https://senseidesmaths.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script src="../fin.js"></script>
+<script src="../tel.js"></script>
 <meta name="claude:search" content="Toits de lune est un petit jeu de plateforme en pixel art : un ninja court et saute de toit en toit sous la lune, ramasse des parchemins pour gagner des mon (une monnaie), s'envoie des défis avec sa rivale, choisit des pouvoirs entre les nuits, débloque de nouveaux pouvoirs d'une partie à l'autre, évite des lanternes hantées, en course contre une ninja rivale pilotée par l'ordinateur. Quatre nuits dont un combat contre un gardien, une question de maths à chaque fin de nuit, à laquelle on répond en sautant sur la lanterne qui porte la bonne réponse, double saut, commandes clavier et tactiles. Ambiance rétro 16 bits, ville japonaise de nuit.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
@@ -76,6 +77,12 @@ body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   .panneau,.etiquettes{inset:0}
   .boitier:has(.panneau:not([hidden])) .tactile,.boitier:has(.calcul:not([hidden])) .tactile{display:none}
   .boitier:has(.panneau:not([hidden])) .aide{top:4px;right:4px;bottom:auto;left:auto;transform:none}
+}
+/* Couché : la question et sa correction se posent sous le sol, jamais sur les lanternes */
+@media (pointer:coarse) and (orientation:landscape) and (max-height:560px){
+  body .banniere{top:auto;bottom:4px;width:min(50%,460px);padding:4px 8px;font-size:12px;max-height:25%;overflow:auto;z-index:3}
+  body .banniere small{font-size:9px}
+  .boitier:has(.banniere:not([hidden])) .aide{display:none}
 }
 .tourne{display:none}
 @media (pointer:coarse) and (orientation:portrait){.tourne{display:block;text-align:center;font-size:12px;opacity:.7;margin:4px 0 0}}
@@ -141,6 +148,7 @@ footer{max-width:1000px;margin:0 auto;padding:0 16px 24px;font-size:12px;opacity
 @media(min-width:601px){.options[open] .cartes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0}.options[open] .carte{width:auto;min-height:0;padding:6px 8px;font-size:11px}.options[open] .carte b{font-size:11px}}
 @media (hover:hover) and (pointer:fine){#pBouton::after{content:' ↑';opacity:.7}}
 </style>
+<link rel="stylesheet" href="../tel.css">
 </head>
 <body>
 <header>
@@ -838,7 +846,7 @@ class Nuit extends Phaser.Scene{
     const carte=brut.map((l,r)=>{l=l.padEnd(gC+SALLE,' ');const bloc=r>gR&&l[gC]==='#'?'#':' ';return l.slice(0,gC)+bloc.repeat(SALLE)+l.slice(gC+SALLE)}),L=Math.max(...carte.map(l=>l.length))*16,H=carte.length*16;
     this.carte=carte;this.L=L;
     const fond=FONDS[etat.niveau];
-    if(this.textures.exists(fond)){const f=this.add.image(0,0,fond).setOrigin(0);f.setScrollFactor(Math.max(0,Math.min(1,(f.width-320)/Math.max(1,L-320))),0);
+    if(this.textures.exists(fond)){const f=this.add.image(0,0,fond).setOrigin(0);f.setScrollFactor(Math.max(0,Math.min(1,(f.width-this.cameras.main.width)/Math.max(1,L-this.cameras.main.width))),0);
       this.v1=null}
     else{this.add.image(0,0,'ciel').setOrigin(0).setScrollFactor(0);
     this.add.image(250,40,'lune').setScrollFactor(0);
@@ -880,10 +888,10 @@ class Nuit extends Phaser.Scene{
     for(const k in ouverts)this.bloc(ouverts[k]);
     this.feux=this.physics.add.group();this.tir=1500;$('hBoss').hidden=!this.boss;
     this.Q=question(etat.niveau,'f');this.question=false;
-    $('bTheme').textContent=`Question de la nuit · ${this.Q.theme} · ${etoiles(this.Q.niv)}`;$('bQuestion').textContent=this.Q.q;$('banniere').hidden=true;
+    $('bTheme').textContent=`Question de la nuit · ${this.Q.theme} · ${etoiles(this.Q.niv)}`;$('bQuestion').textContent=this.Q.q;$('banniere').dataset.g='n';$('banniere').hidden=true;
     this.reponses=this.physics.add.group({allowGravity:false,immovable:true});const et=$('etiquettes');et.textContent='';
     this.Q.opts.forEach((o,i)=>{const x=(gC+3+i*4)*16+8,y=(gR+1)*16-50,l=this.reponses.create(x,y,'lanterne').play('vole').setScale(1.5).setTint(0xfff0a0);
-      l.body.setSize(12,12).gameObject.setDepth(2);const d=document.createElement('div');d.className='etiq';d.textContent=o;et.appendChild(d);l.setData({y0:y,txt:o,etiq:d});
+      l.body.setSize(12,12).gameObject.setDepth(2);const d=document.createElement('div');d.className='etiq';d.textContent=o;d.dataset.g='n';et.appendChild(d);l.setData({y0:y,txt:o,etiq:d});
       l.halo=this.add.image(x,y,'halo').setDepth(1).setBlendMode(Phaser.BlendModes.ADD).setAlpha(.55)});
     if(pv('verite'))melanger(this.reponses.getChildren().filter(l=>l.getData('txt')!==this.Q.bonne)).slice(0,2).forEach(l=>{
       l.setData('eteinte',true).setAlpha(.25);l.body.enable=false;l.getData('etiq').classList.add('ko')});
@@ -912,7 +920,7 @@ class Nuit extends Phaser.Scene{
     this.porteM=null;this.repM=this.physics.add.group({allowGravity:false,immovable:true});
     if(MI){const [mc,mf]=MI,Q=question(etat.niveau,'m'),y=mf*16-50,P={Q,faite:false,montre:false,salleX:(mc-6)*16};
       Q.opts.forEach((o,i)=>{const x=(mc+3+i*4)*16+8,l=this.repM.create(x,y,'lanterne').play('vole').setScale(1.5).setTint(0xfff0a0).setDepth(2);
-        l.body.setSize(12,12);const d=document.createElement('div');d.className='etiq';d.textContent=o;et.appendChild(d);l.setData({y0:y,txt:o,etiq:d});
+        l.body.setSize(12,12);const d=document.createElement('div');d.className='etiq';d.textContent=o;d.dataset.g='m';et.appendChild(d);l.setData({y0:y,txt:o,etiq:d});
         l.halo=this.add.image(x,y,'halo').setDepth(1).setBlendMode(Phaser.BlendModes.ADD).setAlpha(.55)});
       if(pv('verite'))melanger(this.repM.getChildren().filter(l=>l.getData('txt')!==Q.bonne)).slice(0,2).forEach(l=>{
         l.setData('eteinte',true).setAlpha(.25);l.body.enable=false;l.getData('etiq').classList.add('ko')});
@@ -920,7 +928,7 @@ class Nuit extends Phaser.Scene{
       P.porte=this.add.image(bx,mf*16,'barriere').setOrigin(.5,1).setDepth(3);
       P.rayon=this.add.rectangle(bx,(mf*16-48)/2,4,mf*16-48,0xb9a6ff,.22).setDepth(3);
       this.physics.add.overlap(this.moi.s,this.repM,(a,l)=>this.choisirM(l));this.porteM=P}
-    if(etat.niveau===3){const t=this.add.text(160,34,"Nouveau : le saut mural !\nEn l'air contre un mur, saute encore.",{fontFamily:'Silkscreen,monospace',fontSize:'8px',color:'#ffe9a8',align:'center',backgroundColor:'#0d0a1ecc',padding:{x:4,y:3}})
+    if(etat.niveau===3){const t=this.add.text(this.cameras.main.width/2,34,"Nouveau : le saut mural !\nEn l'air contre un mur, saute encore.",{fontFamily:'Silkscreen,monospace',fontSize:'8px',color:'#ffe9a8',align:'center',backgroundColor:'#0d0a1ecc',padding:{x:4,y:3}})
       .setOrigin(.5).setScrollFactor(0).setDepth(9).setResolution(4);this.tweens.add({targets:t,alpha:0,delay:6000,duration:800,onComplete:()=>t.destroy()})}
     musique.jouer(etat.niveau);
     const cam=this.cameras.main;cam.setBounds(0,0,L,H);cam.startFollow(this.moi.s,true,.12,.12);cam.setDeadzone(40,30);
@@ -1004,7 +1012,7 @@ class Nuit extends Phaser.Scene{
   hudBoss(pv){$('hBoss').textContent='Gardien '+'♦'.repeat(pv)+'◇'.repeat(3-pv)}
   // Consigne courte en haut de l'écran, qui s'efface seule
   consigne(txt,duree=3500){if(this.txtConsigne)this.txtConsigne.destroy();
-    const t=this.txtConsigne=this.add.text(160,30,txt,{fontFamily:'Silkscreen,monospace',fontSize:'10px',color:'#ffe9a8',align:'center',backgroundColor:'#0d0a1ecc',padding:{x:5,y:3}})
+    const t=this.txtConsigne=this.add.text(this.cameras.main.width/2,30,txt,{wordWrap:{width:this.cameras.main.width-16},fontFamily:'Silkscreen,monospace',fontSize:'10px',color:'#ffe9a8',align:'center',backgroundColor:'#0d0a1ecc',padding:{x:5,y:3}})
       .setOrigin(.5).setScrollFactor(0).setDepth(9).setResolution(4);this.tweens.add({targets:t,alpha:0,delay:duree,duration:600,onComplete:()=>t.destroy()})}
   bulleBoss(txt,x,y){const t=this.add.text(x,y,txt,{fontFamily:'Silkscreen,monospace',fontSize:'10px',color:'#ffd166',stroke:'#1b1530',strokeThickness:3}).setOrigin(.5).setDepth(9).setResolution(4);
     this.tweens.add({targets:t,y:y-18,alpha:0,delay:500,duration:700,onComplete:()=>t.destroy()})}
@@ -1131,16 +1139,16 @@ class Nuit extends Phaser.Scene{
       if(st<=0){const ay=hy-10+Math.sin(t/150)*2;g.fillStyle(0xffe9a8).fillTriangle(B.x-5,ay-6,B.x+5,ay-6,B.x,ay)}}
     else if(this.marqueBoss)this.marqueBoss.clear();
     this.repM.getChildren().forEach((l,i)=>{l.y=l.getData('y0')+Math.sin(t/400+i)*3;if(l.body.enable)l.body.updateFromGameObject();if(l.visible)l.halo.setPosition(l.x,l.y);
-      const d=l.getData('etiq');d.hidden=!l.visible;d.style.left=((l.x-cam.scrollX)/320*100)+'%';d.style.top=((l.y-14-cam.scrollY)/192*100)+'%'});
-    const PM=this.porteM;if(PM&&!PM.faite&&!PM.montre&&this.moi.s.x>PM.salleX){PM.montre=true;$('bTheme').textContent=`Porte du milieu · ${PM.Q.theme} · ${etoiles(PM.Q.niv)}`;$('bQuestion').textContent=PM.Q.q;$('banniere').hidden=false;bip(660,.1)}
+      const d=l.getData('etiq');d.hidden=!l.visible;d.style.left=((l.x-cam.scrollX)/cam.width*100)+'%';d.style.top=((l.y-14-cam.scrollY)/192*100)+'%'});
+    const PM=this.porteM;if(PM&&!PM.faite&&!PM.montre&&this.moi.s.x>PM.salleX){PM.montre=true;$('bTheme').textContent=`Porte du milieu · ${PM.Q.theme} · ${etoiles(PM.Q.niv)}`;$('bQuestion').textContent=PM.Q.q;$('banniere').dataset.g='m';$('banniere').hidden=false;bip(660,.1)}
     this.reponses.getChildren().forEach((l,i)=>{l.y=l.getData('y0')+Math.sin(t/400+i)*3;l.body.updateFromGameObject();l.halo.setPosition(l.x,l.y).setVisible(l.visible).setAlpha(l.alpha*.55);
-      const d=l.getData('etiq');d.hidden=!l.visible;d.style.left=((l.x-cam.scrollX)/320*100)+'%';d.style.top=((l.y-14-cam.scrollY)/192*100)+'%'});
-    if(!this.question&&this.moi.s.x>this.salleX&&this.reponses.getFirst(true)?.visible){this.question=true;$('bTheme').textContent=`Question de la nuit · ${this.Q.theme} · ${etoiles(this.Q.niv)}`;$('bQuestion').textContent=this.Q.q;$('banniere').hidden=false;bip(660,.1);setTimeout(()=>bip(990,.15),100);
+      const d=l.getData('etiq');d.hidden=!l.visible;d.style.left=((l.x-cam.scrollX)/cam.width*100)+'%';d.style.top=((l.y-14-cam.scrollY)/192*100)+'%'});
+    if(!this.question&&this.moi.s.x>this.salleX&&this.reponses.getFirst(true)?.visible){this.question=true;$('bTheme').textContent=`Question de la nuit · ${this.Q.theme} · ${etoiles(this.Q.niv)}`;$('bQuestion').textContent=this.Q.q;$('banniere').dataset.g='n';$('banniere').hidden=false;bip(660,.1);setTimeout(()=>bip(990,.15),100);
       if(this.rival){const R=RIVAUX[niveauRival];this.rival.pense=ri(R.pense[0],R.pense[1]);
         if(this.rival.s.x<this.salleX)this.teleporter(this.rival,Math.floor(this.salleX/16)+8)}}
     // Flèche au bord de l'écran quand la rivale est hors champ
-    if(this.rival){const r=this.rival.s,sx=r.x-cam.scrollX,hors=sx<0||sx>320;this.fleche.setVisible(hors&&!this.fini);
-      if(hors)this.fleche.setPosition(sx<0?5:315,Phaser.Math.Clamp(r.y-cam.scrollY,24,180)).setFlipX(sx<0)}
+    if(this.rival){const r=this.rival.s,sx=r.x-cam.scrollX,hors=sx<0||sx>cam.width;this.fleche.setVisible(hors&&!this.fini);
+      if(hors)this.fleche.setPosition(sx<0?5:cam.width-5,Phaser.Math.Clamp(r.y-cam.scrollY,24,180)).setFlipX(sx<0)}
     if(this.fini)return;
     const k=this.clavier,JD=Phaser.Input.Keyboard.JustDown;
     this.majDuel(dt);
@@ -1159,6 +1167,7 @@ class Nuit extends Phaser.Scene{
 const jeu=new Phaser.Game({type:Phaser.AUTO,parent:'jeu',width:320,height:192,pixelArt:true,roundPixels:true,backgroundColor:'#0d0a24',
   physics:{default:'arcade',arcade:{gravity:{y:640}}},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},
   scene:[]});
+Tel(jeu,{scene:'nuit',surPause:()=>musique.stop(),surReprise:()=>{if(sonOn)musique.jouer(etat.niveau)}});
 $('pBouton').onclick=()=>{$('panneau').hidden=true;bip(1,.01);nouvellePartie();
   const nTest=+new URLSearchParams(location.search).get('nuit');if(nTest>=1&&nTest<=NIVEAUX.length)etat.niveau=nTest-1; // test : ?nuit=3
  

@@ -92,7 +92,32 @@ aside h3{margin:0 0 6px;font-size:13px;color:var(--lune)}
 .tactile .saut{width:104px;background:#3a2f6e;font-size:16px}
 .tactile .defi{width:80px;background:#1f4bb3;font-size:14px}
 @media (pointer:coarse){.tactile{display:flex}.clavier{display:none}}
+/* Petit écran de jeu : la question passe au-dessus, elle ne recouvre plus les réponses des lanternes */
+.ecran{container-type:inline-size}
+@container (max-width:759px){
+  body:not(.tel) .cadre{display:flex;flex-direction:column}
+  body:not(.tel) .telVue{display:block;position:relative}
+  body:not(.tel) .question{position:static;order:-1;margin-bottom:8px;min-height:88px}
+  body:not(.tel) .question[hidden]{display:block;visibility:hidden}
+}
+/* Téléphone couché : plein écran, la question à côté du jeu */
+@media (pointer:coarse) and (orientation:landscape) and (max-height:560px){
+  body:not(.tel) header,body:not(.tel) aside,body:not(.tel) .aide{display:none}
+  body:not(.tel) .boitier{display:block;max-width:none;padding:0}
+  body:not(.tel) .ecran{display:grid;grid-template-columns:auto minmax(0,220px);grid-template-rows:auto 1fr;justify-content:center;column-gap:8px;height:100vh;height:100svh;padding:0 6px;border-radius:0;box-shadow:none;background:none}
+  body:not(.tel) .cadre{display:contents}
+  body:not(.tel) .telVue{display:block;position:relative;grid-column:1;grid-row:1/3;align-self:center}
+  body:not(.tel) #jeu{width:min(calc(100vw - 236px),calc(100svh * 5 / 3))}
+  body:not(.tel) .hud{grid-column:2;grid-row:1;padding:6px 0;font-size:10px;justify-content:flex-start}
+  body:not(.tel) .question{position:static;grid-column:2;grid-row:2;align-self:start;margin:0;min-height:0;font-size:13px;overflow:auto;max-height:calc(100svh - 130px)}
+  body:not(.tel) .question .expl{font-size:11px}
+  body:not(.tel) .panneau{position:fixed;inset:0;z-index:20}
+  body:not(.tel) .tactile{display:flex;position:fixed;inset:auto 0 6px;padding:0 8px;z-index:4;pointer-events:none}
+  body:not(.tel) .tactile button{pointer-events:auto;opacity:.6;width:62px;height:54px}
+  body:not(.tel) .boitier:has(.panneau:not([hidden])) .tactile{display:none}
+}
 </style>
+<link rel="stylesheet" href="../tel.css">
 </head>
 <body>
 <header>
@@ -135,7 +160,7 @@ aside h3{margin:0 0 6px;font-size:13px;color:var(--lune)}
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/phaser@4.2.1/dist/phaser.min.js"></script>
-<script src="../fin.js"></script>
+<script src="../fin.js"></script><script src="../tel.js"></script>
 <script>
 {
 // ---------- Palette et sprites (dessinés en texte, 16×16) ----------
@@ -350,6 +375,7 @@ class Arene extends Phaser.Scene{
     this.moi=this.creerNinja(PERSOS[ninja].img&&this.anims.exists(ninja+'-repos')?ninja:'ninja','Toi',null);
     melanger(COULEURS.map((_,i)=>i)).slice(0,cfg.taille-1).forEach(i=>this.creerNinja('bot'+i,COULEURS[i].nom,COULEURS[i].r));
     this.clavier=this.input.keyboard.addKeys('LEFT,RIGHT,UP,SPACE,Q,A,D,Z,W,E,X');
+    this.cameras.main.setBounds(0,0,320,192).startFollow(this.moi.s,true,.15,0);
     this.manche=0;this.phase='attente';this.hudT=0;this.bonnes=0;this.rates={};
     this.ninjas.forEach(n=>this.replacer(n));
     $('qPasser').hidden=true;$('qPasser').onclick=()=>this.fin();
@@ -466,7 +492,7 @@ class Arene extends Phaser.Scene{
       const nm=document.createElement('span');nm.className='nom';nm.textContent=n.nom;const c=document.createElement('span');c.className='c';c.textContent='♥'.repeat(Math.max(0,n.coeurs));
       const pt=document.createElement('span');pt.textContent=n.points;li.append(p,nm,c,pt);ol.append(li)})}
   update(t,dt){
-    this.plats.forEach((p,i)=>{p.l.y=p.ly+Math.sin(t/400+i)*3;p.et.style.left=(p.cx/320*100)+'%';p.et.style.top=((p.l.y-13)/192*100)+'%'});
+    this.plats.forEach((p,i)=>{p.l.y=p.ly+Math.sin(t/400+i)*3;p.et.style.left=Phaser.Math.Clamp((p.cx-this.cameras.main.scrollX)/this.cameras.main.width*100,5+i*10,95-(3-i)*10)+'%';p.et.style.top=((p.l.y-13)/192*100)+'%'});
     for(const n of this.ninjas){n.label.setPosition(n.s.x,n.s.y-9);
       if(!n.dehors&&n.s.y>215){n.dehors=true;n.s.body.enable=false;n.s.setVisible(false);n.label.setVisible(false);
         if(this.phase==='question'&&!n.elimine)this.time.delayedCall(700,()=>{if(this.phase==='question'&&n.dehors)this.replacer(n)})}}
@@ -507,6 +533,7 @@ const jeu=new Phaser.Game({type:Phaser.AUTO,parent:'jeu',width:320,height:192,pi
 const lancerPartie=()=>{$('panneau').hidden=true;bip(1,.01);compte('partie');
   if(jeu.scene.getScene('arene'))jeu.scene.getScene('arene').scene.restart();else jeu.scene.add('arene',Arene,true)};
 $('pBouton').onclick=lancerPartie;
+Tel(jeu,{scene:'arene'});
 function majNinja(){document.querySelectorAll('#choixNinja button').forEach(b=>b.setAttribute('aria-checked',b.dataset.n===ninja))}
 function portraitKumo(){const c=document.createElement('canvas');c.width=32;c.height=17;const x=c.getContext('2d');peindre(x,TETE.concat(JAMBES.debout),0,0);peindre(x,TETE.concat(JAMBES.debout),16,1);return c.toDataURL()}
 document.querySelectorAll('#choixNinja button').forEach(b=>{const P=PERSOS[b.dataset.n],i=document.createElement('i');

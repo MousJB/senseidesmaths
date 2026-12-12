@@ -114,6 +114,26 @@ header p{margin:0;font-size:13px;opacity:.75}
 .fin .gros+.gros{margin-top:12px;background:var(--case);color:var(--ink);box-shadow:0 4px 0 #0b0818;font-size:14px}
 .blocfin{text-align:left;margin-top:20px}
 .blocfin a{color:var(--lune)}
+/* En partie, sur téléphone ou écran bas : le titre s'efface pour que les réponses restent à l'écran */
+@media (max-width:600px),(max-height:820px){
+  body:has(#jeu:not([hidden])) header{padding:6px 16px}
+  body:has(#jeu:not([hidden])) header :is(h1,p){display:none}
+  body:has(#jeu:not([hidden])) .boitier{padding:0 8px 8px}
+  body:has(#jeu:not([hidden])) .ecran{padding:6px}
+  body:has(#jeu:not([hidden])) .cadre{padding:8px 8px 10px}
+  body:has(#jeu:not([hidden])) .cadre::after{display:none}
+  body:has(#jeu:not([hidden])) .ecran>.hud{padding-bottom:4px}
+  #jeu .chrono{margin-bottom:6px}
+  #jeu .parch{padding:8px 10px}
+  #jeu .enonce{font-size:1.05rem;margin:0 0 3px;line-height:1.35}
+  #jeu .aide{margin-bottom:4px}
+  #jeu .indice{padding:4px 10px}#jeu .indice span:last-child{font-size:1rem}
+  #jeu .echos{margin:8px 0 6px;gap:5px}
+  #jeu .echo canvas{width:28px;height:33px}
+  #jeu .bulle{padding:4px 10px;font-size:.92rem;line-height:1.35}
+  #jeu .choix{gap:8px}
+  #jeu .choix button{padding:8px 0;font-size:1.25rem}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-height:860px){.cadre{padding-top:28px}.regle{margin-bottom:8px;padding:8px 12px}.troupe canvas{width:36px;height:43px}}
 </style>
