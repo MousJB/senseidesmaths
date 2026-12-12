@@ -166,7 +166,7 @@ footer{max-width:1000px;margin:0 auto;padding:0 16px 24px;font-size:12px;opacity
         <div class="recap" id="recap" hidden></div>
         <div class="cartes" id="cartes" hidden></div>
         <details class="options" id="options"><summary>Options</summary>
-        <div class="choixRival" id="choixChap"><span>Chapitre :</span><button data-c="prog">parcours</button><button data-c="auto">automatismes</button><button data-c="deg">second degré</button><button data-c="der">dérivation</button><button data-c="sui">suites</button><button data-c="prob">probabilités</button><button data-c="fon">fonctions et exp</button><button data-c="tout">tout</button></div>
+        <div class="choixRival" id="choixChap"><span>Chapitre :</span><button data-c="prog">parcours</button><button data-c="auto">automatismes</button><button data-c="deg">second degré</button><button data-c="der">dérivation</button><button data-c="sui">suites</button><button data-c="prob">probabilités</button><button data-c="fon">fonctions et exp</button><button data-c="tri">trigonométrie</button><button data-c="ps">produit scalaire</button><button data-c="geo">géométrie repérée</button><button data-c="tout">tout</button></div>
         <div class="choixRival" id="choixRival"><span>Rival :</span><button data-r="aucun">aucun</button><button data-r="facile">facile</button><button data-r="moyen">moyen</button><button data-r="difficile">difficile</button></div>
         <div class="boutique" id="boutique"></div>
         </details>
@@ -454,7 +454,7 @@ function choixPouvoir(titre,texte,suite){const d=debloques();
   c.querySelector('button').focus()}
 // Rival piloté par l'ordinateur : vitesse, temps de réflexion (ms) et probabilité de bonne réponse
 const RIVAUX={aucun:null,facile:{vit:.82,pense:[8000,11000],juste:.5},moyen:{vit:.92,pense:[5000,8000],juste:.7},difficile:{vit:1,pense:[3000,5000],juste:.9}};
-const CHAPITRES={prog:'parcours',auto:0,deg:1,der:2,sui:3,prob:4,fon:5,tout:'tout'};
+const CHAPITRES={prog:'parcours',auto:0,deg:1,der:2,sui:3,prob:4,fon:5,tri:6,ps:7,geo:8,tout:'tout'};
 let chapitre='prog';try{if(localStorage.getItem('tdl-chap')in CHAPITRES)chapitre=localStorage.getItem('tdl-chap')}catch(e){}
 let rivalChoisi='moyen';try{if(localStorage.getItem('tdl-rival')in RIVAUX)rivalChoisi=localStorage.getItem('tdl-rival')}catch(e){}
 let niveauRival=rivalChoisi;
@@ -702,9 +702,52 @@ const FON={nom:'Fonctions et exponentielle',gens:[
   N(3,()=>{const a=pick([2,3,4]),r=nz(-3,4),b=-a*r;
     return{q:`Résoudre ${ex(poly(a,b))} > 1.`,bonne:`x > ${nb(r)}`,pieges:[`x < ${nb(r)}`,`x > ${nb(-b)}`,`x > ${nb(-r)}`],expl:`1 = e⁰ et exp est croissante : ${poly(a,b)} > 0, donc x > ${nb(r)}.`}})]};
 
-const CHAPS=[AUTO,DEG,DER,SUI,PROB,FON];
+// ---------- Trigonométrie, produit scalaire, géométrie repérée ----------
+const piF=(n,d)=>{const g=pgcd(n,d)||1;n/=g;d/=g;if(!n)return'0';return(n<0?'−':'')+(Math.abs(n)===1?'':Math.abs(n))+'π'+(d===1?'':'/'+d)};
+const VT=[['0','1','0'],['π/6','√3/2','1/2'],['π/4','√2/2','√2/2'],['π/3','1/2','√3/2'],['π/2','0','1'],['π','−1','0']]; // angle, cos, sin
+const pt=(v,n)=>`(${nb(v[0])} ; ${nb(v[1])})`;
+const vec=(a,b)=>`(${nb(a)} ; ${nb(b)})`;
+const sg=v=>v<0?'+ '+nb(-v):'− '+nb(v);                       // (x − 3) ou (x + 3)
+const TRI={nom:'Trigonométrie',gens:[
+  N(1,()=>{const [a,c,s]=pick(VT.slice(1)),cos=hasard()<.5,bonne=cos?c:s,pool=[...new Set(VT.flatMap(v=>[v[1],v[2]]))].filter(x=>x!==bonne);
+    return{q:`Que vaut ${cos?'cos':'sin'}(${a}) ?`,bonne,pieges:melanger(pool).slice(0,3),expl:`Valeurs remarquables : cos(${a}) = ${c} et sin(${a}) = ${s}.`}}),
+  N(1,()=>{const d=pick([30,45,60,90,120,135,150,180]),b=piF(d,180),pool=[30,45,60,90,120,135,150,180].filter(x=>x!==d).map(x=>piF(x,180));
+    return{q:`${d}° en radians, c'est…`,bonne:b,pieges:melanger(pool).slice(0,3),expl:`On multiplie par π/180 : ${d} × π/180 = ${b}.`}}),
+  N(1,()=>{const c=pick(['1/3','2/5','3/4','1/4']),[f,t,s]=pick([['cos','π − x',-1],['cos','−x',1],['cos','π + x',-1],['sin','π − x',1],['sin','−x',-1],['sin','π + x',-1]]),
+      av=s<0?'−'+c:c,ap=s<0?c:'−'+c;
+    return{q:`On sait que ${f}(x) = ${c}. Alors ${f}(${t}) = ?`,bonne:av,pieges:[ap,f==='cos'?'sin(x)':'cos(x)','0'],expl:`${t==='−x'?(f==='cos'?'Le cosinus est pair : cos(−x) = cos x.':'Le sinus est impair : sin(−x) = −sin x.'):t==='π − x'?(f==='cos'?'cos(π − x) = −cos x.':'sin(π − x) = sin x.'):`${f}(π + x) = −${f}(x).`} Donc ${av}.`}}),
+  N(1,()=>{const [a,b,c]=pick([[3,4,5],[5,12,13],[8,15,17]]);return{q:`cos x = ${a}/${c} et x ∈ [0 ; π]. Alors sin x = ?`,bonne:`${b}/${c}`,pieges:[`−${b}/${c}`,`${c-a}/${c}`,`${b*b}/${c*c}`],expl:`cos²x + sin²x = 1, donc sin²x = 1 − ${a*a}/${c*c} = ${b*b}/${c*c}. Sur [0 ; π] le sinus est positif : sin x = ${b}/${c}.`}}),
+  N(1,()=>{const [e,x]=pick([['1/2','π/3'],['√2/2','π/4'],['√3/2','π/6'],['0','π/2'],['−1/2','2π/3'],['−√2/2','3π/4']]),pool=['π/3','π/4','π/6','π/2','2π/3','3π/4'].filter(v=>v!==x);
+    return{q:`Solution de cos x = ${e} dans [0 ; π] ?`,bonne:x,pieges:melanger(pool).slice(0,3),expl:`Sur [0 ; π], cos prend chaque valeur une seule fois : cos(${x}) = ${e}.`}}),
+  N(2,()=>{const d=pick([3,4,6]),a=pick(d===3?[1,2]:d===4?[1,3]:[1,5]),k=pick([1,2]),n=a+2*k*d;
+    return{q:`Mesure principale (dans ]−π ; π]) de ${piF(n,d)===`${n}π/${d}`?`${n}π/${d}`:piF(n,d)} ?`.replace('Mesure','Mesure'),bonne:piF(a,d),pieges:[piF(a+d,d),piF(-a,d),piF(a,2*d)],expl:`On retire des tours complets (2π = ${2*d}π/${d}) : ${n}π/${d} − ${2*k}π = ${a}π/${d}.`.replace(`${a}π/${d}`,piF(a,d))}})]};
+const PS={nom:'Produit scalaire',gens:[
+  N(1,()=>{const a=nz(-5,6),b=nz(-5,6),c=nz(-5,6),d=nz(-5,6),r=a*c+b*d;return{q:`u${vec(a,b)} et v${vec(c,d)}. Que vaut u · v ?`,bonne:nb(r),pieges:[nb(a*c-b*d),nb(a*d+b*c),nb((a+c)*(b+d))],expl:`u · v = xx′ + yy′ = ${par(a)}×${par(c)} + ${par(b)}×${par(d)} = ${nb(r)}.`}}),
+  N(1,()=>{const a=pick([2,3,4]),t=pick([-3,-2,-1,1,2,3]),c=pick([-4,-3,-2,-1,1,2,3,4]),b=a*t,m=-t*c;
+    return{q:`Pour quelle valeur de m les vecteurs u${vec(a,b)} et v(m ; ${nb(c)}) sont-ils orthogonaux ?`,bonne:nb(m),pieges:[nb(-m),nb(-b*c),nb(b*c)],expl:`Orthogonaux ⇔ u · v = 0 : ${a}m + ${par(b)}×${par(c)} = 0, donc ${a}m = ${nb(-b*c)} et m = ${nb(m)}.`}}),
+  N(1,()=>{const a=ri(2,8),b=ri(2,8),[ang,k,txt]=pick([[60,.5,'1/2'],[120,-.5,'−1/2'],[90,0,'0'],[180,-1,'−1']]),v=a*b*k,pool=[a*b,a*b/2,-a*b/2,0,-a*b].filter(x=>x!==v);
+    return{q:`‖u‖ = ${a}, ‖v‖ = ${b} et l'angle entre u et v vaut ${ang}°. Que vaut u · v ?`,bonne:nb(v),pieges:melanger(pool).slice(0,3).map(nb),expl:`u · v = ‖u‖ × ‖v‖ × cos(${ang}°) = ${a} × ${b} × ${txt} = ${nb(v)}.`}}),
+  N(2,()=>{const b=ri(2,7),c=ri(2,7),[ang,k]=pick([[60,-1],[90,0],[120,1]]),r=b*b+c*c+k*b*c,pool=[b*b+c*c,b*b+c*c-b*c,b*b+c*c+b*c,b*b+c*c-2*b*c].filter(x=>x!==r);
+    return{q:`Triangle ABC avec AB = ${c}, AC = ${b} et angle en A de ${ang}°. Que vaut BC² ?`,bonne:String(r),pieges:melanger(pool).slice(0,3).map(String),expl:`Al-Kashi : BC² = AB² + AC² − 2·AB·AC·cos(${ang}°) = ${c*c} + ${b*b} − 2×${c}×${b}×${ang===60?'1/2':ang===90?'0':'(−1/2)'} = ${r}.`}}),
+  N(1,()=>{const k=ri(2,9);return{q:`‖u‖ = ${k}. Que vaut u · u ?`,bonne:String(k*k),pieges:[String(k),String(2*k),'0'],expl:`u · u = ‖u‖² = ${k}² = ${k*k}.`}}),
+  N(2,()=>{const a=ri(2,5),b=ri(2,5),c=ri(1,6);return{q:`‖u‖ = ${a}, ‖v‖ = ${b} et u · v = ${c}. Que vaut ‖u + v‖² ?`,bonne:String(a*a+2*c+b*b),pieges:[String((a+b)**2),String(a*a+c+b*b),String(a*a-2*c+b*b)],expl:`‖u + v‖² = ‖u‖² + 2 u·v + ‖v‖² = ${a*a} + ${2*c} + ${b*b} = ${a*a+2*c+b*b}.`}})]};
+const GEO={nom:'Géométrie repérée',gens:[
+  N(1,()=>{let a,b;do{a=nz(-6,6);b=nz(-6,6)}while(Math.abs(a)===Math.abs(b));const c=nz(-8,8),eq=`${coef(a)}x ${b<0?'−':'+'} ${Math.abs(b)===1?'':Math.abs(b)}y ${c<0?'−':'+'} ${Math.abs(c)} = 0`;
+    return{q:`Un vecteur normal à la droite d : ${eq} est…`,bonne:vec(a,b),pieges:[vec(b,a),vec(-b,a),vec(a,-b)],expl:`Pour ax + by + c = 0, un vecteur normal est (a ; b) = ${vec(a,b)}.`}}),
+  N(1,()=>{let a,b;do{a=nz(-6,6);b=nz(-6,6)}while(Math.abs(a)===Math.abs(b));const c=nz(-8,8),eq=`${coef(a)}x ${b<0?'−':'+'} ${Math.abs(b)===1?'':Math.abs(b)}y ${c<0?'−':'+'} ${Math.abs(c)} = 0`;
+    return{q:`Un vecteur directeur de la droite d : ${eq} est…`,bonne:vec(-b,a),pieges:[vec(a,b),vec(b,a),vec(-a,b)],expl:`Pour ax + by + c = 0, un vecteur directeur est (−b ; a) = ${vec(-b,a)}.`}}),
+  N(1,()=>{const p=nz(-5,5),q=nz(-5,5),r=ri(2,6),f=(h,k,R)=>`(x ${sg(h)})² + (y ${sg(k)})² = ${R}`;
+    return{q:`Équation du cercle de centre A${vec(p,q)} et de rayon ${r} ?`,bonne:f(p,q,r*r),pieges:[f(-p,-q,r*r),f(p,q,r),f(-p,q,r*r)],expl:`(x − xA)² + (y − yA)² = r² : ${f(p,q,r*r)}.`}}),
+  N(1,()=>{const p=nz(-5,5),q=nz(-5,5),R=pick([4,9,16,25,36]);
+    return{q:`Cercle d'équation (x ${sg(p)})² + (y ${sg(q)})² = ${R}. Son centre est…`,bonne:vec(p,q),pieges:[vec(-p,-q),vec(p,-q),vec(-p,q)],expl:`(x − a)² + (y − b)² = r² : le centre est (a ; b) = ${vec(p,q)} et le rayon ${Math.sqrt(R)}.`}}),
+  N(1,()=>{const [dx,dy,d]=pick([[3,4,5],[6,8,10],[5,12,13],[8,6,10]]),x=ri(-4,3),y=ri(-4,3),sx=pick([-1,1]),sy=pick([-1,1]);
+    return{q:`A${vec(x,y)} et B${vec(x+sx*dx,y+sy*dy)}. Que vaut la distance AB ?`,bonne:String(d),pieges:[String(dx+dy),String(dx*dx+dy*dy),String(d+1)],expl:`AB = √((xB − xA)² + (yB − yA)²) = √(${dx*dx} + ${dy*dy}) = ${d}.`}}),
+  N(1,()=>{const x1=ri(-6,2),y1=ri(-6,2),dx=ri(1,4),dy=ri(1,4),x2=x1+2*dx,y2=y1+2*dy;
+    return{q:`Milieu du segment [AB] avec A${vec(x1,y1)} et B${vec(x2,y2)} ?`,bonne:vec(x1+dx,y1+dy),pieges:[vec(x1+x2,y1+y2),vec(dx,dy),vec(x2-x1,y2-y1)],expl:`Les coordonnées du milieu sont les moyennes : ((${nb(x1)} + ${nb(x2)})/2 ; (${nb(y1)} + ${nb(y2)})/2) = ${vec(x1+dx,y1+dy)}.`}})]};
+
+const CHAPS=[AUTO,DEG,DER,SUI,PROB,FON,TRI,PS,GEO];
 // Chapitre de chaque modèle de question (clés = ancres des mini-cours du site)
-CHAPS.forEach((t,i)=>t.gens.forEach(g=>{g.chap=['automatismes','second-degre','derivation','suites','probabilites','exponentielle'][i]}));
+CHAPS.forEach((t,i)=>t.gens.forEach(g=>{g.chap=['automatismes','second-degre','derivation','suites','probabilites','exponentielle','trigonometrie','produit-scalaire','geometrie-reperee'][i]}));
 // Notion de chaque modèle (identifiants des familles des Séries flash du site, dans l'ordre des gens ; null = pas d'équivalent).
 // Les questions de fonctions du chapitre « exponentielle » vont dans les familles d'automatismes des séries (auto-images, auto-affine…).
 const FAMS={
@@ -716,7 +759,10 @@ const FAMS={
   suites:['sui-arith','sui-geom','sui-nature','sui-arith','sui-geom','sui-sens','sui-arith','sui-arith','sui-geom','sui-arith','sui-sens','sui-nature','sui-somme','sui-arith','sui-sens','sui-somme-geom'],
   probabilites:['pro-equiprobabilite','pro-loi','pro-loi','pro-intersection','pro-conditionnelle','pro-reunion','pro-totales','pro-independance','pro-conditionnelle','pro-independance'],
   exponentielle:['auto-images','auto-images','exp-proprietes','exp-equation','exp-calcul','exp-proprietes','exp-proprietes','exp-derivee','exp-derivee','auto-definition','auto-affine','auto-affine',
-    'exp-equation','auto-monotonie','exp-equation','auto-images','exp-equation']};
+    'exp-equation','auto-monotonie','exp-equation','auto-images','exp-equation'],
+  trigonometrie:['tri-valeurs','tri-radians','tri-associes','tri-pythagore','tri-equation','tri-reduire'],
+  'produit-scalaire':['ps-coordonnees','ps-orthogonal','ps-angle','ps-alkashi','ps-proprietes','ps-proprietes'],
+  'geometrie-reperee':['geo-normal','geo-directeur','geo-cercle','geo-cercle','geo-distance','geo-milieu']};
 CHAPS.forEach(t=>t.gens.forEach((g,j)=>{g.fam=FAMS[g.chap][j]??null}));
 // Bilan local partagé avec les Séries flash (localStorage « sdm-bilan », même format) : une notion ratée reste à revoir jusqu'à 2 bonnes réponses d'affilée
 function noterBilan(fam,juste){if(!fam)return;try{let b=JSON.parse(localStorage.getItem('sdm-bilan'));if(!b||!b.f)b={f:{},series:[]};

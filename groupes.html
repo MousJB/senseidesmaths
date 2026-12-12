@@ -17,6 +17,7 @@
 .groupe.complet .btn{background:var(--muted);pointer-events:none}
 .prix{font-size:2rem;font-family:"Dela Gothic One",system-ui,sans-serif;margin:.1em 0}
 ul.coches{list-style:none;padding:0;margin:0}ul.coches li{padding:4px 0 4px 28px;position:relative}ul.coches li::before{content:"✓";position:absolute;left:4px;color:var(--red);font-weight:700}
+.form-resa{max-width:520px;margin:18px auto 0;text-align:left}.form-resa label{display:block;font-weight:700;margin:10px 0 4px}.form-resa input,.form-resa select,.form-resa textarea{width:100%;font:inherit;padding:10px;border:2px solid var(--ink);border-radius:8px;background:#fff;color:#1b1745}.form-resa .btn{margin-top:14px;border:0;cursor:pointer;font:inherit}.form-resa small{display:block;margin-top:8px;opacity:.8}
 </style></head><body>
 <header class="tete"><div class="tete-in"><a class="logo" href="./"><img src="logo.jpg" alt="" width="36" height="36">Sensei des Maths</a><nav class="nav" aria-label="Principal"><a href="./#jeux">Jeux</a><a href="flash/">Séries flash</a><a href="cours">Cours</a><a href="exercices">Exercices</a><a href="groupes" aria-current="page">Groupes</a><a href="apropos">À propos</a></nav><details class="menu-tel"><summary>Menu</summary><nav aria-label="Principal"><a href="./#jeux">Jeux</a><a href="flash/">Séries flash</a><a href="cours">Cours</a><a href="exercices">Exercices</a><a href="articles">Articles</a><a href="test">Test éclair</a><a href="groupes" aria-current="page">Groupes</a><a href="apropos">À propos</a></nav></details></div></header><section class="bandeau"><div class="bandeau-in"><h1>Groupes de janvier ⚔️</h1><p>4 élèves de Première spé maths par groupe, en visio, le week-end. Rentrée le samedi 9 janvier.</p>
 <a class="btn" href="#reserver" data-goatcounter-click="groupes-haut-reserver">Réserver ma séance offerte</a></div></section>
@@ -33,6 +34,18 @@ ul.coches{list-style:none;padding:0;margin:0}ul.coches li{padding:4px 0 4px 28px
 </div>
 <p class="centre">Aucun horaire ne te va ? <a href="https://www.tiktok.com/@senseidesmaths" target="_blank" rel="noopener" data-goatcounter-click="groupes-autre-horaire">Écris-moi en MP sur TikTok</a> : si assez d'élèves demandent le même créneau, j'ouvre un groupe.</p>
 </section>
+
+<section class="carte" id="formulaire"><h2>Je réserve ma séance offerte</h2>
+<p>Remplis ce formulaire (élève ou parent) : ta demande s'ouvre dans ton application de messagerie, prête à envoyer. Rien n'est enregistré sur le site.</p>
+<form class="form-resa" id="resa">
+<label for="f-groupe">Groupe</label><select id="f-groupe"><option value="samedi">Samedi 10h (à partir du 9 janvier)</option><option value="dimanche">Dimanche 10h (à partir du 10 janvier)</option></select>
+<label for="f-eleve">Prénom de l'élève</label><input id="f-eleve" required autocomplete="off">
+<label for="f-qui">Tu écris en tant que…</label><select id="f-qui"><option>élève</option><option>parent</option></select>
+<label for="f-contact">Ton e-mail ou ton téléphone (pour te répondre)</label><input id="f-contact" required autocomplete="email">
+<label for="f-msg">Un mot sur l'élève (facultatif) : chapitres difficiles, objectif, note actuelle…</label><textarea id="f-msg" rows="3"></textarea>
+<button class="btn" type="submit" data-goatcounter-click="groupes-formulaire">Envoyer ma demande</button>
+<small>Séance offerte, puis 119 € par mois sans engagement. 4 élèves au maximum par groupe.</small>
+</form></section>
 
 <section class="carte"><h2>Ce que tu y trouves</h2>
 <ul class="coches">
@@ -69,5 +82,18 @@ document.querySelectorAll('.groupe').forEach(g => {
   if (LIEN_RESERVATION[nom]) { btn.target = '_blank'; btn.rel = 'noopener'; }
   btn.addEventListener('click', () => compter(`groupes-reserver-${nom}-depuis-${depuis}`));
 });
+
+document.getElementById('resa').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = id => document.getElementById(id).value.trim(), nom = v('f-groupe');
+  const jour = nom === 'samedi' ? 'samedi 9 janvier' : 'dimanche 10 janvier';
+  const corps = `Bonjour Sensei Mous,\nJe souhaite réserver la séance offerte du groupe du ${nom} 10h (à partir du ${jour}).\nÉlève : ${v('f-eleve')} (Première spé maths)\nJe t'écris en tant que : ${v('f-qui')}\nContact : ${v('f-contact')}\n${v('f-msg') ? '\nÀ savoir : ' + v('f-msg') + '\n' : ''}`;
+  compter(`groupes-formulaire-${nom}-depuis-${depuis}`);
+  location.href = 'mailto:senseimous@gmail.com?subject=' + encodeURIComponent(`Séance offerte – groupe du ${nom} 10h`) + '&body=' + encodeURIComponent(corps);
+});
+document.querySelectorAll('.groupe .btn').forEach(b => b.addEventListener('click', ev => {
+  const g = b.closest('.groupe').dataset.groupe;
+  if (!LIEN_RESERVATION[g] && !b.classList.contains('complet')) { ev.preventDefault(); document.getElementById('f-groupe').value = g; document.getElementById('formulaire').scrollIntoView({ behavior: 'smooth' }); document.getElementById('f-eleve').focus({ preventScroll: true }); }
+}));
 </script>
 </body></html>
