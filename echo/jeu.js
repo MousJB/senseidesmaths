@@ -189,7 +189,7 @@
     $('suivant').textContent = P.vies > 0 ? 'SUIVANT ▶' : 'VOIR MON BILAN ▶';
     $('suivant').hidden = false;
     hud();
-    setTimeout(() => $('suivant').scrollIntoView({ behavior: 'smooth', block: 'end' }), 250);
+    setTimeout(() => $('suivant').scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 250);
   }
 
   $('suivant').onclick = () => { sons.clic(); if (P.vies > 0) { P.i++; enigmeSuivante(); } else finir(); };

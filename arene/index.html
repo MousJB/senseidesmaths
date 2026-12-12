@@ -23,7 +23,7 @@ h1{margin:0;font-size:clamp(24px,5vw,38px);line-height:1.05;font-weight:700;colo
 header p{margin:0;font-size:13px;opacity:.75}
 .retour-site{flex-basis:100%;font-size:13px;color:var(--lune)}
 .boitier{max-width:1100px;margin:0 auto;padding:0 16px;display:grid;grid-template-columns:1fr 220px;gap:16px;align-items:start}
-@media(max-width:820px){.boitier{grid-template-columns:1fr}}
+@media(max-width:960px){.boitier{grid-template-columns:1fr}}
 .ecran{position:relative;background:var(--laque);padding:10px;border-radius:6px;box-shadow:0 0 0 4px #7a1820,0 18px 40px #0009}
 .hud{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;padding:0 4px 8px;font-size:clamp(10px,1.6vw,14px);text-shadow:2px 2px 0 #0006}
 .hud .coeurs{color:var(--lune);letter-spacing:2px}
@@ -108,7 +108,7 @@ aside h3{margin:0 0 6px;font-size:13px;color:var(--lune)}
       <div class="panneau" id="panneau">
         <div>
           <h2 id="pTitre">Arène des lanternes</h2>
-          <p id="pTexte">Saute sur la lanterne de la bonne réponse. Dernier ninja debout.</p>
+          <p id="pTexte">Saute sur la lanterne de la bonne réponse. Ramasse les rouleaux : chacun te donne un défi (Espace ou E) qui gèle le rival le plus proche. Dernier ninja debout.</p>
           <div id="pExtra"></div>
           <div class="choixNinja" id="choixNinja" role="radiogroup" aria-label="Ton ninja"><button data-n="kumo" role="radio">Kumo</button><button data-n="momo" role="radio">Momo</button><button data-n="yoru" role="radio">Yoru</button><button data-n="kitsu" role="radio">Kitsu</button></div>
           <details class="options" id="options"><summary>Options</summary>
@@ -123,7 +123,7 @@ aside h3{margin:0 0 6px;font-size:13px;color:var(--lune)}
   </div>
   <aside><h3>En lice</h3><ol id="classement"></ol></aside>
   <div class="aide">
-    <span class="clavier"><b>← →</b> ou <b>Q D</b> pour courir · <b>↑</b> ou <b>Z</b> pour sauter (deux fois en l'air) · <b>Espace</b> ou <b>E</b> pour lancer un défi</span>
+    <span class="clavier"><b>← →</b> ou <b>Q D</b> pour courir · <b>↑</b> ou <b>Z</b> pour sauter (deux fois en l'air) · ramasse un rouleau, puis <b>Espace</b> ou <b>E</b> lance un défi (gèle le rival le plus proche)</span>
     <span><button class="son" id="son" aria-pressed="true">Son : oui</button></span>
   </div>
   <div class="tactile" aria-hidden="true">

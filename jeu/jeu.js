@@ -164,6 +164,7 @@
       zone.append(b);
     });
     $('correction').hidden = true;
+    document.body.style.paddingBottom = '';
     verrou = false;
     duree = TEMPS[niv] * 1000; debut = performance.now(); ecoule = 0;
     cancelAnimationFrame(chrono);
@@ -226,13 +227,16 @@
       hud();
       $('corr-texte').innerHTML = `${k < 0 ? '⏱️ Temps écoulé. ' : ''}Réponse : <b>${Q.choix[Q.bonne]}</b><br>${Q.correction}`;
       $('correction').hidden = false;
+      // la feuille ne doit pas cacher les réponses : on réserve sa hauteur en bas de page
+      document.body.style.paddingBottom = $('correction').offsetHeight + 'px';
       $('continuer').textContent = P.vies ? 'CONTINUER' : 'VOIR MON SCORE';
       $('continuer').focus({ preventScroll: true });
-      $('correction').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      $('choix').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }
 
   $('continuer').onclick = () => {
+    document.body.style.paddingBottom = '';
     Son.jouer('clic');
     if (P.vies <= 0) { Son.jouer('ko'); $('moi').classList.add('ko'); return setTimeout(() => fin(false), 700); }
     question();

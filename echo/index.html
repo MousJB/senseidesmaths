@@ -37,8 +37,8 @@ header p{margin:0;font-size:13px;opacity:.75}
 .hud #score::after{content:" pts"}
 .vies{letter-spacing:2px;background:#0d0a1e;border-radius:4px;padding:1px 6px;min-height:1.6em}.vies .eteinte{filter:grayscale(1);opacity:.3}
 .combo{color:var(--lune);min-width:3em;text-align:right}
-.cadre{position:relative;border-radius:2px;padding:14px 12px 16px;overflow:hidden;
-  background:radial-gradient(circle at 93% 5%,#fff8d6 0 14px,#ffe9a322 15px 28px,transparent 29px),linear-gradient(#0d0a1e 0 60%,#1d1640)}
+.cadre{position:relative;border-radius:2px;padding:36px 12px 16px;overflow:hidden;
+  background:radial-gradient(circle at 95% 18px,#fff8d6 0 8px,#ffe9a322 9px 15px,transparent 16px),linear-gradient(#0d0a1e 0 60%,#1d1640)}
 .cadre::after{content:"";position:absolute;left:0;right:0;bottom:0;height:36px;pointer-events:none;opacity:.6;
   background:linear-gradient(135deg,transparent 50%,#07050f 50%) 0 0/40px 20px repeat-x,linear-gradient(#07050f,#07050f) 0 20px/100% 16px no-repeat}
 .cadre>section{position:relative;z-index:1}
@@ -53,8 +53,11 @@ header p{margin:0;font-size:13px;opacity:.75}
 /* accueil */
 .titre-panneau{margin:0 0 6px;text-align:center;font-size:clamp(20px,5vw,30px);line-height:1.05;color:var(--lune);text-shadow:3px 3px 0 var(--laque)}
 .sous{text-align:center;margin:0 0 6px;font-size:12px;opacity:.85}
-.troupe{display:flex;justify-content:center;gap:clamp(6px,2vw,12px);margin:10px 0 14px}
+.troupe{display:flex;justify-content:center;gap:clamp(6px,2vw,12px);margin:6px 0 14px}
+@media (max-height:860px){.cadre{padding-top:28px}.regle{margin-bottom:8px;padding:8px 12px}.troupe canvas{width:36px;height:43px}}
 .troupe figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;background:#0d0a1eb3;border:2px solid transparent;border-radius:6px;padding:6px 8px 5px;font-size:.72rem;box-shadow:0 3px 0 #0b0818}
+.troupe-titre{margin:10px 0 0;text-align:center;font:.72rem Silkscreen,monospace;opacity:.8}
+.troupe figure{border-style:dashed;border-color:#ffe9a855}
 .troupe canvas{width:46px;height:55px;image-rendering:pixelated;animation:respire 2.4s ease-in-out infinite}
 .troupe figure:nth-child(2) canvas{animation-delay:.3s}.troupe figure:nth-child(3) canvas{animation-delay:.6s}.troupe figure:nth-child(4) canvas{animation-delay:.9s}
 @keyframes respire{50%{transform:translateY(-3px)}}
@@ -128,6 +131,7 @@ header p{margin:0;font-size:13px;opacity:.75}
 
   <section id="accueil">
     <h2 class="titre-panneau">L'Écho des Inconnues</h2>
+    <p class="troupe-titre">Ils te donnent des indices :</p>
     <div class="troupe" id="troupe"></div>
     <p class="regle"><b>Ton indice</b> est toujours vrai.<br>Les <b>échos</b> des autres… pas toujours.<br>Un écho qui contredit ton indice <b>ment</b>.</p>
     <div class="defi" id="defi" hidden></div>

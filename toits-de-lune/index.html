@@ -102,6 +102,11 @@ body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .choixRival button[aria-pressed=true]{background:#3d7bff;color:#fff}
 .choixRival i{display:inline-block;width:24px;height:22px;background-size:192px 22px;image-rendering:pixelated;vertical-align:middle;margin:-4px 4px -4px -2px}
 .panneau{display:flex;overflow:auto}.panneau>div{margin:auto}
+/* Options ouvertes : on masque le décor du menu pour que la boutique tienne dans le cadre */
+.panneau:has(.options[open]) #pTexte,.panneau:has(.options[open]) .choixNinja,.panneau:has(.options[open]) .recap{display:none}
+.panneau:has(.options[open]) h2{font-size:clamp(16px,3vw,24px);margin-bottom:8px}
+.panneau:has(.options[open]) .boutons{margin-bottom:8px}
+.panneau:has(.options[open])>div{margin:0 auto;padding:4px 0}
 /* Choix du ninja : les persos visibles, un tap pour choisir */
 .choixNinja{display:flex;gap:clamp(6px,1.6vw,12px);justify-content:center;margin:0 0 14px}
 .choixNinja[hidden]{display:none}
@@ -1051,7 +1056,7 @@ class Nuit extends Phaser.Scene{
     if(n.tampon>0){if(n.coyote>0){j.setVelocityY(-255);if(moi)SON.saut();n.coyote=0;n.tampon=0;n.sauts=1}
       else if(n.sauts<(moi?2+pv('triple'):2)){j.setVelocityY(-225);if(moi)SON.double();n.sauts=Math.max(2,n.sauts+1);n.tampon=0;this.eclat(j.x,j.y+7,5)}
       else if(moi&&n.murT>0){j.setVelocity(-n.murDir*150,-245);j.setFlipX(n.murDir>0);n.verrou=170;n.murT=0;n.tampon=0;SON.double();this.poussiere(j.x+n.murDir*5,j.y)}}
-    if(!c.saut&&b.velocity.y<-120)b.velocity.y=-120;
+    if(!c.saut&&b.velocity.y<-170)b.velocity.y=-170; // un tap court donne un vrai petit saut (avant : -120, trop bas pour les trous)
     const cle=j.texture.key;
     if(!sol){j.anims.stop();j.setFrame(b.velocity.y<0?6:7)}
     else if(Math.abs(b.velocity.x)>12)j.anims.play(cle+'-court',true);else j.anims.play(cle+'-repos',true);
