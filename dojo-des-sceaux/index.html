@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dojo des Sceaux · Sensei des Maths</title>
+<meta name="description" content="Jeu de maths de Première en combats de ninjas : explore le dojo, choisis la puissance de chaque attaque et décroche les badges des quatre arènes. Gratuit, sans inscription.">
+<link rel="canonical" href="https://senseidesmaths.com/dojo-des-sceaux/">
+<meta property="og:type" content="website"><meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Dojo des Sceaux · Sensei des Maths"><meta property="og:description" content="Jeu de maths de Première en combats de ninjas : explore le dojo, choisis la puissance de chaque attaque et décroche les badges des quatre arènes. Gratuit, sans inscription.">
+<meta property="og:url" content="https://senseidesmaths.com/dojo-des-sceaux/"><meta property="og:image" content="https://senseidesmaths.com/dojo-des-sceaux/titre.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../logo.jpg">
+<script data-goatcounter="https://senseidesmaths.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<meta name="theme-color" content="#0d091c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="app">
+  <!-- HUD SUPERIEUR -->
+  <header class="topbar">
+    <div class="top-row">
+      <div class="brand-pill">
+        <span class="lvl-badge" id="hudLvl">NIV. 1</span>
+        <span>DOJO DES SCEAUX</span>
+      </div>
+      <div class="stats-pills">
+        <span class="pill xp" id="hudXp">⚡ 0 XP</span>
+        <span class="pill streak" id="hudStreak" hidden>🔥 0</span>
+        <button class="pill rev" id="btnRevanche" type="button" hidden title="Affronte tes erreurs passées pour XP ×2">👻 0</button>
+        <button class="btn-ico" id="btnSon" type="button" aria-label="Son">🔊</button>
+      </div>
+    </div>
+    <div class="quest-bar">
+      <span class="quest-txt" id="questTxt">Objectif : <b>Affronte un gardien</b></span>
+      <span class="quest-prog"><i id="questFill" style="width:0%"></i></span>
+    </div>
+  </header>
+
+  <!-- ARENE / EXPLORATION / DUEL -->
+  <section class="stage">
+    <canvas id="cv" aria-label="Dojo des Sceaux : exploration et duel"></canvas>
+    <div class="zone-tag" id="zoneTag">PLACE DU DOJO</div>
+    <div class="badges-row" id="badgesRow" aria-label="Badges d'arènes"></div>
+    <div class="time-hud" id="timeHud" hidden><span id="timeClock">60s</span><span class="x2">XP ×2</span><span id="timeHits">0 KO</span></div>
+    <div class="toast" id="toast" hidden></div>
+  </section>
+
+  <!-- CONSOLE D'ACTION -->
+  <section class="dock" id="dock" aria-live="polite"></section>
+
+  <!-- ECRAN D'ACCUEIL -->
+  <div class="modal" id="mAccueil">
+    <div class="modal-card">
+      <span class="tag">NOUVEAU · RPG D'ARÈNE ANIME</span>
+      <h1>Dojo des Sceaux</h1>
+      <p>Explore le dojo, croise le regard des gardiens (<b>!</b>) façon Pokémon, choisis la puissance de chaque attaque (<b>★ Facile</b> à <b>★★★ Ultime</b>) et entre dans la <b>Salle du Temps</b> pour doubler ton XP.</p>
+      <div class="arena-list">
+        <div class="arena-item"><div><strong>★ / ★★ / ★★★ · Chacun son niveau</strong><small>Joue sûr en Facile avec jauge de Ki, ou tente un Jutsu ★★★ à gros dégâts.</small></div></div>
+        <div class="arena-item"><div><strong>👻 Fantômes d'erreurs (XP ×2)</strong><small>Chaque erreur mémorisée revient en « Revanche » pour ancrer la notion.</small></div></div>
+      </div>
+      <button class="btn-cta" id="btnStart" type="button">ENTRER DANS LE DOJO</button>
+      <a class="btn-cta sec" href="../" style="text-align:center;text-decoration:none;display:grid;place-items:center">← Tous les jeux</a>
+    </div>
+  </div>
+
+  <!-- SELECTEUR D'ARENES -->
+  <div class="modal" id="mArenes" hidden>
+    <div class="modal-card">
+      <span class="tag">PORTAIL DES ARÈNES</span>
+      <h2>Choisis ton Arène</h2>
+      <p>Bats les 2 gardiens puis le Champion pour décrocher le Badge et débloquer l'arène suivante.</p>
+      <div class="arena-list" id="arenaList"></div>
+      <button class="btn-cta sec" id="btnCloseArenes" type="button">Retour au Dojo</button>
+    </div>
+  </div>
+
+  <!-- FICHE DE COURS (ENTRAINEMENT) -->
+  <div class="modal" id="mCours" hidden>
+    <div class="modal-card">
+      <span class="tag">FICHE DE COURS · PREMIÈRE SPÉ</span>
+      <h2 id="coursTitle">Automatismes</h2>
+      <div class="cours-body" id="coursBody"></div>
+      <div class="btn-row">
+        <button class="btn-cta" id="btnCoursExo" type="button">S'entraîner sur ce chapitre</button>
+        <button class="btn-cta sec" id="btnCoursClose" type="button" style="width:auto;padding:0 16px">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- COFFRE RECOMPENSE VARIABLE -->
+  <div class="modal" id="mLoot" hidden>
+    <div class="modal-card loot-card">
+      <span class="rarity" id="lootRarity">RARE</span>
+      <div class="loot-orb" id="lootIcon">🎁</div>
+      <h2 id="lootTitle">Sceau Mystère</h2>
+      <p id="lootDesc"></p>
+      <button class="btn-cta" id="btnLootOk" type="button">CONTINUER</button>
+    </div>
+  </div>
+</main>
+
+<script>document.getElementById('btnStart').addEventListener('click', () => {
+  try { window.goatcounter.count({ path: 'dojo-partie', title: 'dojo-partie', event: true }); } catch {}
+});</script>
+<script src="jeu.js"></script>
+</body>
+</html>
