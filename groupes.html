@@ -36,14 +36,16 @@ ul.coches{list-style:none;padding:0;margin:0}ul.coches li{padding:4px 0 4px 28px
 </section>
 
 <section class="carte" id="formulaire"><h2>Je réserve ma séance offerte</h2>
-<p>Remplis ce formulaire (élève ou parent) : ta demande s'ouvre dans ton application de messagerie, prête à envoyer. Rien n'est enregistré sur le site.</p>
+<p>Élève ou parent, remplis ce formulaire. <span id="resa-mode">Ta demande s'ouvre dans ton application de messagerie, prête à envoyer.</span></p>
 <form class="form-resa" id="resa">
 <label for="f-groupe">Groupe</label><select id="f-groupe"><option value="samedi">Samedi 10h (à partir du 9 janvier)</option><option value="dimanche">Dimanche 10h (à partir du 10 janvier)</option></select>
 <label for="f-eleve">Prénom de l'élève</label><input id="f-eleve" required autocomplete="off">
 <label for="f-qui">Tu écris en tant que…</label><select id="f-qui"><option>élève</option><option>parent</option></select>
 <label for="f-contact">Ton e-mail ou ton téléphone (pour te répondre)</label><input id="f-contact" required autocomplete="email">
 <label for="f-msg">Un mot sur l'élève (facultatif) : chapitres difficiles, objectif, note actuelle…</label><textarea id="f-msg" rows="3"></textarea>
+<input id="f-site" name="site" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px">
 <button class="btn" type="submit" data-goatcounter-click="groupes-formulaire">Envoyer ma demande</button>
+<p id="resa-etat" role="status" aria-live="polite"></p>
 <small>Séance offerte, puis 119 € par mois sans engagement. 4 élèves au maximum par groupe.</small>
 </form></section>
 
@@ -66,6 +68,8 @@ ul.coches{list-style:none;padding:0;margin:0}ul.coches li{padding:4px 0 4px 28px
 const PRISES = { samedi: 0, dimanche: 0 };
 // Lien de réservation : laisser vide pour l'e-mail pré-rempli, ou coller l'adresse d'une page de réservation Google Agenda.
 const LIEN_RESERVATION = { samedi: '', dimanche: '' };
+// Adresse de l'application web Google Apps Script (…/exec). Vide = e-mail pré-rempli.
+const URL_FORMULAIRE = '';
 const PLACES = 4;
 const depuis = new URLSearchParams(location.search).get('depuis') || 'site';
 const compter = nom => { try { window.goatcounter && goatcounter.count && goatcounter.count({ path: nom, title: nom, event: true }); } catch (e) {} };
@@ -83,13 +87,26 @@ document.querySelectorAll('.groupe').forEach(g => {
   btn.addEventListener('click', () => compter(`groupes-reserver-${nom}-depuis-${depuis}`));
 });
 
-document.getElementById('resa').addEventListener('submit', e => {
+if (URL_FORMULAIRE) document.getElementById('resa-mode').innerHTML = 'Ta demande m\'arrive directement et ne sert qu\'à te répondre (<a href="mentions-legales.html">données personnelles</a>).';
+document.getElementById('resa').addEventListener('submit', async e => {
   e.preventDefault();
   const v = id => document.getElementById(id).value.trim(), nom = v('f-groupe');
   const jour = nom === 'samedi' ? 'samedi 9 janvier' : 'dimanche 10 janvier';
   const corps = `Bonjour Sensei Mous,\nJe souhaite réserver la séance offerte du groupe du ${nom} 10h (à partir du ${jour}).\nÉlève : ${v('f-eleve')} (Première spé maths)\nJe t'écris en tant que : ${v('f-qui')}\nContact : ${v('f-contact')}\n${v('f-msg') ? '\nÀ savoir : ' + v('f-msg') + '\n' : ''}`;
   compter(`groupes-formulaire-${nom}-depuis-${depuis}`);
-  location.href = 'mailto:senseimous@gmail.com?subject=' + encodeURIComponent(`Séance offerte – groupe du ${nom} 10h`) + '&body=' + encodeURIComponent(corps);
+  const lien = 'mailto:senseimous@gmail.com?subject=' + encodeURIComponent(`Séance offerte – groupe du ${nom} 10h`) + '&body=' + encodeURIComponent(corps);
+  if (!URL_FORMULAIRE) { location.href = lien; return; }
+  const bouton = e.target.querySelector('button'), etat = document.getElementById('resa-etat');
+  bouton.disabled = true; etat.textContent = 'Envoi en cours…';
+  try {
+    const rep = await fetch(URL_FORMULAIRE, { method: 'POST', body: new URLSearchParams({ groupe: nom, eleve: v('f-eleve'), qui: v('f-qui'), contact: v('f-contact'), message: v('f-msg'), site: v('f-site') }) });
+    if (!(await rep.json()).ok) throw new Error('refus');
+    e.target.reset(); etat.textContent = 'Demande envoyée, merci ! Je te réponds au contact indiqué.';
+  } catch (err) {
+    etat.textContent = "L'envoi n'a pas marché. ";
+    const a = document.createElement('a'); a.href = lien; a.textContent = 'Envoie ta demande par e-mail'; etat.append(a);
+  }
+  bouton.disabled = false;
 });
 document.querySelectorAll('.groupe .btn').forEach(b => b.addEventListener('click', ev => {
   const g = b.closest('.groupe').dataset.groupe;

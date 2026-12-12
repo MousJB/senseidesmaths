@@ -104,7 +104,7 @@ body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .panneau{display:flex;overflow:auto}.panneau>div{margin:auto}
 /* Options ouvertes : on masque le décor du menu pour que la boutique tienne dans le cadre */
 .panneau:has(.options[open]) #pTexte,.panneau:has(.options[open]) .choixNinja,.panneau:has(.options[open]) .recap{display:none}
-.panneau:has(.options[open]) h2{font-size:clamp(16px,3vw,24px);margin-bottom:8px}
+.panneau:has(.options[open]) h2{display:none}
 .panneau:has(.options[open]) .boutons{margin-bottom:8px}
 .panneau:has(.options[open])>div{margin:0 auto;padding:4px 0}
 /* Choix du ninja : les persos visibles, un tap pour choisir */
@@ -135,6 +135,10 @@ body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 @media(max-width:600px){.carte .ico{font-size:16px;margin-bottom:2px}.carte{width:31%;padding:5px 6px;font-size:10px;min-height:0}.carte b{font-size:10px}.cartes{gap:5px;margin-bottom:8px}#cChoix button{min-height:32px}.calcul{padding:6px 8px}#cQuestion{margin:2px 0 6px}}
 #cRetour{min-height:1.3em;margin:8px 0 0;font:500 clamp(12px,2vw,15px) system-ui,-apple-system,'Segoe UI',sans-serif}
 footer{max-width:1000px;margin:0 auto;padding:0 16px 24px;font-size:12px;opacity:.5}
+/* Options ouvertes : fond uni, boutique sur une seule ligne */
+.panneau:has(.options[open]){background:#0d0a1ef5;padding:10px}
+.options[open] .choixRival{margin-bottom:8px}.options[open] .boutique{margin:0}.options[open] .boutique p{max-width:none;font-size:12px}
+@media(min-width:601px){.options[open] .cartes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0}.options[open] .carte{width:auto;min-height:0;padding:6px 8px;font-size:11px}.options[open] .carte b{font-size:11px}}
 @media (hover:hover) and (pointer:fine){#pBouton::after{content:' ↑';opacity:.7}}
 </style>
 </head>

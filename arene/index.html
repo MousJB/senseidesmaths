@@ -23,7 +23,7 @@ h1{margin:0;font-size:clamp(24px,5vw,38px);line-height:1.05;font-weight:700;colo
 header p{margin:0;font-size:13px;opacity:.75}
 .retour-site{flex-basis:100%;font-size:13px;color:var(--lune)}
 .boitier{max-width:1100px;margin:0 auto;padding:0 16px;display:grid;grid-template-columns:1fr 220px;gap:16px;align-items:start}
-@media(max-width:960px){.boitier{grid-template-columns:1fr}}
+@media(max-width:960px){.boitier{grid-template-columns:1fr 170px;gap:12px}}
 .ecran{position:relative;background:var(--laque);padding:10px;border-radius:6px;box-shadow:0 0 0 4px #7a1820,0 18px 40px #0009}
 .hud{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;padding:0 4px 8px;font-size:clamp(10px,1.6vw,14px);text-shadow:2px 2px 0 #0006}
 .hud .coeurs{color:var(--lune);letter-spacing:2px}
@@ -82,6 +82,8 @@ aside h3{margin:0 0 6px;font-size:13px;color:var(--lune)}
 #classement .nom{flex:1}#classement .c{color:var(--laque);letter-spacing:1px}
 .aide{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;padding:12px 4px;font-size:12px;opacity:.85;grid-column:1/-1}
 .aide b{color:var(--lune);font-weight:400}
+/* Petit écran : le classement passe après les commandes, sur plusieurs colonnes */
+@media(max-width:700px){.boitier{grid-template-columns:1fr}aside{order:2;margin-bottom:20px}#classement{columns:150px;column-gap:16px}#classement li{break-inside:avoid}}
 .son{background:var(--case);color:var(--ink);padding:6px 12px;min-height:34px;font-size:12px}
 .tactile{display:none;justify-content:space-between;gap:12px;padding:6px 0 20px;user-select:none;-webkit-user-select:none;touch-action:none;grid-column:1/-1}
 .tactile div{display:flex;gap:12px}
