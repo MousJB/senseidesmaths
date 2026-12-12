@@ -69,7 +69,7 @@ const PRISES = { samedi: 0, dimanche: 0 };
 // Lien de réservation : laisser vide pour l'e-mail pré-rempli, ou coller l'adresse d'une page de réservation Google Agenda.
 const LIEN_RESERVATION = { samedi: '', dimanche: '' };
 // Adresse de l'application web Google Apps Script (…/exec). Vide = e-mail pré-rempli.
-const URL_FORMULAIRE = '';
+const URL_FORMULAIRE = 'https://script.google.com/macros/s/AKfycbxpTrlyze4j7u44l4yGpnG0uEHcCE8Hy91MKrly4M8Ab7FUgyFnUe8Jj4AqXD5ocXms/exec';
 const PLACES = 4;
 const depuis = new URLSearchParams(location.search).get('depuis') || 'site';
 const compter = nom => { try { window.goatcounter && goatcounter.count && goatcounter.count({ path: nom, title: nom, event: true }); } catch (e) {} };
