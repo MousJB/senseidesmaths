@@ -759,8 +759,15 @@ const etat = {
     bossHit: 0,
     heroHit: 0,
     shake: 0,
+    hitstop: 0,
+    ecranFlash: 0,
+    heroDash: 0,
+    heroSx: 1, heroSy: 1, heroVsx: 0, heroVsy: 0, heroRot: 0, heroFlash: 0,
+    bossSx: 1, bossSy: 1, bossVsx: 0, bossVsy: 0, bossRot: 0, bossFlash: 0,
     afficheVraieTangente: false,
     particules: [],
+    ondes: [],
+    confettis: [],
     textes: []
   }
 };
@@ -872,63 +879,139 @@ function texteFlottant(x, y, txt, col = "#ffe9a8") {
   etat.anim.textes.push({ x, y, txt, col, vie: 1.0, max: 1.0 });
 }
 
+const ninjasImg = (() => { const im = new Image(); im.src = "ninjas.png"; return im; })();
+const flashCv = document.createElement("canvas");
+flashCv.width = 32; flashCv.height = 32;
+const flashCx = flashCv.getContext("2d");
+const CALME = matchMedia("(prefers-reduced-motion: reduce)");
+
+function impulsionPerso(prefix, sx, sy, rot = 0) {
+  const a = etat.anim;
+  a[prefix + "Sx"] = sx; a[prefix + "Sy"] = sy;
+  a[prefix + "Vsx"] = 0; a[prefix + "Vsy"] = 0;
+  if (rot) a[prefix + "Rot"] = rot;
+}
+function majRessort(prefix, dt) {
+  const a = etat.anim, k = 180, d = 15;
+  a[prefix + "Vsx"] += (1 - a[prefix + "Sx"]) * k * dt;
+  a[prefix + "Vsy"] += (1 - a[prefix + "Sy"]) * k * dt;
+  const f = Math.exp(-d * dt);
+  a[prefix + "Vsx"] *= f; a[prefix + "Vsy"] *= f;
+  a[prefix + "Sx"] = Math.max(0.5, Math.min(1.75, a[prefix + "Sx"] + a[prefix + "Vsx"] * dt));
+  a[prefix + "Sy"] = Math.max(0.5, Math.min(1.75, a[prefix + "Sy"] + a[prefix + "Vsy"] * dt));
+  a[prefix + "Rot"] *= Math.exp(-14 * dt);
+  if (Math.abs(a[prefix + "Rot"]) < 0.004) a[prefix + "Rot"] = 0;
+  if (a[prefix + "Flash"] > 0) a[prefix + "Flash"] = Math.max(0, a[prefix + "Flash"] - dt * 7);
+}
+function ondeChoc(x, y, col = "#ffe9a8", r = 56, dur = 0.36) {
+  etat.anim.ondes.push({ x, y, col, r, t: 0, vie: dur });
+}
+function emettreConfettis(x, y, n = 28) {
+  const cols = ["#ffe9a8", "#4cd98a", "#d8343c", "#7fe0ff", "#ffffff"];
+  for (let i = 0; i < n; i++) {
+    const ang = -Math.PI / 2 + (Math.random() - 0.5) * 2.2;
+    const vit = 70 + Math.random() * 140;
+    etat.anim.confettis.push({
+      x: x + (Math.random() - 0.5) * 30, y,
+      vx: Math.cos(ang) * vit, vy: Math.sin(ang) * vit,
+      col: cols[i % cols.length], t: 0, vie: 1.0 + Math.random() * 0.7, p: Math.random() * 6.28
+    });
+  }
+}
+function dessinerSpriteHD(ligne, fr, dw, flash) {
+  ctx.imageSmoothingEnabled = false;
+  const sx = Math.max(0, Math.min(7, fr)) * 32, sy = ligne * 32;
+  ctx.drawImage(ninjasImg, sx, sy, 32, 32, -dw / 2, -dw * 0.78, dw, dw);
+  if (flash > 0) {
+    flashCx.globalCompositeOperation = "source-over";
+    flashCx.clearRect(0, 0, 32, 32);
+    flashCx.drawImage(ninjasImg, sx, sy, 32, 32, 0, 0, 32, 32);
+    flashCx.globalCompositeOperation = "source-atop";
+    flashCx.fillStyle = "#ffffff";
+    flashCx.fillRect(0, 0, 32, 32);
+    ctx.save();
+    ctx.globalAlpha *= Math.min(1, flash);
+    ctx.drawImage(flashCv, 0, 0, 32, 32, -dw / 2, -dw * 0.78, dw, dw);
+    ctx.restore();
+  }
+}
+
 function dessinerNinjaPixel(x, y, couleurPrincipale, couleurBandeau, scale = 3, flip = false) {
+  const a = etat.anim;
+  const hd = ninjasImg.complete && ninjasImg.naturalWidth > 0;
   ctx.save();
   ctx.translate(x, y);
-  if (flip) ctx.scale(-1, 1);
-  const p = scale;
-  // Ombre
+  // Ombre au sol
   ctx.fillStyle = "rgba(0,0,0,0.45)";
-  ctx.fillRect(-5 * p, 6 * p, 10 * p, 2 * p);
-  // Corps
-  ctx.fillStyle = couleurPrincipale;
-  ctx.fillRect(-4 * p, -2 * p, 8 * p, 7 * p);
-  // Tête
-  ctx.fillRect(-4 * p, -8 * p, 8 * p, 6 * p);
-  // Bandeau
-  ctx.fillStyle = couleurBandeau;
-  ctx.fillRect(-4 * p, -7 * p, 8 * p, 2 * p);
-  ctx.fillRect(-7 * p, -7 * p, 3 * p, 1.4 * p);
-  // Yeux
-  ctx.fillStyle = "#ffe9a8";
-  ctx.fillRect(-2 * p, -5 * p, 2 * p, 1.5 * p);
-  ctx.fillRect(1 * p, -5 * p, 2 * p, 1.5 * p);
+  ctx.beginPath(); ctx.ellipse(0, 6.2 * scale, 5.5 * scale, 1.8 * scale, 0, 0, Math.PI * 2); ctx.fill();
+  const resp = a.heroDash <= 0 && a.heroHit <= 0 ? Math.sin(a.t * 3.6) * 0.03 : 0;
+  // Aura verte quand la série >= 2
+  if (etat.serie >= 2) {
+    ctx.fillStyle = `rgba(76,217,138,${(0.18 + 0.08 * Math.sin(a.t * 7)).toFixed(2)})`;
+    ctx.beginPath(); ctx.ellipse(0, -2 * scale, 7.5 * scale, 9 * scale, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  if (a.heroRot) { ctx.translate(0, -2 * scale); ctx.rotate(a.heroRot); ctx.translate(0, 2 * scale); }
+  ctx.scale((flip ? -1 : 1) * (a.heroSx - resp * 0.5), a.heroSy + resp);
+  if (hd) {
+    const fr = a.heroHit > 0 ? 6 : a.heroDash > 0 ? 2 + Math.floor(a.t * 16) % 4 : (etat.mode === "parade" ? 7 : Math.floor(a.t * 2.6) % 2);
+    dessinerSpriteHD(0, fr, scale * 18.5, a.heroFlash);
+  } else {
+    const p = scale;
+    ctx.fillStyle = a.heroFlash > 0.3 ? "#ffffff" : couleurPrincipale;
+    ctx.fillRect(-4 * p, -2 * p, 8 * p, 7 * p);
+    ctx.fillRect(-4 * p, -8 * p, 8 * p, 6 * p);
+    ctx.fillStyle = couleurBandeau;
+    ctx.fillRect(-4 * p, -7 * p, 8 * p, 2 * p);
+    ctx.fillRect(-7 * p, -7 * p, 3 * p, 1.4 * p);
+    ctx.fillStyle = "#ffe9a8";
+    ctx.fillRect(-2 * p, -5 * p, 2 * p, 1.5 * p);
+    ctx.fillRect(1 * p, -5 * p, 2 * p, 1.5 * p);
+  }
   ctx.restore();
 }
 
 function dessinerBossOni(x, y, scale = 3.2) {
+  const a = etat.anim;
+  const hd = ninjasImg.complete && ninjasImg.naturalWidth > 0;
   ctx.save();
-  const flotte = Math.sin(etat.anim.t * 3.1) * 4;
-  const secousse = etat.anim.bossHit > 0 ? Math.sin(etat.anim.t * 60) * 5 : 0;
+  const flotte = Math.sin(a.t * 3.1) * 4;
+  const secousse = a.bossHit > 0 ? Math.sin(a.t * 65) * 6 : 0;
   ctx.translate(x + secousse, y + flotte);
   const p = scale;
-  // Aura (plus intense en phase fureur <= 3 PV)
   const fureur = etat.bossPv <= 3 && etat.mode !== "titre";
-  const auraR = (fureur ? 12.5 : 11) * p + Math.sin(etat.anim.t * 6) * (fureur ? 2 : 0.6);
-  ctx.fillStyle = etat.anim.bossHit > 0 ? "rgba(255,233,168,0.34)" : fureur ? "rgba(216,52,60,0.28)" : "rgba(216,52,60,0.16)";
+  const auraR = (fureur ? 13 : 11) * p + Math.sin(a.t * 6.5) * (fureur ? 2.4 : 0.8);
+  ctx.fillStyle = a.bossHit > 0 ? "rgba(255,233,168,0.42)" : fureur ? "rgba(216,52,60,0.32)" : "rgba(216,52,60,0.18)";
   ctx.beginPath(); ctx.arc(0, -p, auraR, 0, Math.PI * 2); ctx.fill();
-  // Cornes
-  ctx.fillStyle = "#ffe9a8";
-  ctx.fillRect(-5 * p, -12 * p, 2 * p, 3 * p);
-  ctx.fillRect(3 * p, -12 * p, 2 * p, 3 * p);
-  // Masque / tête
-  ctx.fillStyle = etat.anim.bossHit > 0 ? "#fff" : "#5e152e";
-  ctx.fillRect(-6 * p, -9 * p, 12 * p, 8 * p);
   if (fureur) {
-    // Fissure sur le masque en Phase 2
-    ctx.fillStyle = "#ffe9a8";
-    ctx.fillRect(-1 * p, -9 * p, 1.2 * p, 3 * p);
-    ctx.fillRect(0, -6 * p, 1.2 * p, 3 * p);
+    ctx.strokeStyle = `rgba(255,233,168,${(0.35 + 0.25 * Math.sin(a.t * 9)).toFixed(2)})`;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, -p, auraR * 0.85, a.t * 2, a.t * 2 + 2.2); ctx.stroke();
   }
-  // Cape / armure
-  ctx.fillStyle = "#2b1644";
-  ctx.fillRect(-7 * p, -1 * p, 14 * p, 9 * p);
-  ctx.fillStyle = "#d8343c";
-  ctx.fillRect(-5 * p, 0, 10 * p, 2 * p);
-  // Yeux ardents
-  ctx.fillStyle = "#ffe9a8";
-  ctx.fillRect(-4 * p, -6 * p, 3 * p, 2 * p);
-  ctx.fillRect(1 * p, -6 * p, 3 * p, 2 * p);
+  const resp = a.bossHit <= 0 ? Math.sin(a.t * 3.1 + 1) * 0.03 : 0;
+  if (a.bossRot) { ctx.translate(0, -2 * p); ctx.rotate(a.bossRot); ctx.translate(0, 2 * p); }
+  ctx.scale(-(a.bossSx - resp * 0.5), a.bossSy + resp);
+  if (hd) {
+    const fr = a.bossHit > 0 ? 6 : Math.floor(a.t * 2.4) % 2;
+    dessinerSpriteHD(8, fr, scale * 20.5, a.bossFlash);
+  } else {
+    ctx.fillStyle = "#ffe9a8";
+    ctx.fillRect(-5 * p, -12 * p, 2 * p, 3 * p);
+    ctx.fillRect(3 * p, -12 * p, 2 * p, 3 * p);
+    ctx.fillStyle = a.bossHit > 0 ? "#fff" : "#5e152e";
+    ctx.fillRect(-6 * p, -9 * p, 12 * p, 8 * p);
+    if (fureur) {
+      ctx.fillStyle = "#ffe9a8";
+      ctx.fillRect(-1 * p, -9 * p, 1.2 * p, 3 * p);
+      ctx.fillRect(0, -6 * p, 1.2 * p, 3 * p);
+    }
+    ctx.fillStyle = "#2b1644";
+    ctx.fillRect(-7 * p, -1 * p, 14 * p, 9 * p);
+    ctx.fillStyle = "#d8343c";
+    ctx.fillRect(-5 * p, 0, 10 * p, 2 * p);
+    ctx.fillStyle = "#ffe9a8";
+    ctx.fillRect(-4 * p, -6 * p, 3 * p, 2 * p);
+    ctx.fillRect(1 * p, -6 * p, 3 * p, 2 * p);
+  }
   ctx.restore();
 }
 
@@ -1097,17 +1180,33 @@ function dessinerAreneCombo(w, h) {
   ctx.fillRect(0, h - 42, w, 3);
 
   // Combattants
-  const heroX = w * 0.24 + (etat.anim.slash > 0 ? 22 : 0) + (etat.anim.heroHit > 0 ? -10 : 0);
+  const dashU = etat.anim.heroDash > 0 ? Math.sin(Math.min(1, etat.anim.heroDash / 0.42) * Math.PI) : 0;
+  const heroX = w * 0.24 + dashU * (w * 0.34) + (etat.anim.heroHit > 0 ? -12 * (etat.anim.heroHit / 0.45) : 0);
+  // Traînées fantômes lors du dash Jutsu
+  if (dashU > 0.25 && ninjasImg.complete && ninjasImg.naturalWidth > 0) {
+    for (let g = 1; g <= 3; g++) {
+      ctx.save();
+      ctx.globalAlpha = 0.24 - g * 0.06;
+      ctx.translate(heroX - g * 14, h - 54);
+      dessinerSpriteHD(0, 3, 3.4 * 18.5, 0.35);
+      ctx.restore();
+    }
+  }
   dessinerNinjaPixel(heroX, h - 54, "#24306e", "#d8343c", 3.4);
   dessinerBossOni(w * 0.74, h * 0.52, 3.6);
 
-  // Onde slash lors d'un Jutsu critique
+  // Double onde slash lumineuse lors d'un Jutsu critique
   if (etat.anim.slash > 0) {
-    ctx.strokeStyle = "#ffe9a8";
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.arc(w * 0.72, h * 0.5, 48 * (1 - etat.anim.slash), -0.8, 1.1);
-    ctx.stroke();
+    const u = 1 - Math.min(1, etat.anim.slash / 0.45);
+    ctx.save();
+    ctx.translate(w * 0.72, h * 0.5);
+    ctx.strokeStyle = "rgba(255,233,168,0.85)";
+    ctx.lineWidth = 7 * (1 - u * 0.7);
+    ctx.beginPath(); ctx.arc(0, 0, 32 + 34 * u, -1.1, 1.15); ctx.stroke();
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 3 * (1 - u * 0.5);
+    ctx.beginPath(); ctx.arc(0, 0, 36 + 34 * u, -0.95, 0.95); ctx.stroke();
+    ctx.restore();
   }
 
   // Formule géante du combo au centre haut (uniquement en phase combo)
@@ -1131,44 +1230,96 @@ let dernierTemps = 0;
 function boucle(ts) {
   const dt = Math.min(0.05, (ts - dernierTemps) / 1000 || 0.016);
   dernierTemps = ts;
-  etat.anim.t += dt;
-  if (etat.anim.slash > 0) etat.anim.slash = Math.max(0, etat.anim.slash - dt);
-  if (etat.anim.bossHit > 0) etat.anim.bossHit = Math.max(0, etat.anim.bossHit - dt);
-  if (etat.anim.heroHit > 0) etat.anim.heroHit = Math.max(0, etat.anim.heroHit - dt);
-  if (etat.anim.shake > 0) etat.anim.shake = Math.max(0, etat.anim.shake - dt);
+  const a = etat.anim;
+  const gel = a.hitstop > 0 && !CALME.matches;
+  if (gel) {
+    a.hitstop = Math.max(0, a.hitstop - dt);
+    if (a.shake > 0) a.shake = Math.max(0, a.shake - dt * 0.4);
+  } else {
+    a.t += dt;
+    if (a.slash > 0) a.slash = Math.max(0, a.slash - dt);
+    if (a.heroDash > 0) a.heroDash = Math.max(0, a.heroDash - dt);
+    if (a.bossHit > 0) a.bossHit = Math.max(0, a.bossHit - dt);
+    if (a.heroHit > 0) a.heroHit = Math.max(0, a.heroHit - dt);
+    if (a.shake > 0) a.shake = Math.max(0, a.shake - dt);
+    if (a.ecranFlash > 0) a.ecranFlash = Math.max(0, a.ecranFlash - dt * 3.5);
+    majRessort("hero", dt);
+    majRessort("boss", dt);
+  }
 
   const w = canvas.clientWidth;
   const h = canvas.clientHeight;
   ctx.clearRect(0, 0, w, h);
 
   ctx.save();
-  if (etat.anim.shake > 0) {
-    const amp = etat.anim.shake * 18;
+  if (a.shake > 0 && !CALME.matches) {
+    const amp = a.shake * 20;
     ctx.translate((Math.random() - 0.5) * amp, (Math.random() - 0.5) * amp);
   }
 
   if (etat.mode === "parade") dessinerRepereEtCourbe(w, h);
   else dessinerAreneCombo(w, h);
 
+  // Braises montantes en Phase 2 Fureur
+  if (etat.bossPv <= 3 && etat.mode !== "titre" && etat.mode !== "fin") {
+    for (let i = 0; i < 14; i++) {
+      const u = (a.t * 0.45 + i * 0.19) % 1;
+      const ex = ((i * 73) % Math.max(100, w)) + Math.sin(a.t * 4 + i) * 10;
+      const ey = h - u * h;
+      ctx.globalAlpha = (1 - u) * 0.7;
+      ctx.fillStyle = i % 2 ? "#ffe9a8" : "#ff6b4a";
+      ctx.fillRect(ex, ey, 3, 3);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // Ondes de choc
+  for (let i = a.ondes.length - 1; i >= 0; i--) {
+    const o = a.ondes[i];
+    if (!gel) o.t += dt;
+    if (o.t >= o.vie) { a.ondes.splice(i, 1); continue; }
+    const u = o.t / o.vie;
+    ctx.globalAlpha = 1 - u;
+    ctx.strokeStyle = o.col;
+    ctx.lineWidth = Math.max(1, 5 * (1 - u));
+    ctx.beginPath(); ctx.arc(o.x, o.y, o.r * (0.2 + 0.8 * u), 0, Math.PI * 2); ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
   // Particules
-  for (let i = etat.anim.particules.length - 1; i >= 0; i--) {
-    const p = etat.anim.particules[i];
-    p.x += p.vx * dt;
-    p.y += p.vy * dt;
-    p.vie -= dt;
-    if (p.vie <= 0) { etat.anim.particules.splice(i, 1); continue; }
+  for (let i = a.particules.length - 1; i >= 0; i--) {
+    const p = a.particules[i];
+    if (!gel) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 160 * dt; p.vie -= dt; }
+    if (p.vie <= 0) { a.particules.splice(i, 1); continue; }
     ctx.globalAlpha = Math.max(0, p.vie / p.max);
     ctx.fillStyle = p.col;
     ctx.fillRect(p.x, p.y, p.taille, p.taille);
     ctx.globalAlpha = 1;
   }
 
+  // Confettis de victoire
+  for (let i = a.confettis.length - 1; i >= 0; i--) {
+    const cf = a.confettis[i];
+    cf.t += dt; cf.x += cf.vx * dt + Math.sin(cf.t * 11 + cf.p) * 20 * dt; cf.y += cf.vy * dt; cf.vy += 180 * dt;
+    if (cf.t >= cf.vie) { a.confettis.splice(i, 1); continue; }
+    ctx.globalAlpha = Math.max(0, 1 - cf.t / cf.vie);
+    ctx.fillStyle = cf.col;
+    ctx.fillRect(cf.x, cf.y, 2 + 3 * Math.abs(Math.cos(cf.t * 14 + cf.p)), 4);
+    ctx.globalAlpha = 1;
+  }
+
+  // Flash critique léger
+  if (a.ecranFlash > 0 && !CALME.matches) {
+    ctx.fillStyle = `rgba(255,233,168,${(a.ecranFlash * 0.32).toFixed(2)})`;
+    ctx.fillRect(0, 0, w, h);
+  }
+
   // Textes flottants arcade
-  for (let i = etat.anim.textes.length - 1; i >= 0; i--) {
-    const tf = etat.anim.textes[i];
+  for (let i = a.textes.length - 1; i >= 0; i--) {
+    const tf = a.textes[i];
     tf.y -= 32 * dt;
     tf.vie -= dt;
-    if (tf.vie <= 0) { etat.anim.textes.splice(i, 1); continue; }
+    if (tf.vie <= 0) { a.textes.splice(i, 1); continue; }
     ctx.globalAlpha = Math.min(1, tf.vie * 1.6);
     ctx.font = "700 13px 'Silkscreen', monospace";
     ctx.textAlign = "center";
@@ -1297,10 +1448,14 @@ function validerParade() {
     const gain = 100 + Math.min(4, etat.serie) * 25 + (rapide ? 50 : 0);
     etat.score += gain;
     etat.anim.slash = 0.35;
-    etat.anim.shake = 0.14;
+    etat.anim.shake = 0.16;
+    etat.anim.hitstop = 0.045;
+    impulsionPerso("hero", 0.82, 1.24, 0.14);
+    impulsionPerso("boss", 1.22, 0.82, -0.12);
     sfx.paradeOk();
     const cx = canvas.clientWidth * 0.5, cy = canvas.clientHeight * 0.45;
-    emettreParticules(cx, cy, "#4cd98a", 22);
+    ondeChoc(cx, cy, "#4cd98a", 62, 0.34);
+    emettreParticules(cx, cy, "#4cd98a", 24);
     texteFlottant(cx, cy - 12, rapide ? `PARADE ÉCLAIR +${gain}` : `PARADE +${gain}`, "#4cd98a");
     toast("PARADE PARFAITE !", `f′(${d.a}) = ${formatPente(d.m)}. Garde brisée, place au Combo !`, "ok");
     majHud();
@@ -1309,11 +1464,15 @@ function validerParade() {
     etat.stats.erreurs.tangente++;
     etat.serie = 0;
     etat.vies--;
-    etat.anim.heroHit = 0.4;
-    etat.anim.shake = 0.25;
+    etat.anim.heroHit = 0.42;
+    etat.anim.heroFlash = 1;
+    etat.anim.shake = 0.28;
+    etat.anim.hitstop = 0.055;
+    impulsionPerso("hero", 1.34, 0.7, -0.26);
     sfx.paradeKo();
     const cx = canvas.clientWidth * 0.5, cy = canvas.clientHeight * 0.5;
-    emettreParticules(cx, cy, "#d8343c", 18);
+    ondeChoc(cx, cy, "#d8343c", 54, 0.32);
+    emettreParticules(cx, cy, "#d8343c", 20);
     texteFlottant(cx, cy - 12, "−1 ♥", "#ff6b72");
     toast("GARDE PERCÉE (−1 ♥)", `Attendu : ${formatPente(d.m)}. ${d.indice}`, "ko");
     majHud();
@@ -1414,6 +1573,8 @@ function afficherEtapeCombo() {
         if (btn.dataset.val === c.deriveeOk) {
           btn.classList.add("ok");
           etat.score += 75;
+          impulsionPerso("hero", 0.86, 1.18, 0.1);
+          emettreParticules(canvas.clientWidth * 0.24, canvas.clientHeight - 60, "#4cd98a", 10);
           sfx.coupOk();
           etat.comboEtape = 1;
           setTimeout(() => { etat.verrou = false; afficherEtapeCombo(); }, 320);
@@ -1450,6 +1611,8 @@ function afficherEtapeCombo() {
       const ok = etat.saisieSignes.every((v, i) => v === c.signesOk[i]);
       if (ok) {
         etat.score += 100;
+        impulsionPerso("hero", 0.84, 1.22, 0.12);
+        emettreParticules(canvas.clientWidth * 0.24, canvas.clientHeight - 60, "#ffe9a8", 12);
         sfx.coupOk();
         etat.comboEtape = 2;
         setTimeout(() => { etat.verrou = false; afficherEtapeCombo(); }, 280);
@@ -1501,11 +1664,20 @@ function reussiteCombo() {
   const gain = 200 + Math.min(5, etat.serie) * 40 + (rapide ? 75 : 0);
   etat.score += gain;
   etat.anim.slash = 0.45;
+  etat.anim.heroDash = 0.42;
   etat.anim.bossHit = 0.55;
-  etat.anim.shake = 0.24;
+  etat.anim.bossFlash = 1;
+  etat.anim.shake = 0.3;
+  etat.anim.hitstop = 0.085;
+  etat.anim.ecranFlash = 0.6;
+  impulsionPerso("hero", 0.78, 1.28, 0.2);
+  impulsionPerso("boss", 1.38, 0.68, 0.26);
   sfx.critique();
   const bx = canvas.clientWidth * 0.72, by = canvas.clientHeight * 0.5;
-  emettreParticules(bx, by, "#ffe9a8", 30);
+  ondeChoc(bx, by, "#ffe9a8", 78, 0.4);
+  ondeChoc(bx, by, "#d8343c", 52, 0.28);
+  emettreParticules(bx, by, "#ffe9a8", 34);
+  if (etat.bossPv <= 0) emettreConfettis(bx, by - 10, 36);
   texteFlottant(bx, by - 24, `CRITIQUE −${degats} PV !`, "#ffe9a8");
   texteFlottant(canvas.clientWidth * 0.35, canvas.clientHeight * 0.38, `+${gain} PTS`, "#4cd98a");
   toast(`JUTSU CRITIQUE (−${degats} PV BOSS)`, `Combo 3/3 validé (+${gain} pts) !`, "ok");
@@ -1528,7 +1700,12 @@ function echecCombo(type, msg) {
   etat.serie = 0;
   etat.vies--;
   etat.anim.heroHit = 0.45;
-  etat.anim.shake = 0.25;
+  etat.anim.heroFlash = 1;
+  etat.anim.shake = 0.28;
+  etat.anim.hitstop = 0.055;
+  impulsionPerso("hero", 1.34, 0.7, -0.26);
+  ondeChoc(canvas.clientWidth * 0.24, canvas.clientHeight - 54, "#d8343c", 48, 0.32);
+  emettreParticules(canvas.clientWidth * 0.24, canvas.clientHeight - 54, "#d8343c", 16);
   sfx.paradeKo();
   texteFlottant(canvas.clientWidth * 0.24, canvas.clientHeight * 0.65, "−1 ♥", "#ff6b72");
   toast("COMBO BRISÉ (−1 ♥)", msg, "ko");
