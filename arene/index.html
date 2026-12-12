@@ -116,8 +116,33 @@ aside h3{margin:0 0 6px;font-size:13px;color:var(--lune)}
   body:not(.tel) .tactile button{pointer-events:auto;opacity:.6;width:62px;height:54px}
   body:not(.tel) .boitier:has(.panneau:not([hidden])) .tactile{display:none}
 }
+.telVue{display:contents}
+/* ---------- Téléphone debout : un seul geste, toucher la lanterne de la réponse ---------- */
+.telBarre,.telMenu{display:none}
+body.tel{overflow:hidden;min-height:0;overscroll-behavior:none}
+body.tel header,body.tel aside,body.tel .aide,body.tel .tactile,body.tel .hud{display:none}
+body.tel .boitier{display:block;max-width:none;padding:0;height:100vh;height:100dvh}
+body.tel .ecran,body.tel .cadre{position:relative;height:100%;background:none;padding:0;border-radius:0;box-shadow:none}
+body.tel #jeu{position:absolute;inset:0;aspect-ratio:auto;border-radius:0}
+body.tel .telBarre{display:flex;position:absolute;z-index:5;top:env(safe-area-inset-top);left:0;right:0;align-items:center;justify-content:space-between;padding:10px 12px;font-size:14px;text-shadow:2px 2px 0 #000}
+body.tel .telBarre .v{color:var(--laque);font-size:20px;letter-spacing:3px}
+body.tel .telBarre button{width:44px;height:44px;background:#0d0a1ecc;color:var(--ink)}
+body.tel .question{left:12px;right:12px;top:12%;padding:0;background:none;border:0;font-size:22px;line-height:1.35;text-shadow:0 2px 4px #000,0 0 14px #0d0a1e}
+body.tel .question small{font-size:11px;margin-bottom:8px}
+body.tel .question .expl{font-size:15px}
+body.tel .barre{width:120px;margin:12px auto 0}
+/* les étiquettes deviennent les quatre lanternes à toucher */
+body.tel .etiquettes{top:auto;bottom:calc(24% + 76px);display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 6px;z-index:4}
+body.tel .etiq{position:relative;left:auto!important;top:auto!important;transform:none;max-width:none;min-height:104px;display:flex;align-items:center;justify-content:center;padding:8px 4px;pointer-events:auto;cursor:pointer;color:#fff;background:#c22f37;border:0;border-radius:22px/30px;box-shadow:inset 0 0 0 3px #ffb35c,0 6px 18px #ff7a3d55;font-size:16px;line-height:1.2;overflow-wrap:anywhere}
+body.tel .etiq[hidden]{display:none}
+body.tel .etiq::before,body.tel .etiq::after{content:'';position:absolute;left:50%;width:26px;height:7px;margin-left:-13px;background:var(--lune);border-radius:2px}
+body.tel .etiq::before{top:-5px}body.tel .etiq::after{bottom:-5px}
+body.tel .etiq.choisie{background:#e8622c;box-shadow:inset 0 0 0 4px var(--lune),0 0 26px #ffd166}
+body.tel .etiq.ok{background:#1f7a4d;color:#fff}body.tel .etiq.ko{background:#4a1d2a;box-shadow:none}
+body.tel .panneau{position:fixed;inset:0;z-index:20}
+body.tel .telMenu:not([hidden]){display:flex;position:fixed;inset:0;z-index:30;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0d0a1ef5}
+body.tel .telMenu .go{width:230px;margin:0;text-align:center;text-decoration:none}
 </style>
-<link rel="stylesheet" href="../tel.css">
 </head>
 <body>
 <header>
@@ -129,8 +154,9 @@ aside h3{margin:0 0 6px;font-size:13px;color:var(--lune)}
   <div class="ecran">
     <div class="hud" aria-live="polite"><span id="hManche">Manche 0/10</span><span id="hVivants"></span><span id="hDefis">Défis 0</span><span id="hPoints">0 pts</span><span class="coeurs" id="hCoeurs">♥♥♥</span></div>
     <div class="cadre">
-      <div id="jeu"></div>
-      <div class="etiquettes" id="etiquettes"></div>
+      <div class="telBarre"><span class="v" id="telVies"></span><span id="telManche"></span><button id="telPause" aria-label="Pause">❚❚</button></div>
+      <div class="telVue"><div id="jeu"></div>
+      <div class="etiquettes" id="etiquettes"></div></div>
       <div class="question" id="question" hidden><small id="qTheme"></small><span id="qTexte"></span><span class="expl" id="qExpl"></span><div class="barre"><div id="qBarre"></div></div><button id="qPasser" hidden>Voir le classement</button></div>
       <div class="panneau" id="panneau">
         <div>
@@ -158,9 +184,10 @@ aside h3{margin:0 0 6px;font-size:13px;color:var(--lune)}
     <div><button class="defi" data-k="x">Défi</button><button class="saut" data-k="s">Saut</button></div>
   </div>
 </main>
+<div class="telMenu" id="telMenu" hidden><button class="go" id="telReprendre">Reprendre</button><button class="go second" id="telSon">Son</button><a class="go second" href="../">Quitter</a></div>
 
 <script src="https://cdn.jsdelivr.net/npm/phaser@4.2.1/dist/phaser.min.js"></script>
-<script src="../fin.js"></script><script src="../tel.js"></script>
+<script src="../fin.js"></script>
 <script>
 {
 // ---------- Palette et sprites (dessinés en texte, 16×16) ----------
@@ -339,6 +366,7 @@ const PLATS=[{c0:0,c1:3,r:8},{c0:5,c1:8,r:7},{c0:11,c1:14,r:7},{c0:16,c1:19,r:8}
 const THEME_IDX={auto:0,second:1,deriv:2,suites:3},ORDRE_MELANGE=[0,0,0,1,1,1,2,2,3,3];
 const NOM_THEME=['Automatismes','Second degré','Dérivation','Suites et mélange'],DUREES=[12000,15000,15000,18000],NB_MANCHES=10;
 const cfg={theme:lireLS('arene-theme','melange'),taille:lireLS('arene-taille',9)};
+const TEL=matchMedia('(pointer:coarse) and (orientation:portrait) and (max-width:600px)');
 const touches={g:false,d:false,s:false,x:false},appuis={s:false,x:false};
 
 function texturesNinjas(scene){const poses=[['debout',0],['debout',1],['c1',0],['c2',1],['c3',0],['c2',1],['saut',0],['c1',0]];
@@ -355,7 +383,7 @@ class Arene extends Phaser.Scene{
   create(){
     if(!this.textures.exists('ninja'))fabriquerTextures(this);
     texturesNinjas(this);
-    if(this.textures.exists('fondA')){const f=this.add.image(160,96,'fondA');f.setScale(Math.max(320/f.width,192/f.height))}
+    if(this.textures.exists('fondA')){const f=this.fond=this.add.image(160,96,'fondA');f.setScale(Math.max(320/f.width,192/f.height))}
     else{this.add.image(0,0,'ciel').setOrigin(0);this.add.image(250,40,'lune');this.add.image(0,0,'ville1').setOrigin(0)}
     this.add.image(0,0,'ville2').setOrigin(0).setAlpha(.85);
     $('etiquettes').textContent='';
@@ -365,6 +393,7 @@ class Arene extends Phaser.Scene{
       const w=(p.c1-p.c0+1)*16,h=(12-p.r)*16,z=this.add.zone(p.c0*16+w/2,p.r*16+h/2,w,h);this.physics.add.existing(z,true);this.sol.add(z);
       const cx=p.c0*16+w/2,ly=p.r*16-30,l=this.add.sprite(cx,ly,'lanterne').play('vole').setScale(1.5).setDepth(3);
       const et=document.createElement('div');et.className='etiq';et.hidden=true;$('etiquettes').appendChild(et);
+      et.onclick=()=>{if(this.phase!=='question'||this.moi.elimine)return;this.auto.choix=i;bip(520,.06);this.plats.forEach(q=>q.et.classList.toggle('choisie',q.i===i))};
       return{...p,i,imgs,z,cx,x0:p.c0*16,x1:(p.c1+1)*16,top:p.r*16,l,ly,et}});
     // Pilier central : tout le monde repart de là à chaque manche (le bonus de vitesse reste juste)
     {const imgs=[];for(let c=9;c<=10;c++)for(let r=9;r<12;r++){const im=this.add.image(c*16+8,r*16+8,r===9?'toit':'mur').setDepth(2).setTint(0xb0a8d8);im.setData('y0',im.y);imgs.push(im)}
@@ -375,13 +404,19 @@ class Arene extends Phaser.Scene{
     this.moi=this.creerNinja(PERSOS[ninja].img&&this.anims.exists(ninja+'-repos')?ninja:'ninja','Toi',null);
     melanger(COULEURS.map((_,i)=>i)).slice(0,cfg.taille-1).forEach(i=>this.creerNinja('bot'+i,COULEURS[i].nom,COULEURS[i].r));
     this.clavier=this.input.keyboard.addKeys('LEFT,RIGHT,UP,SPACE,Q,A,D,Z,W,E,X');
-    this.cameras.main.setBounds(0,0,320,192).startFollow(this.moi.s,true,.15,0);
-    this.manche=0;this.phase='attente';this.hudT=0;this.bonnes=0;this.rates={};
-    this.ninjas.forEach(n=>this.replacer(n));
+    this.fond=this.fond&&this.fond.active?this.fond:null;this.manche=0;this.phase='attente';this.hudT=0;this.bonnes=0;this.rates={};
+    this.ninjas.forEach(n=>this.replacer(n));this.auto={choix:null,attente:1e9,tenir:0,decal:0,prochainTir:1e9};
+    if(TEL.matches)this.ninjas.forEach(n=>n.s.setScale(1.5));this.murs();this.cadrer();
     $('qPasser').hidden=true;$('qPasser').onclick=()=>this.fin();
     this.cameras.main.fadeIn(300);this.majHud();
     this.time.delayedCall(900,()=>this.nouvelleManche());
   }
+  // Écran debout : le monde garde 320 de large ; les toits sont posés à 70 % de la hauteur, les immeubles descendent jusqu'en bas
+  murs(){if(!TEL.matches)return;for(const p of [...this.plats,this.base])for(let c=p.c0??9;c<=(p.c1??10);c++)for(let r=12;r<26;r++){const im=this.add.image(c*16+8,r*16+8,'mur').setDepth(2).setTint([0x8a82b4,0x6a6298,0x544c80,0x433c6a][Math.min(3,r-12>>1)]);im.setData('y0',im.y);p.imgs.push(im)}}
+  cadrer(){const cam=this.cameras.main,tel=TEL.matches,H=this.scale.height;
+    cam.setScroll(0,tel?112-H*.76:0);if(tel)cam.removeBounds();
+    this.plats.forEach(p=>p.l.setVisible(!tel));
+    if(this.fond){const h=tel?H:192;this.fond.setPosition(160,tel?cam.scrollY+H/2:96).setScale(Math.max(320/this.fond.width,h/this.fond.height))}}
   creerNinja(cle,nom,couleur){const s=this.physics.add.sprite(160,60,cle).play(cle+'-repos');
     const g=s.height>16;s.body.setSize(9,14).setOffset(g?8:4,g?8:2);s.setDepth(5);s.setCollideWorldBounds(true);this.physics.add.collider(s,this.sol);
     const moi=!couleur,label=this.add.text(0,0,moi?'▼ Toi':'',{fontFamily:'Silkscreen,monospace',fontSize:'8px',color:moi?'#ffe9a8':'#d8d2f0'}).setOrigin(.5,1).setDepth(7).setResolution(4).setAlpha(moi?1:.75);
@@ -416,6 +451,7 @@ class Arene extends Phaser.Scene{
     this.ninjas.forEach(n=>{n.arrivee=null;n.gele=0;n.s.setAlpha(1);if(n.bot){const B=n.bot;B.choix=null;B.decal=(Math.random()-.5)*28;
       B.attente=B.suiveur?this.duree*(.45+Math.random()*.25):this.duree*(.12+(1-B.skill)*.55)*(.7+Math.random()*.6);B.attente=Math.min(B.attente,this.duree-2500);
       B.prochainTir=1500+Math.random()*5000}});
+    this.auto={choix:null,attente:1e9,tenir:0,decal:0,gourmand:false,suiveur:false,prochainTir:1500};this.cadrer();
     this.phase='question';bip(660,.1);setTimeout(()=>bip(990,.15),100);this.majHud()}
   verdict(){this.phase='verdict';const bon=this.plats[this.bon];
     this.plats.forEach((p,i)=>{if(i===this.bon){p.l.setTint(0x66ff99);p.et.classList.add('ok')}
@@ -450,7 +486,7 @@ class Arene extends Phaser.Scene{
     if(B.suiveur){const cpt=[0,0,0,0];this.ninjas.forEach(m=>{if(m!==n&&!m.elimine){const p=this.platSous(m);if(p>=0)cpt[p]++}});
       const mx=Math.max(...cpt);if(mx>=2&&Math.random()<.7)return cpt.indexOf(mx)}
     return Math.random()<B.skill?this.bon:pick(mauvais)}
-  cerveau(n,dt){const j=n.s,b=j.body,B=n.bot,c={g:false,d:false,saut:false,appui:false};
+  cerveau(n,dt,B=n.bot){const j=n.s,b=j.body,c={g:false,d:false,saut:false,appui:false};
     B.attente-=dt;if(B.choix==null&&B.attente<=0)B.choix=this.decider(n);
     let cible=null;if(B.choix!=null)cible=this.plats[B.choix].cx+B.decal;
     else if(B.gourmand){const r=this.rouleaux.getFirstAlive();if(r)cible=r.x}
@@ -485,6 +521,7 @@ class Arene extends Phaser.Scene{
   flotte(x,y,txt,couleur){const t=this.add.text(x,y,txt,{fontFamily:'Silkscreen,monospace',fontSize:'8px',color:couleur,backgroundColor:'#0d0a1e',padding:{x:2,y:1}}).setOrigin(.5).setDepth(9).setResolution(4);
     this.tweens.add({targets:t,y:y-14,alpha:0,delay:600,duration:700,onComplete:()=>t.destroy()})}
   majHud(){const m=this.moi,vivants=this.ninjas.filter(n=>!n.elimine).length;
+    $('telVies').textContent='♥'.repeat(Math.max(0,m.coeurs))+'♡'.repeat(3-Math.max(0,m.coeurs));$('telManche').textContent=`${this.manche}/${NB_MANCHES}`;
     $('hManche').textContent=`Manche ${this.manche}/${NB_MANCHES}`;$('hVivants').textContent=`En lice ${vivants}/${this.ninjas.length}`;
     $('hDefis').textContent=`Défis ${m.defis}`;$('hPoints').textContent=`${m.points} pts`;$('hCoeurs').textContent='♥'.repeat(Math.max(0,m.coeurs))+'♡'.repeat(3-Math.max(0,m.coeurs));
     const ol=$('classement');ol.textContent='';[...this.ninjas].sort((a,b)=>(a.elimine-b.elimine)||b.points-a.points).forEach(n=>{const li=document.createElement('li');
@@ -492,8 +529,8 @@ class Arene extends Phaser.Scene{
       const nm=document.createElement('span');nm.className='nom';nm.textContent=n.nom;const c=document.createElement('span');c.className='c';c.textContent='♥'.repeat(Math.max(0,n.coeurs));
       const pt=document.createElement('span');pt.textContent=n.points;li.append(p,nm,c,pt);ol.append(li)})}
   update(t,dt){
-    this.plats.forEach((p,i)=>{p.l.y=p.ly+Math.sin(t/400+i)*3;p.et.style.left=Phaser.Math.Clamp((p.cx-this.cameras.main.scrollX)/this.cameras.main.width*100,5+i*10,95-(3-i)*10)+'%';p.et.style.top=((p.l.y-13)/192*100)+'%'});
-    for(const n of this.ninjas){n.label.setPosition(n.s.x,n.s.y-9);
+    this.plats.forEach((p,i)=>{p.l.y=p.ly+Math.sin(t/400+i)*3;p.et.style.left=(p.cx/320*100)+'%';p.et.style.top=((p.l.y-13)/192*100)+'%'});
+    for(const n of this.ninjas){n.label.setPosition(n.s.x,n.s.y-9*n.s.scaleY);
       if(!n.dehors&&n.s.y>215){n.dehors=true;n.s.body.enable=false;n.s.setVisible(false);n.label.setVisible(false);
         if(this.phase==='question'&&!n.elimine)this.time.delayedCall(700,()=>{if(this.phase==='question'&&n.dehors)this.replacer(n)})}}
     if(this.phase==='fin'||this.phase==='attente')return;
@@ -505,6 +542,7 @@ class Arene extends Phaser.Scene{
       if(n.gele>0){n.gele-=dt;n.s.setAlpha(Math.floor(t/90)%2?.5:1);if(n.gele<=0)n.s.setAlpha(1)}
       else if(actif)c=n===this.moi?{g:k.LEFT.isDown||k.Q.isDown||k.A.isDown||touches.g,d:k.RIGHT.isDown||k.D.isDown||touches.d,
         saut:k.UP.isDown||k.Z.isDown||k.W.isDown||touches.s,appui:tap}:this.cerveau(n,dt);
+      if(n===this.moi&&actif&&n.gele<=0&&TEL.matches)c=this.cerveau(n,dt,this.auto);
       this.piloter(n,c,dt);
       if(actif){const pi=this.platSous(n);if(pi===this.bon){if(n.arrivee==null)n.arrivee=Math.max(0,this.t/this.duree)}else if(pi>=0)n.arrivee=null}}
     if(lance&&actif){const m=this.moi;if(!m.dehors&&!m.elimine&&m.gele<=0&&m.defis>0){const v=this.plusProche(m);if(v){m.defis--;this.lancer(m,v)}}else bip(140,.1,'square')}
@@ -533,7 +571,14 @@ const jeu=new Phaser.Game({type:Phaser.AUTO,parent:'jeu',width:320,height:192,pi
 const lancerPartie=()=>{$('panneau').hidden=true;bip(1,.01);compte('partie');
   if(jeu.scene.getScene('arene'))jeu.scene.getScene('arene').scene.restart();else jeu.scene.add('arene',Arene,true)};
 $('pBouton').onclick=lancerPartie;
-Tel(jeu,{scene:'arene'});
+{const cadrerTel=()=>{const tel=TEL.matches,j=$('jeu');document.body.classList.toggle('tel',tel);
+   const h=tel&&j.clientWidth?Math.round(320*j.clientHeight/j.clientWidth):192;
+   if(jeu.isBooted&&jeu.scale.height!==h){jeu.scale.setGameSize(320,h);const sc=jeu.scene.getScene('arene');if(sc)sc.cadrer()}};
+ new ResizeObserver(cadrerTel).observe($('jeu'));jeu.events.once('ready',cadrerTel);TEL.addEventListener('change',cadrerTel);cadrerTel();
+ const pause=()=>{if(!TEL.matches||!jeu.scene.isActive('arene')||!$('panneau').hidden)return;jeu.scene.pause('arene');$('telSon').textContent=$('son').textContent;$('telMenu').hidden=false};
+ $('telPause').onclick=pause;document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+ $('telReprendre').onclick=()=>{$('telMenu').hidden=true;jeu.scene.resume('arene')};
+ $('telSon').onclick=()=>{$('son').click();$('telSon').textContent=$('son').textContent}}
 function majNinja(){document.querySelectorAll('#choixNinja button').forEach(b=>b.setAttribute('aria-checked',b.dataset.n===ninja))}
 function portraitKumo(){const c=document.createElement('canvas');c.width=32;c.height=17;const x=c.getContext('2d');peindre(x,TETE.concat(JAMBES.debout),0,0);peindre(x,TETE.concat(JAMBES.debout),16,1);return c.toDataURL()}
 document.querySelectorAll('#choixNinja button').forEach(b=>{const P=PERSOS[b.dataset.n],i=document.createElement('i');

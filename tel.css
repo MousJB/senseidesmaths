@@ -38,6 +38,5 @@ body.tel .telRetour{display:inline-block;margin-top:12px;font-size:12px;color:va
 .telMenu:not([hidden]){position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0d0a1ef5}
 .telMenu button,.telMenu a{width:230px;min-height:48px;display:flex;align-items:center;justify-content:center;border-radius:4px;background:var(--case);color:var(--ink);font:14px 'Silkscreen',monospace;text-decoration:none}
 .telMenu .reprendre{background:var(--lune);color:#1a1533;font-weight:700;font-size:18px}
-body.tel:has(#classement) .telVue{aspect-ratio:3/2}
 /* grand téléphone : question et réponses plus généreuses, sous les pouces */
 @media (min-height:720px){body.tel .question,body.tel .banniere{min-height:96px;font-size:18px;margin-top:16px}body.tel .telRep{grid-auto-rows:minmax(64px,auto);margin-top:16px;gap:10px}.telRep span{font-size:19px}}
