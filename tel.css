@@ -1,6 +1,6 @@
 /* Téléphone tenu debout : le jeu prend tout l'écran, comme Ninsū. Sans la classe « tel » (ordinateur, horizontale), rien ne change. */
 .telVue{display:contents}
-.telRep,.telPause,.telMenu,.telRetour{display:none}
+.telPause,.telMenu,.telRetour{display:none}
 body.tel{overflow:hidden;min-height:0;overscroll-behavior:none}
 body.tel header,body.tel footer,body.tel aside,body.tel .aide,body.tel .tourne{display:none}
 body.tel .boitier{display:flex;flex-direction:column;align-items:stretch;gap:0;height:100vh;height:100dvh;width:100%;max-width:none;margin:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
@@ -12,8 +12,8 @@ body.tel #hVivants{white-space:nowrap}
 body.tel .telVue{order:2;display:block;position:relative;flex:0 1 auto;min-height:150px;width:calc(100% - 16px);aspect-ratio:4/3;margin:0 auto;overflow:hidden;border:4px solid var(--laque);border-radius:8px;box-sizing:content-box;width:calc(100% - 24px)}
 body.tel #jeu{position:absolute;inset:0;width:auto;height:auto;aspect-ratio:auto;margin:0;border-radius:0}
 body.tel .etiquettes{position:absolute;inset:0;overflow:hidden}
-body.tel .etiq{font-size:0;max-width:none;min-width:24px;padding:2px 5px}
-body.tel .etiq::after{content:attr(data-l);font:700 13px 'Silkscreen',monospace}
+/* les réponses sont écrites au-dessus des lanternes, comme dans l'Arène */
+body.tel .etiq{max-width:var(--etiq,19%);padding:3px;font-size:14px;line-height:1.2;overflow-wrap:anywhere}
 body.tel .question,body.tel .banniere{order:3;position:static;transform:none;width:auto;flex:0 1 auto;min-height:64px;overflow:auto;margin:10px 8px 0;padding:8px 12px;text-align:left;background:#f4e3b5;color:#2a1d10;border:0;border-radius:6px;box-shadow:0 4px 0 #b39a6b;font:600 16px/1.35 system-ui,-apple-system,'Segoe UI',sans-serif}
 body.tel .question small,body.tel .banniere small{color:#8a5a1c;font-size:10px}
 body.tel .question .expl{font-size:13px}
@@ -23,12 +23,6 @@ body.tel .question[hidden],body.tel .banniere[hidden]{display:block}
 body.tel .question[hidden]>*,body.tel .banniere[hidden]>*{display:none}
 body.tel .question[hidden]::after,body.tel .banniere[hidden]::after{content:'Prépare-toi…';font-weight:400;opacity:.7}
 body.tel .banniere[hidden]::after{content:'Cours jusqu’aux lanternes pour la question.'}
-body.tel .telRep{order:4;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(46px,auto);gap:8px;margin:12px 8px 0;flex:none}
-.telRep:empty{display:none!important}
-.telRep span{display:flex;align-items:center;gap:8px;padding:4px 10px;background:var(--case);border:2px solid #4b3d8f;border-radius:6px;box-shadow:0 3px 0 #0b0818;font:600 16px/1.2 system-ui,-apple-system,'Segoe UI',sans-serif}
-.telRep span b{color:var(--lune);font:700 13px 'Silkscreen',monospace}
-.telRep span.ok{background:#1f6b45;border-color:#59d993}
-.telRep span.ko{opacity:.5;text-decoration:line-through}
 body.tel .panneau{position:fixed;inset:0;z-index:20}
 body.tel .calcul{position:fixed;z-index:15;width:min(94%,460px)}
 body.tel .tactile{order:5;display:flex;flex:none;padding:8px 10px 12px;margin:auto 0 0}
@@ -39,4 +33,4 @@ body.tel .telRetour{display:inline-block;margin-top:12px;font-size:12px;color:va
 .telMenu button,.telMenu a{width:230px;min-height:48px;display:flex;align-items:center;justify-content:center;border-radius:4px;background:var(--case);color:var(--ink);font:14px 'Silkscreen',monospace;text-decoration:none}
 .telMenu .reprendre{background:var(--lune);color:#1a1533;font-weight:700;font-size:18px}
 /* grand téléphone : question et réponses plus généreuses, sous les pouces */
-@media (min-height:720px){body.tel .question,body.tel .banniere{min-height:96px;font-size:18px;margin-top:16px}body.tel .telRep{grid-auto-rows:minmax(64px,auto);margin-top:16px;gap:10px}.telRep span{font-size:19px}}
+@media (min-height:720px){body.tel .question,body.tel .banniere{min-height:96px;font-size:18px;margin-top:16px}body.tel .etiq{font-size:15px}}

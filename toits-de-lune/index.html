@@ -1120,6 +1120,8 @@ class Nuit extends Phaser.Scene{
     else if(Math.abs(b.velocity.x)>12)j.anims.play(cle+'-court',true);else j.anims.play(cle+'-repos',true);
     if(n.invincible>0){n.invincible-=dt;j.setAlpha(Math.floor(t/80)%2?.35:1)}else j.setAlpha(1);
     if(j.y>this.physics.world.bounds.height-40)this.blesse(n,true)}
+  // Téléphone : la question n'apparaît qu'à l'entrée des lanternes, pour que les quatre réponses tiennent à l'écran.
+  seuil(x,g){return document.body.classList.contains('tel')?g.getChildren()[0].x-20:x}
   update(t,dt){
     const cam=this.cameras.main;if(this.v1)this.v1.tilePositionX=cam.scrollX*.15;this.v2.tilePositionX=cam.scrollX*.35;
     if(this.calculEnCours)return;
@@ -1140,12 +1142,15 @@ class Nuit extends Phaser.Scene{
     else if(this.marqueBoss)this.marqueBoss.clear();
     this.repM.getChildren().forEach((l,i)=>{l.y=l.getData('y0')+Math.sin(t/400+i)*3;if(l.body.enable)l.body.updateFromGameObject();if(l.visible)l.halo.setPosition(l.x,l.y);
       const d=l.getData('etiq');d.hidden=!l.visible;d.style.left=((l.x-cam.scrollX)/cam.width*100)+'%';d.style.top=((l.y-14-cam.scrollY)/192*100)+'%'});
-    const PM=this.porteM;if(PM&&!PM.faite&&!PM.montre&&this.moi.s.x>PM.salleX){PM.montre=true;$('bTheme').textContent=`Porte du milieu · ${PM.Q.theme} · ${etoiles(PM.Q.niv)}`;$('bQuestion').textContent=PM.Q.q;$('banniere').dataset.g='m';$('banniere').hidden=false;bip(660,.1)}
+    const PM=this.porteM;if(PM&&!PM.faite&&!PM.montre&&this.moi.s.x>this.seuil(PM.salleX,this.repM)){PM.montre=true;$('bTheme').textContent=`Porte du milieu · ${PM.Q.theme} · ${etoiles(PM.Q.niv)}`;$('bQuestion').textContent=PM.Q.q;$('banniere').dataset.g='m';$('banniere').hidden=false;bip(660,.1)}
     this.reponses.getChildren().forEach((l,i)=>{l.y=l.getData('y0')+Math.sin(t/400+i)*3;l.body.updateFromGameObject();l.halo.setPosition(l.x,l.y).setVisible(l.visible).setAlpha(l.alpha*.55);
       const d=l.getData('etiq');d.hidden=!l.visible;d.style.left=((l.x-cam.scrollX)/cam.width*100)+'%';d.style.top=((l.y-14-cam.scrollY)/192*100)+'%'});
-    if(!this.question&&this.moi.s.x>this.salleX&&this.reponses.getFirst(true)?.visible){this.question=true;$('bTheme').textContent=`Question de la nuit · ${this.Q.theme} · ${etoiles(this.Q.niv)}`;$('bQuestion').textContent=this.Q.q;$('banniere').dataset.g='n';$('banniere').hidden=false;bip(660,.1);setTimeout(()=>bip(990,.15),100);
+    if(!this.question&&this.moi.s.x>this.seuil(this.salleX,this.reponses)&&this.reponses.getFirst(true)?.visible){this.question=true;$('bTheme').textContent=`Question de la nuit · ${this.Q.theme} · ${etoiles(this.Q.niv)}`;$('bQuestion').textContent=this.Q.q;$('banniere').dataset.g='n';$('banniere').hidden=false;bip(660,.1);setTimeout(()=>bip(990,.15),100);
       if(this.rival){const R=RIVAUX[niveauRival];this.rival.pense=ri(R.pense[0],R.pense[1]);
         if(this.rival.s.x<this.salleX)this.teleporter(this.rival,Math.floor(this.salleX/16)+8)}}
+    // Téléphone : pendant une question, la caméra cadre les quatre lanternes (sans perdre le ninja).
+    {const b=$('banniere'),g=b.hidden?null:b.dataset.g==='n'?this.reponses:this.repM,l=g&&g.getLength()&&document.body.classList.contains('tel')&&g.getChildren(),x=this.moi.s.x,d=cam.width/2-14;
+     cam.followOffset.x=l?x-Phaser.Math.Clamp((l[0].x+l[3].x)/2,x-d,x+d):0;cam.setDeadzone(l?0:40,30)}
     // Flèche au bord de l'écran quand la rivale est hors champ
     if(this.rival){const r=this.rival.s,sx=r.x-cam.scrollX,hors=sx<0||sx>cam.width;this.fleche.setVisible(hors&&!this.fini);
       if(hors)this.fleche.setPosition(sx<0?5:cam.width-5,Phaser.Math.Clamp(r.y-cam.scrollY,24,180)).setFlipX(sx<0)}
