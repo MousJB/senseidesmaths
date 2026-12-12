@@ -88,41 +88,136 @@ function noterBilan(fam,juste){if(!fam)return;try{let b=JSON.parse(localStorage.
   const s=b.f[fam]||(b.f[fam]={ok:0,ko:0,revoir:false,suite:0});if(juste){s.ok++;s.suite++;if(s.suite>=2)s.revoir=false}else{s.ko++;s.suite=0;s.revoir=true}
   localStorage.setItem('sdm-bilan',JSON.stringify(b))}catch(e){}}
 
-// ---------- Sprites (dessinés en texte, 16×16) ----------
-const PAL={k:'#1b1530',n:'#2e2a52',m:'#4d4888',s:'#f2c9a0',w:'#ffffff',r:'#e0393e',R:'#9e1f2a',y:'#ffd166',l:'#ffe9a8'};
+// ---------- Sprites 24×24 avec accessoires ----------
+// Frames : 0 repos, 1 souffle, 2 clin d'œil, 3 saut/lance, 4 touché, 5 victoire, 6 K.O., 7 garde
+const PAL={k:'#1b1530',n:'#2e2a52',m:'#4d4888',s:'#f2c9a0',S:'#d49a6a',w:'#ffffff',r:'#e0393e',R:'#9e1f2a',y:'#ffd166',g:'#ffe9a8',c:'#7fe0ff'};
 const TETE=[
-"................",
-".....kkkkkk.....",
-"....knnnnnnk....",
-"...knnnnnnnnk...",
-".rRkssswsswsk...",
-"rR.knnnnnnnnk...",
-"....kmnnnnnk....",
-"...kknrrrrnkk...",
-"..knmnnnnnnmnk..",
-"..knkmnnnnmknk..",
-"..ss.knnnnnk.ss."];
+"........................",
+"........................",
+"........................",
+"........kkkkkkkk........",
+"......kknnnnnnnnkk......",
+".....knnnmmmmmmnnnk.....",
+".....knmnnnnnnnnmnk.....",
+"..rR.krrrrrrrrrrrrk.yk..",
+".rRk.ksSswksswkssSk.k...",
+"rR...kSSssssssssSSk.....",
+".....kknRRRRRRRRnkk.....",
+"....kmnnrrrrrrrrnnmk....",
+"...knmmnnnnnnnnnnmmnk...",
+"..kssknmnnnnnnnnmnkssk.."];
+const TETE_R2=TETE.map((l,i)=>i===7?'.rR.'+l.slice(4):i===8?'rR..'+l.slice(4):i===9?'.rR.'+l.slice(4):l);
+const TETE_CLIGNE=TETE.map((l,i)=>i===8?'.rRk.ksSsnnssnnssSk.k...':l);
+const TETE_SAUT=TETE.map((l,i)=>i===7?'rrrr.'+l.slice(5):i===8?'.rrR.'+l.slice(5):i===9?'.....'+l.slice(5):l);
+const TETE_TOUCHE=[
+"........................",
+"........................",
+".rR.....kkkkkkkk........",
+"rR....kknnnnnnnnkk......",
+".....knnnmmmmmmnnnk.....",
+".....krrrrrrrrrrrrk.....",
+".....ksSskksskkssSk.....",
+".....kSSssssssssSSk.....",
+".....kknRRRRRRRRnkk.....",
+"....kmnnrrrrrrrrnnmk....",
+"...knmmnnnnnnnnnnmmnk...",
+"..kssknmnnnnnnnnmnkssk..",
+"..kk.kmnnnnnnnnnnmk.kk..",
+".....kmnnnnnnnnnnmk....."];
+const TETE_VICTOIRE=[
+"....................y...",
+"....................g...",
+"........kkkkkkkk....g...",
+"......kknnnnnnnnkk..g...",
+".....knnnmmmmmmnnnk.y...",
+".....knmnnnnnnnnmnk.kss.",
+"..rR.krrrrrrrrrrrrk.kmm.",
+".rRk.ksSsnnssnnssSk.kn..",
+"rR...kSSssssssssSSk.kn..",
+".....kknRRRRRRRRnkkkn...",
+"....kmnnrrrrrrrrnnmnk...",
+"...knmmnnnnnnnnnnmmk....",
+"..kssknmnnnnnnnnmnk.....",
+"..kk.kmnnnnnnnnnnmk....."];
+const TETE_KO=TETE.map((l,i)=>i===8?'.rRk.ksSskrsskrssSk.k...':l);
+const TETE_GARDE=TETE.map((l,i)=>
+  i===10?'.....kknRRRRRRRRnkk.....':
+  i===11?'....kmmrrrrrrrrrrmmk....':
+  i===12?'...kssmmnnrrrrnnmmssk...':
+  i===13?'...kkkmmmnnnnnnmmmkkk...':l);
 const JAMBES={
- debout:["....knnnnnk.....","....knn.nnk.....","....knn.nnk.....","...kkkk.kkkk....",""],
- c1:["....knnnnnk.....","...knn...nnk....","..knn.....nnk...",".kkk.......kkk..",""],
- c2:["....knnnnnk.....",".....knnnk......",".....knnk.......","....kkkk........",""],
- c3:["....knnnnnk.....","....knk.knnk....","...knk....knk...","..kkk.....kkk...",""],
- saut:["...knnnnnnk.....","...knk..knnk....","....kk...kk.....","",""]};
-const POSES=[['debout',0],['debout',1],['c1',0],['c2',1],['c3',0],['c2',1],['saut',0],['c1',0]];
+ debout:["..kk.kmnrrrrrrrrnmk.kk..",".....knnnnyyyynnnnk.....",".....knnnnnnnnnnnnk.....",".....knnnnkkkkmnnnk.....",".....knnnk....knnnk.....",".....knnnk....knnnk.....",".....knnnk....knnnk.....","....krrrrk....krrrrk....","....kkkkkk....kkkkkk....","........................"],
+ saut:[".....kmnrrrrrrrrnmk.....",".....knnnnyyyynnnnk.....",".....knnnnnnnnnnnnk.....","....knnnnnkkkkmnnnnk....","....knnnk......knnnk....","...krrrrk......krrrrk...","...kkkkkk......kkkkkk...","........................","........................","........................"],
+ touche:[".....kmnrrrrrrrrnmk.....",".....knnnnyyyynnnnk.....",".....knnnnnnnnnnnnk.....","....knnnnnkkkkmnnnnk....","...knnnk........knnnk...","..krrrrk........krrrrk..","..kkkkkk........kkkkkk..","........................","........................","........................"],
+ garde:[".....kmmrrrrrrrrnmk.....",".....knnnnyyyynnnnk.....","....knnnnnnnnnnnnnnk....","....knnnnnkkkkmnnnnk....","....knnnk......knnnk....","....knnnk......knnnk....","...krrrrk......krrrrk...","...kkkkkk......kkkkkk...","........................","........................"]};
+// Accessoires posés sur le haut/visage ('.' = transparent)
+const ACCESSOIRES={
+  echarpe:[[7,'............y...........']],
+  kasa:[[1,'..........kkkk..........'],[2,'......kkkkyyyykkkk......'],[3,'...kkkyyyyyyyyyyyykkk...'],[4,'.kkyyyRRRRRRRRRRRRyyykk.']],
+  kitsune:[[1,'.....kk..........kk.....'],[2,'....kwwk........kwwk....'],[3,'....kwrwk......kwrwk....'],[8,'......ww........ww......'],[9,'......r..........r......']],
+  capuche:[[1,'........kkkkkkkk........'],[2,'......kkmmmmmmmmkk......'],[3,'.....kmmnnnnnnnnmmk.....'],[8,'......kcck....kcck......']],
+  oni:[[0,'.....kk..........kk.....'],[1,'....kyyk........kyyk....'],[2,'.....kyk........kyk.....'],[3,'......kk........kk......']],
+  feuille:[[0,'...kkk..................'],[1,'..kgggk.................'],[2,'...kggkk................'],[3,'.....kk.................']],
+  noeuds:[[1,'.....kkkk......kkkk.....'],[2,'....knnnnk....knnnnk....'],[3,'....knyynk....knyynk....'],[4,'.....kkkk......kkkk.....']],
+  kabuto:[[0,'....kk............kk....'],[1,'....kyk..........kyk....'],[2,'.....kyk..kkkk..kyk.....'],[3,'......kykkyyyykyyk......'],[4,'.......kkkkkkkkkk.......']],
+  boss:[[0,'...kyk............kyk...'],[1,'...kyyk....yy....kyyk...'],[2,'....kyk...kyyk...kyk....'],[3,'.....kk..kyyyykk.kk.....'],[8,'.........yy..yy.........'],[12,'..kgg............ggk....']]
+};
+const POSES=[['debout',0,TETE],['debout',1,TETE_R2],['debout',0,TETE_CLIGNE],['saut',0,TETE_SAUT],['touche',0,TETE_TOUCHE],['debout',0,TETE_VICTOIRE],['saut',0,TETE_KO],['garde',1,TETE_GARDE]];
 const toile=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 function peindre(ctx,lignes,ox,oy,pal){lignes.forEach((l,y)=>{for(let x=0;x<l.length;x++){const c=pal[l[x]];if(c){ctx.fillStyle=c;ctx.fillRect(ox+x,oy+y,1,1)}}})}
-function feuille(pal){const c=toile(16*POSES.length,16),x=c.getContext('2d');POSES.forEach(([j,dy],i)=>peindre(x,TETE.concat(JAMBES[j]),i*16,dy,pal));return c}
-const FEUILLES={joueur:feuille(PAL)};
+function feuille(pal,style){
+  const P={...PAL,...pal},c=toile(24*POSES.length,24),x=c.getContext('2d'),acc=ACCESSOIRES[style];
+  POSES.forEach(([j,dy,tete],i)=>{
+    peindre(x,tete.concat(JAMBES[j]),i*24,dy,P);
+    if(acc)for(const [r,lig] of acc)peindre(x,[lig],i*24,r+dy,P);
+  });
+  return c}
+const FEUILLES={joueur:feuille(PAL,'echarpe')};
 
-// décor : ciel, étoiles, lune, ville ; tuiles du toit
+// ---------- Décor : image Kyoto + ciel animé ----------
+const FOND_IMG=(()=>{const im=new Image();im.src='fond.webp';return im})();
 const FOND=(()=>{const c=toile(W,W),x=c.getContext('2d');
   const d=x.createLinearGradient(0,0,0,W);d.addColorStop(0,'#0d0a24');d.addColorStop(.6,'#2a1d5c');d.addColorStop(1,'#5b2f6e');x.fillStyle=d;x.fillRect(0,0,W,W);
-  for(let i=0;i<60;i++){x.fillStyle=i%7?'#8f88c8':'#fff4c8';x.fillRect((i*97)%W,(i*53)%200,1,1)}
-  x.fillStyle='#ffe9a8';x.beginPath();x.arc(262,52,22,0,7);x.fill();x.fillStyle='#e8cf86';x.beginPath();x.arc(255,60,5,0,7);x.arc(270,44,3,0,7);x.fill();
   let s=11,px=0;const al=()=>{s=(s*9301+49297)%233280;return s/233280};x.fillStyle='#170f33';
-  while(px<W){const w=14+Math.floor(al()*26),h=30+Math.floor(al()*70);x.fillRect(px,W-h,w,h);x.fillStyle='#ffcf6a';
-    for(let f=0;f<3;f++)if(al()<.4)x.fillRect(px+3+Math.floor(al()*(w-6)),W-h+6+Math.floor(al()*(h-12)),2,3);x.fillStyle='#170f33';px+=w+2}
+  while(px<W){const w=14+Math.floor(al()*26),h=30+Math.floor(al()*70);x.fillRect(px,W-h,w,h);px+=w+2}
   return c})();
+const ETOILES=Array.from({length:26},(_,i)=>({x:(i*97+23)%W,y:(i*47+9)%112,v:1.3+(i%5)*.5,p:i*1.7,big:i%6===0}));
+const LANTERNES_FOND=[[115,451],[171,459],[198,463],[289,454],[367,451],[427,458]];   // positions dans fond.webp (640×480)
+function dessinerFond(c,t,h,brule){
+  // l'image remplit la scène sans être déformée : on rogne les côtés, le bas reste en bas
+  const k=Math.max(W/640,h/480),sx=(640-W/k)/2,sy=480-h/k;
+  if(FOND_IMG.complete&&FOND_IMG.naturalWidth)c.drawImage(FOND_IMG,sx,sy,W/k,h/k,0,0,W,h);
+  else c.drawImage(FOND,0,0,W,h);
+  // Légère brume sombre + teinte rouge quand le toit brûle
+  if(brule){
+    const g=c.createLinearGradient(0,0,0,h);
+    g.addColorStop(0,`rgba(180,25,35,${(.22+.08*Math.sin(t*3.2)).toFixed(2)})`);
+    g.addColorStop(1,`rgba(255,70,25,${(.16+.06*Math.sin(t*4)).toFixed(2)})`);
+    c.fillStyle=g;c.fillRect(0,0,W,h)}
+  // Nuages nocturnes lents
+  c.fillStyle=brule?'rgba(90,22,40,.28)':'rgba(46,35,92,.32)';
+  for(let i=0;i<3;i++){const nx=((i*125+t*(4+i*1.8))%(W+96))-64,ny=18+i*19;
+    c.fillRect(nx,ny,54-i*8,6);c.fillRect(nx+8,ny-3,30-i*4,4)}
+  // Étoiles scintillantes
+  for(const e of ETOILES){c.globalAlpha=.25+.75*Math.abs(Math.sin(t*e.v+e.p));c.fillStyle=e.big?'#ffe9a8':'#a8a0e0';
+    c.fillRect(e.x,e.y,e.big?2:1,e.big?2:1)}
+  c.globalAlpha=1;
+  // Étoile filante périodique
+  const cy=t%7;if(cy<.65){const u=cy/.65,sx=210-u*120,sy=12+u*44;
+    c.strokeStyle=`rgba(255,233,168,${(1-u).toFixed(2)})`;c.lineWidth=1.5;c.beginPath();c.moveTo(sx,sy);c.lineTo(sx+18,sy-7);c.stroke();
+    c.fillStyle='#fff';c.fillRect(sx-1,sy-1,2,2)}
+  // Lune pulsante
+  const mx=264,my=40,p=Math.sin(t*1.6),r=17;
+  c.fillStyle=brule?`rgba(255,80,50,${(.22+.08*p).toFixed(2)})`:`rgba(255,233,168,${(.18+.06*p).toFixed(2)})`;
+  c.beginPath();c.arc(mx,my,r+8+p*2.5,0,7);c.fill();
+  c.fillStyle=brule?'#ff9878':'#ffe9a8';c.beginPath();c.arc(mx,my,r,0,7);c.fill();
+  c.fillStyle=brule?'#d85a48':'#e8cf86';c.beginPath();c.arc(mx-5,my+5,3.5,0,7);c.arc(mx+6,my-5,2.2,0,7);c.fill();
+  // Lanternes clignotantes dans la ville
+  for(let i=0;i<LANTERNES_FOND.length;i++){const [ix,iy]=LANTERNES_FOND[i],lx=(ix-sx)*k,ly=(iy-sy)*k;if(ly>h-4)continue;
+    const al=.4+.6*Math.abs(Math.sin(t*(2+i%3)+i*1.9));
+    c.fillStyle=`rgba(255,190,80,${(al*.45).toFixed(2)})`;c.beginPath();c.arc(lx,ly,5,0,7);c.fill();
+    c.fillStyle=`rgba(255,233,168,${al.toFixed(2)})`;c.fillRect(lx-1,ly-1,2,3)}
+}
 const TOIT=(()=>{const c=toile(16,16),x=c.getContext('2d');
   x.fillStyle='#2a3a66';x.fillRect(0,0,16,16);x.fillStyle='#3f5794';x.fillRect(0,0,16,3);x.fillStyle='#7f9ad6';x.fillRect(0,0,16,1);x.fillStyle='#1b2547';
   for(let i=0;i<16;i+=4)x.fillRect(i,3,1,13);for(let y=7;y<16;y+=4)x.fillRect(0,y,16,1);
@@ -152,6 +247,34 @@ function dessinerProj(c,p){c.save();c.translate(p.x,p.y);c.rotate(p.rot);const k
   c.restore()}
 function boule(c,x,y,r){for(const [col,k] of [['#b8461a',1],['#ff8a3d',.7],['#ffe9a8',.35]]){c.fillStyle=col;c.beginPath();c.arc(x,y,r*k,0,7);c.fill()}}
 // le sprite est posé sur ses pieds : y = niveau du sol
-function sprite(c,f,x,y,face,fr,t){c.save();c.translate(x,y);c.scale(face*t,t);c.drawImage(f,fr*16,0,16,16,-16,-31,32,32);c.restore()}
+function sprite(c,f,x,y,face,fr,t){const w=f.height,dw=w===24?38:32;c.save();c.translate(x,y);c.scale(face*t,t);c.drawImage(f,fr*w,0,w,w,-dw/2,-dw+1,dw,dw);c.restore()}
+function dessinerBanniere(c,b,y){
+  b.t0??=b.t;const age=b.t0-b.t,u=Math.min(1,age/.22),sc=u<1?.72+.36*u:.99+.01*Math.sin(age*14);
+  c.save();c.globalAlpha=Math.min(1,b.t*2,age/.08);c.translate(W/2,y);c.scale(1,sc);
+  c.fillStyle='#0d0a24ee';c.fillRect(-W/2,-20,W,40);
+  c.fillStyle='#d8343c';c.fillRect(-W/2,-20,W,2.5);c.fillRect(-W/2,17.5,W,2.5);
+  c.fillStyle='#ffe9a8';c.fillRect(-W/2,-17.5,W,1);c.fillRect(-W/2,16.5,W,1);
+  c.font='bold 21px Silkscreen,monospace';c.textAlign='center';c.textBaseline='middle';
+  c.fillStyle='#7a1820';c.fillText(b.s,2,2);c.fillStyle='#ffe9a8';c.fillText(b.s,0,0);
+  c.restore()}
 function ombre(c,x,y,r){c.fillStyle='rgba(0,0,0,.4)';c.beginPath();c.ellipse(x,y,r,r*.32,0,0,7);c.fill()}
 function toit(c,y,h,x0,x1){c.save();c.beginPath();c.rect(x0,y,x1-x0,h);c.clip();for(let j=y;j<y+h;j+=32)for(let i=x0;i<x1;i+=32)c.drawImage(TOIT,i,j,32,32);c.restore();for(let i=x0;i<x1;i+=32)c.drawImage(MUR,i,y+h,Math.min(32,x1-i),14)}
+// Nuage de fumée ninja + étincelles au K.O.
+function fumeeKo(fx,x,y,ech=1){
+  fx.push({k:'onde',x,y,t:0,vie:.55,r:48*ech});
+  for(let i=0;i<Math.round(12*ech);i++){
+    const a=Math.random()*6.28,sp=(18+Math.random()*38)*ech;
+    fx.push({k:'fumee',x:x+(Math.random()-.5)*14*ech,y:y+(Math.random()-.5)*10*ech,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.6-22*ech,
+      r0:(5+Math.random()*5)*ech,r1:(12+Math.random()*10)*ech,t:0,vie:.45+Math.random()*.35,coul:i%3})}}
+function majFx(fx,dt){
+  for(const f of fx){f.t+=dt;
+    if(f.k==='p'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=200*dt}
+    else if(f.k==='fumee'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.95;f.vy*=.95}}
+  return fx.filter(f=>f.t<f.vie)}
+function dessinerFx(c,fx){
+  for(const f of fx){const u=f.t/f.vie,a=1-u;c.globalAlpha=a;
+    if(f.k==='p'){c.fillStyle=f.col;c.fillRect(f.x,f.y,f.z,f.z)}
+    else if(f.k==='onde'){c.strokeStyle='#fff4c8';c.lineWidth=5*a;c.beginPath();c.arc(f.x,f.y,f.r*(1-a*.8),0,7);c.stroke()}
+    else if(f.k==='pouf'){c.fillStyle='#c8c2dc';for(let i=0;i<5;i++){c.beginPath();c.arc(f.x+Math.cos(i*1.26)*10*(1.4-a),f.y+Math.sin(i*1.26)*8*(1.4-a),5*a+1,0,7);c.fill()}}
+    else if(f.k==='fumee'){const r=f.r0+(f.r1-f.r0)*u;c.fillStyle=['#2e2a52','#9a94c4','#f3ecff'][f.coul];c.beginPath();c.arc(f.x,f.y,r,0,7);c.fill()}}
+  c.globalAlpha=1}

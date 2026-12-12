@@ -11,14 +11,17 @@ h1{margin:0;font-size:clamp(17px,5vw,24px);line-height:1.1;font-weight:700;color
 .retour{font-size:11px;color:var(--lune)}
 main{max-width:540px;margin:0 auto;padding:0 12px 14px}
 #hud{display:grid;grid-template-columns:repeat(4,1fr) auto;gap:6px;margin-bottom:6px}
-.hc{background:var(--case);border-radius:6px;padding:3px 4px 4px;text-align:center}
-.hc small{display:block;font-size:9px;opacity:.75}
-.hc b{font-size:16px;line-height:1.2;color:var(--lune);white-space:nowrap}
+.hc{background:linear-gradient(180deg,#2d245a,#1b1438);border:2px solid #44387d;border-radius:6px;padding:3px 4px 4px;text-align:center;box-shadow:inset 0 1px 0 #ffffff22,0 3px 0 #090616;transition:border-color .25s ease,transform .18s ease}
+.hc small{display:block;font-size:9px;letter-spacing:.5px;opacity:.8}
+.hc b{font-size:16px;line-height:1.2;color:var(--lune);text-shadow:0 2px 0 #0d0a24;white-space:nowrap}
+@keyframes hudPulse{0%,100%{border-color:#ff5a36;box-shadow:inset 0 1px 0 #ffffff22,0 0 10px #ff4d2e66,0 3px 0 #090616}50%{border-color:#ffe9a8;box-shadow:inset 0 1px 0 #ffffff33,0 0 16px #ff4d2eaa,0 3px 0 #090616}}
+#hud.brule .hc:first-child{animation:hudPulse 1s ease-in-out infinite}
+#hud.brule #hManche{color:#ff8a3d}
 #hCoeurs{color:#ff6a78;font-size:clamp(11px,3.3vw,15px)}
 #hSerie{font-family:var(--maths);font-weight:800}
-#bPause{background:var(--case);width:44px;font-size:17px}
+#bPause{background:linear-gradient(180deg,#2d245a,#1b1438);border:2px solid #44387d;width:44px;font-size:17px;box-shadow:inset 0 1px 0 #ffffff22,0 3px 0 #090616}
 #jeu{position:relative}
-#tomate{display:flex;align-items:center;gap:10px;background:#f4e3b5;color:#2a1d12;border-radius:6px;padding:6px 10px;margin:0 0 10px;min-height:70px;box-shadow:inset 0 -4px 0 #d9bf85}
+#tomate{display:flex;align-items:center;gap:10px;background:#f4e3b5;color:#2a1d12;border-radius:6px;padding:6px 10px;margin:0 0 10px;min-height:70px;box-shadow:inset 0 -4px 0 #d9bf85;transition:background-color .18s ease,color .18s ease,box-shadow .18s ease}
 #tomate canvas{flex:none;width:40px;height:40px;image-rendering:pixelated}
 #tTexte{flex:1}
 #tQ{display:block;font:700 clamp(15px,4.3vw,20px)/1.2 var(--maths)}
@@ -29,9 +32,17 @@ main{max-width:540px;margin:0 auto;padding:0 12px 14px}
 #tomate.bombe{background:#3a2233;color:#ffe9a8;box-shadow:inset 0 -4px 0 #d8343c}
 #tomate.faux{background:#ffd3d3;color:#5b1018;box-shadow:inset 0 -4px 0 #d8343c}
 #tomate.juste{background:#c9f3da;color:#0f4a2b;box-shadow:inset 0 -4px 0 #2f8a58}
-#scene{position:relative;width:min(100%,max(230px,calc((100dvh - 400px)*1.28)));margin:0 auto;background:var(--laque);padding:6px;border-radius:6px;box-shadow:0 0 0 4px #7a1820}
+#scene{position:relative;width:min(100%,max(230px,calc((100dvh - 400px)*1.28)));margin:0 auto;background:var(--laque);padding:6px;border-radius:6px;box-shadow:0 0 0 4px #7a1820;transition:box-shadow .35s ease}
+@keyframes brulePulse{from{box-shadow:0 0 16px #ff4d2e88,0 0 0 4px #d8343c}to{box-shadow:0 0 28px #ff6b3dcc,0 0 0 4px #ff8a3d}}
+#scene.brule{animation:brulePulse .9s ease-in-out infinite alternate}
 #cv{display:block;width:100%;aspect-ratio:32/25;background:#0d0a24;border-radius:2px}
 #zone{margin:12px auto 0;min-height:208px}
+@keyframes apparait{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#zone .ligne,#zone .expl,#bBombe{animation:apparait .18s ease-out backwards}
+#zone .ligne:nth-of-type(2){animation-delay:25ms}
+#zone .ligne:nth-of-type(3){animation-delay:50ms}
+#zone .ligne:nth-of-type(4){animation-delay:75ms}
+@media (prefers-reduced-motion:reduce){#zone .ligne,#zone .expl,#bBombe{animation:none}}
 #zone .ligne{display:flex;align-items:stretch;width:100%;min-height:48px;margin:0 0 6px;padding:0;overflow:hidden;text-align:left;background:#2a2350;color:#fff;font:600 15px/1.2 var(--maths);box-shadow:0 3px 0 #0b0818}
 #zone .ligne:not(:disabled):active{transform:translateY(2px);box-shadow:0 1px 0 #0b0818}
 #zone .ligne>i{flex:none;display:grid;place-items:center;width:34px;font:800 17px/1 var(--maths);color:#fff}
