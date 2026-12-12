@@ -36,6 +36,9 @@
 .classement li{display:flex;gap:8px;padding:3px 8px;border-radius:4px}
 .classement li span{flex:1}
 .classement li.moi{background:var(--lune);color:#1b1530}
+#fCarte{display:block;width:min(100%,240px);height:auto;margin:6px auto;border-radius:6px}
+#fCarte[hidden],#fPartage[hidden]{display:none}
+#fCopie:empty{display:none}
 </style>
 </head>
 <body>
@@ -74,8 +77,11 @@
       <div class="rang"><button class="go second" id="bAbandon">Abandonner</button></div></div></div>
 
     <div class="voile" id="fin" hidden><div>
-      <h2 id="fTitre"></h2><p id="fTexte"></p><ol class="classement" id="fClas"></ol>
-      <div class="rang"><button class="go" id="fRejouer">Rejouer</button></div><div id="fSite"></div>
+      <h2 id="fTitre"></h2>
+      <canvas id="fCarte" width="600" height="750" role="img"></canvas>
+      <div class="rang"><button class="go" id="fPartage">Défier un ami</button><button class="go second" id="fRejouer">Rejouer</button></div>
+      <p id="fCopie" aria-live="polite"></p>
+      <p id="fTexte"></p><ol class="classement" id="fClas"></ol><div id="fSite"></div>
     </div></div>
   </div>
   <p class="aide"><span class="clavier"><b>1 2 3</b> répondre · <b>1 à 7</b> viser · <b>Espace</b> se protéger · <b>B</b> bombe · <b>P</b> pause · </span>Son : <button id="bSon"></button></p>
@@ -231,7 +237,7 @@ function bilan(res,avant){
   panneau(J.vies<=0&&morts.includes(J)?'Tu es K.O. !':d&&avant.includes(J)?'Aïe !':mien&&!mien.renvoi||R.length?'Bien joué !':'Manche terminée',d&&avant.includes(J)?'faux':'juste',t.join(' ')||(J.a.juste?'Rien pour toi cette fois.':'La bonne réponse était '+E.q.bonne+'.'));
   E.etape='bilan';majHud();
   if(V.length===1){V[0].place=1;if(V[0]===J)SON.gagne();else SON.perdu();E.banniere={s:V[0].id?V[0].nom.toUpperCase()+' GAGNE !':'TU GAGNES !',t:2.2};plusTard(2.4,terminer);return}
-  bouton('Manche suivante',suite);if(J.vies<=0)bouton('Nouvelle partie',lancerPartie,true);
+  bouton('Manche suivante',suite);if(J.vies<=0)bouton('Ma carte',terminer,true);
   const n=E.manche;plusTard(J.a.juste?4:8,()=>{if(E.manche===n)suite()})}   // plus long après une erreur, pour lire l'explication
 function suite(){if(E.phase!=='jeu'||E.etape!=='bilan')return;E.etape='intro';debutManche()}
 function explication(){const d=document.createElement('div'),b=document.createElement('b');d.className='expl';b.textContent='Réponse : '+E.q.bonne;d.append(b,document.createElement('br'),E.q.expl);$('zone').appendChild(d);const r=document.createElement('div');r.className='rang';r.id='suite';$('zone').appendChild(r)}
@@ -269,9 +275,41 @@ function boucle(ts){requestAnimationFrame(boucle);const d=Math.min(.1,(ts-dernie
   if(E.phase==='jeu'){acc+=d;while(acc>=1/60&&E.phase==='jeu'){pas(1/60);acc-=1/60}}
   dessiner();const b=$('barre');if(b)b.firstChild.style.transform='scaleX('+clamp(E.tps/E.duree,0,1)+')'}
 
+// ---------- Carte à envoyer ----------
+let carte=null,defi='';   // image préparée et message du dernier écran de fin
+const rang=p=>p===1?'1er':p+'e';
+function titreCarte(J){
+  if(J.place===1)return J.vies===1?'SURVIVANT À 1 PV':J.kos>=4?'MACHINE À K.O.':J.vies===VIES?'INTOUCHABLE':'ROI DU TOIT';
+  return J.kos>=3?'TERREUR DU TOIT':J.place===NB?'SORTI LE PREMIER':J.place===2?'SI PRÈS DU BUT':'NINJA EN HERBE'}
+function dessinerCarte(J){
+  const cv2=$('fCarte'),c=cv2.getContext('2d'),titre=titreCarte(J);
+  c.imageSmoothingEnabled=false;c.fillStyle='#110d24';c.fillRect(0,0,600,750);
+  if(FOND_IMG.complete&&FOND_IMG.naturalWidth)c.drawImage(FOND_IMG,128,0,384,480,0,0,600,750);
+  c.fillStyle='#110d2499';c.fillRect(0,0,600,750);
+  c.strokeStyle='#d8343c';c.lineWidth=14;c.strokeRect(7,7,586,736);
+  c.textAlign='center';c.textBaseline='middle';
+  const ecrire=(s,y,taille,col)=>{do c.font=`bold ${taille}px Silkscreen,monospace`;while(c.measureText(s).width>540&&--taille>10);
+    c.fillStyle='#0d0a24';c.fillText(s,304,y+4);c.fillStyle=col;c.fillText(s,300,y)};
+  ecrire('TOMATE NINJA',65,40,'#ff6a78');ecrire(titre,135,50,'#ffe9a8');
+  ombre(c,300,505,110);sprite(c,FEUILLES.joueur,300,505,1,J.place===1?5:J.vies<=0?4:0,8);
+  ecrire(`${rang(J.place)} sur ${NB}  ·  ${J.kos} K.O.`,575,40,'#fff');
+  ecrire('Fais mieux que moi.',638,30,'#7fe0ff');
+  ecrire('senseidesmaths.com/tomate-ninja',705,22,'#c8c2dc');
+  cv2.setAttribute('aria-label',`${titre} : ${rang(J.place)} sur ${NB}, ${J.kos} K.O.`);
+  defi=`${titre} : ${rang(J.place)} sur ${NB}, ${J.kos} K.O. à Tomate Ninja. Fais mieux que moi !`;
+  carte=null;try{cv2.toBlob(b=>{carte=b},'image/png')}catch(e){}}   // en local (file://), l'image ne peut pas être exportée
+async function partager(){
+  const url=location.href.split(/[?#]/)[0].replace(/index\.html$/,''),msg=defi+' '+url;compte('defi');
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{
+    const f=carte&&new File([carte],'tomate-ninja.png',{type:'image/png'});
+    await navigator.share(f&&navigator.canShare&&navigator.canShare({files:[f]})?{files:[f],text:msg}:{title:'Tomate Ninja',text:defi,url});return}
+    catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(msg);$('fCopie').textContent='Lien copié. Envoie-le à un ami.'}catch(e){$('fCopie').textContent=url}}
+
 // ---------- Fin ----------
 function terminer(){
-  if(E.phase==='fin')return;E.phase='fin';vider();const J=moi();if(!J.place)J.place=debout().length;   // abandon
+  if(E.phase==='fin')return;E.phase='fin';vider();const J=moi(),abandon=J.vies>0&&debout().length>1;if(!J.place)J.place=debout().length;
+  $('fCarte').hidden=$('fPartage').hidden=abandon;$('fCopie').textContent='';if(!abandon)dessinerCarte(J);   // pas de carte pour un abandon
   const r=lireLS('tomate-melee',{parties:0,victoires:0});r.parties++;if(J.place===1)r.victoires++;ecrireLS('tomate-melee',r);compte('fin');
   $('fTitre').textContent=J.place===1?'Tu gagnes !':J.place+'e sur '+NB;
   $('fTexte').textContent=`${E.stats.ok} bonnes réponses sur ${E.stats.ok+E.stats.ko}. ${pl(r.victoires,'victoire')} en ${pl(r.parties,'partie')}.`;
@@ -347,7 +385,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 $('bPause').addEventListener('click',()=>E.phase==='pause'?reprendre():pause());
 $('bReprise').addEventListener('click',reprendre);
 $('bAbandon').addEventListener('click',()=>{$('pauseV').hidden=true;terminer()});
-$('bGo').addEventListener('click',lancerPartie);$('fRejouer').addEventListener('click',lancerPartie);
+$('bGo').addEventListener('click',lancerPartie);$('fRejouer').addEventListener('click',lancerPartie);$('fPartage').addEventListener('click',partager);
 const majSon=()=>{$('bSon').textContent=sonOn?'oui':'non';$('bSon').setAttribute('aria-pressed',sonOn)};
 $('bSon').addEventListener('click',()=>{sonOn=!sonOn;ecrireLS('melee-son',sonOn);majSon()});majSon();
 function lancerPartie(){for(const i of ['menu','fin','pauseV'])$(i).hidden=true;nouvellePartie();compte('partie');acc=0;if(document.activeElement)document.activeElement.blur()}
