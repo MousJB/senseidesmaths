@@ -126,6 +126,20 @@ img{max-width:100%;height:auto;display:block}
 }
 @media (min-width:1180px){.affiches{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
+/* Toits de lune à la une : sur toute la ligne, en tête des jeux */
+.affiches .affiche.vedette{grid-column:1/-1;flex-direction:column}
+.affiche.vedette img{width:100%;height:auto;min-height:0;aspect-ratio:4/3;contain:none}
+.affiche.vedette p{display:block;overflow:visible}
+.atouts{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:4px;color:#e6e9f7;font-size:.95rem}
+@media (min-width:880px){
+  .affiches .affiche.vedette{flex-direction:row}
+  .affiche.vedette img{width:min(42%,420px);aspect-ratio:1}
+  .affiche.vedette .txt{justify-content:center;padding:clamp(20px,3vw,40px);gap:10px}
+  .affiche.vedette h3{font-size:clamp(1.8rem,1.2rem + 1.6vw,2.6rem)}
+  .affiche.vedette p{font-size:1.05rem;max-width:52ch}
+  .affiche.vedette .jouer{margin-top:8px;font-size:1.1rem}
+}
+
 /* Séries flash : chronomètre */
 .bloc-flash{display:grid;gap:18px;align-items:center;background:#fff;border-radius:18px;padding:clamp(18px,3vw,30px);box-shadow:0 0 0 2px var(--encre),8px 8px 0 var(--lanterne)}
 .minuteur{display:flex;align-items:baseline;gap:10px;font-family:"Dela Gothic One",sans-serif}
