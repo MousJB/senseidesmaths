@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Défis éclair · Sensei des Maths</title>
+<meta name="description" content="Trois jeux courts de maths de Première spé : contre-la-montre avec duel entre amis, memory des dérivées et puzzle. Gratuit, sans inscription.">
+<link rel="canonical" href="https://senseidesmaths.com/defis-eclair/">
+<meta property="og:type" content="website"><meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Défis éclair · Sensei des Maths"><meta property="og:description" content="Trois jeux courts de maths de Première spé : contre-la-montre avec duel entre amis, memory des dérivées et puzzle. Gratuit, sans inscription.">
+<meta property="og:url" content="https://senseidesmaths.com/defis-eclair/"><meta property="og:image" content="https://senseidesmaths.com/defis-eclair/titre.jpg">
+<meta name="twitter:card" content="summary_large_image"><link rel="icon" href="../logo.jpg">
+<script data-goatcounter="https://senseidesmaths.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script src="../fin.js"></script>
+<meta name="theme-color" content="#1b1745">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="barre">
+  <a class="retour" id="retourSite" href="../#jeux">Tous les jeux</a>
+  <button class="retour" id="quitter" type="button" hidden>Quitter</button>
+  <button class="son" id="son" type="button">Couper le son</button>
+</header>
+
+<main>
+  <section id="e-accueil" class="ecran">
+    <div class="titre"><h1>Défis éclair</h1><p>Trois jeux courts pour réviser la Première spé.</p></div>
+    <div class="modes">
+      <button class="mode" type="button" data-va="reglages">
+        <span class="vignette v-meche" aria-hidden="true"><i></i></span>
+        <span class="mode-txt"><strong>Contre-la-montre</strong><span>10 questions avant que la mèche ne brûle. Puis défie un ami sur la même série.</span><small id="r-course"></small></span>
+      </button>
+      <button class="mode" type="button" data-va="memory">
+        <span class="vignette v-cartes" aria-hidden="true"><i>f</i><i>f′</i></span>
+        <span class="mode-txt"><strong>Memory des dérivées</strong><span>Retrouve la dérivée de chaque fonction.</span><small id="r-memory"></small></span>
+      </button>
+      <button class="mode" type="button" data-va="puzzle">
+        <span class="vignette v-puzzle" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="mode-txt"><strong>Puzzle de nuit</strong><span>Chaque bonne réponse dévoile un morceau du décor. Sans chrono.</span><small id="r-puzzle"></small></span>
+      </button>
+    </div>
+  </section>
+
+  <section id="e-reglages" class="ecran" hidden>
+    <h2 id="reg-titre">Contre-la-montre</h2>
+    <p id="reg-intro"></p>
+    <div id="reg-course">
+      <label class="champ">Chapitre <select id="chapCourse"></select></label>
+      <fieldset class="champ"><legend>Temps</legend>
+        <label class="puce"><input type="radio" name="duree" value="60" checked><span>60 secondes</span></label>
+        <label class="puce"><input type="radio" name="duree" value="120"><span>2 minutes</span></label>
+      </fieldset>
+    </div>
+    <button class="btn" id="partir" type="button">Allumer la mèche</button>
+    <button class="btn calme" id="serieVierge" type="button">Envoyer cette série à un groupe</button>
+    <p class="aide" id="reg-aide">En visio ou en classe : tout le monde ouvre le même lien et reçoit les mêmes questions.</p>
+  </section>
+
+  <section id="e-course" class="ecran jeu" hidden>
+    <div class="meche" id="meche" role="timer" aria-label="Temps restant"><i id="corde"></i><b id="secondes">60</b></div>
+    <div class="pistes"><div class="piste"><span>Toi</span><ol id="pisteMoi"></ol></div><div class="piste rival" id="ligneRival" hidden><span id="nomRival"></span><ol id="pisteRival"></ol></div></div>
+    <div class="feuille" id="zoneCourse"></div>
+    <div class="depart" id="depart" hidden></div>
+  </section>
+
+  <section id="e-memory" class="ecran jeu" hidden>
+    <div class="reglage-ligne"><fieldset class="champ"><legend class="cache">Niveau</legend>
+      <label class="puce"><input type="radio" name="nivMemory" value="1" checked><span>Usuelles</span></label>
+      <label class="puce"><input type="radio" name="nivMemory" value="2"><span>Sommes</span></label>
+      <label class="puce"><input type="radio" name="nivMemory" value="3"><span>Avancées</span></label>
+    </fieldset></div>
+    <p class="etat" id="etatMemory" role="status"></p>
+    <div class="cartes" id="cartes"></div>
+  </section>
+
+  <section id="e-puzzle" class="ecran jeu" hidden>
+    <div class="reglage-ligne"><label class="champ">Chapitre <select id="chapPuzzle"></select></label></div>
+    <div class="puzzle-zone">
+      <div class="image" id="image" role="group" aria-label="Décor caché"></div>
+      <div class="feuille" id="zonePuzzle"></div>
+    </div>
+  </section>
+
+  <section id="e-fin" class="ecran" hidden>
+    <h2 id="finTitre" tabindex="-1"></h2>
+    <p id="finTexte"></p>
+    <div id="finCorps"></div>
+    <div class="partage" id="partage" hidden>
+      <label class="champ">Ton pseudo (facultatif) <input id="pseudo" maxlength="14" autocomplete="off"></label>
+      <button class="btn" id="defier" type="button">Défier un ami</button>
+    </div>
+    <div class="actions"><button class="btn" id="rejouer" type="button">Rejouer</button><button class="btn calme" id="menu" type="button">Autres défis</button></div>
+    <div id="finDetails"></div>
+    <div id="finSite"></div>
+  </section>
+</main>
+<div class="lien-manuel" id="lienManuel" hidden><label>Copie ce lien et envoie-le : <input id="lienTexte" readonly></label><button class="btn calme" id="fermerLien" type="button">Fermer</button></div>
+<p class="bulle" id="bulle" role="status"></p>
+<script src="../flash/questions.js"></script>
+<script src="donnees.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>

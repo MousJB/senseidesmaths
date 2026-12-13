@@ -7,13 +7,16 @@
   const SECONDES_PAR_QUESTION = 24; // 5 questions = 2 minutes
   const compter = (nom) => { try { window.goatcounter?.count?.({ path: nom, title: nom, event: true }); } catch (e) { /* hors ligne */ } };
 
-  // ---------- texte : ^{…} en exposant, _{…} en indice, sans innerHTML ----------
+  // ---------- texte : ^{…} en exposant, _{…} en indice, vecteurs, sans innerHTML ----------
   function rendre(el, texte) {
     el.replaceChildren();
-    const re = /([\^_])\{([^}]*)\}/g; let i = 0, m;
+    // la police n'a pas la flèche combinante (U+20D7) : elle est dessinée en CSS (.vec)
+    const re = /([\^_])\{([^}]*)\}|([A-Z]{2}|.)\u20d7/gu; let i = 0, m;
     while ((m = re.exec(texte))) {
       if (m.index > i) el.append(texte.slice(i, m.index));
-      const s = document.createElement(m[1] === '^' ? 'sup' : 'sub'); s.textContent = m[2]; el.append(s);
+      const s = document.createElement(m[3] ? 'span' : m[1] === '^' ? 'sup' : 'sub'); s.textContent = m[3] || m[2];
+      if (m[3]) s.className = /^[A-Z]/.test(m[3]) ? 'vec maj' : 'vec';
+      el.append(s);
       i = re.lastIndex;
     }
     if (i < texte.length) el.append(texte.slice(i));

@@ -109,6 +109,11 @@ h2 { font-size: 1.25rem; }
 .retour.ko { background: var(--soft-red); }
 .retour p + p { margin-top: 6px; }
 sup, sub { font-size: .72em; line-height: 0; }
+.vec { position: relative; display: inline-block; }
+.vec::before { content: ""; position: absolute; left: 5%; right: 5%; top: .16em; border-top: 1.5px solid; }
+.vec::after { content: ""; position: absolute; right: 5%; top: calc(.16em - 1.5px); width: .26em; height: .26em; border: solid; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); transform-origin: 50% 40%; }
+.vec.maj::before { top: -.08em; }
+.vec.maj::after { top: calc(-.08em - 1.5px); }
 
 /* fin */
 .score { font-family: var(--display); font-size: clamp(2.4rem, 12vw, 3.4rem); line-height: 1; }
