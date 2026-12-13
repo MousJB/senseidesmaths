@@ -5,7 +5,7 @@ window.Tel = function (jeu, { scene, surPause, surReprise }) {
   const creer = (tag, classe, texte) => { const e = document.createElement(tag); e.className = classe; if (texte) e.textContent = texte; return e };
 
   vue.className = 'telVue'; jeuEl.before(vue); vue.append(jeuEl, etiquettes);
-  $('#panneau > div').append(Object.assign(creer('a', 'telRetour', '← Sensei des Maths'), { href: '../' }));
+  $('#panneau > div').append(Object.assign(creer('a', 'telRetour', '← Tous les jeux'), { href: '../#jeux' }));
 
   // La hauteur du monde reste 192 ; seule la largeur visible suit la forme de l'écran.
   function ajuster() {

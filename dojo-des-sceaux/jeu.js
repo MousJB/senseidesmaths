@@ -1080,7 +1080,7 @@ addEventListener('keydown', e => {
   keys[e.code] = true;
   if (mode === 'duel' && duel && duel.etape === 'question') {
     const m = /^(?:Digit|Numpad)([1-4])$/.exec(e.code);
-    if (m) repondreDuel(+m[1] - 1);
+    if (m && !duel.masque.includes(+m[1] - 1)) repondreDuel(+m[1] - 1);
   }
 });
 addEventListener('keyup', e => { keys[e.code] = false; });

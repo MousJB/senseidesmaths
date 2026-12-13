@@ -22,6 +22,9 @@ header{display:flex;align-items:baseline;justify-content:space-between;flex-wrap
 h1{margin:0;font-size:clamp(24px,5vw,38px);line-height:1.05;font-weight:700;color:var(--lune);text-shadow:3px 3px 0 var(--laque)}
 header p{margin:0;font-size:13px;opacity:.75}
 .retour-site{flex-basis:100%;font-size:13px;color:var(--lune)}
+body:has(#panneau:not([hidden])) header :is(h1,p){visibility:hidden}
+.retourTel{display:none;min-height:44px;margin-top:8px;align-items:center;justify-content:center;font-size:13px;color:var(--lune)}
+body.tel .retourTel{display:flex}
 .boitier{max-width:1100px;margin:0 auto;padding:0 16px;display:grid;grid-template-columns:1fr 220px;gap:16px;align-items:start}
 @media(max-width:960px){.boitier{grid-template-columns:1fr 170px;gap:12px}}
 .ecran{position:relative;background:var(--laque);padding:10px;border-radius:6px;box-shadow:0 0 0 4px #7a1820,0 18px 40px #0009}
@@ -146,7 +149,7 @@ body.tel .telMenu .go{width:230px;margin:0;text-align:center;text-decoration:non
 </head>
 <body>
 <header>
-  <a class="retour-site" href="../">← Sensei des Maths</a>
+  <a class="retour-site" href="../#jeux">← Tous les jeux</a>
   <h1>Arène des lanternes</h1>
   <p>Une question, quatre lanternes. Dernier ninja debout.</p>
 </header>
@@ -168,6 +171,7 @@ body.tel .telMenu .go{width:230px;margin:0;text-align:center;text-decoration:non
           <div class="choix" id="choixTheme"><span>Thème :</span><button data-v="melange">Mélange</button><button data-v="auto">Automatismes</button><button data-v="second">Second degré</button><button data-v="deriv">Dérivation</button><button data-v="suites">Suites</button></div>
           <div class="choix" id="choixTaille"><span>Ninjas :</span><button data-v="6">6</button><button data-v="9">9</button><button data-v="12">12</button></div>
           </details>
+          <a class="retourTel" href="../#jeux">← Tous les jeux</a>
           <p id="pRecord"></p>
           <button class="go" id="pBouton">Entrer dans l'arène</button><button class="go second" id="pAutre" hidden>Changer de thème</button>
         </div>

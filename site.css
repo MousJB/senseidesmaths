@@ -105,40 +105,26 @@ img{max-width:100%;height:auto;display:block}
   .bloc>*:not(.note){grid-column:2;margin-inline-start:28px}
 }
 
-/* Jeux : 3 affiches, défilement sur téléphone */
-.affiches{display:grid;grid-auto-flow:column;grid-auto-columns:min(78%,330px);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 4px 18px;margin-inline:-4px;scrollbar-width:thin}
-@media (min-width:880px){.affiches{grid-auto-flow:row;grid-template-columns:repeat(2,1fr);overflow:visible}}
-@media (min-width:1180px){.affiches{grid-template-columns:repeat(4,1fr)}}
-.affiche{container-type:inline-size;scroll-snap-align:start;position:relative;border-radius:16px;overflow:hidden;background:var(--nuit);color:#fff;text-decoration:none;display:flex;flex-direction:column;min-height:100%;box-shadow:0 18px 40px -24px #141b3dcc}
-.affiche img{aspect-ratio:4/3;object-fit:cover;width:100%;transition:transform .4s}
-.affiche:hover img{transform:scale(1.04)}
-.affiche .txt{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
-.affiche h3{margin:0;font-size:1.35rem}
-.affiche p{margin:0;color:#c9d0ea;font-size:.97rem}
-.affiche .jouer{margin-top:auto;padding-top:10px;font-weight:700;color:var(--lanterne)}
-.affiche .neuf{position:absolute;top:auto;bottom:auto;inset-block-start:calc(75cqw - 2.4em);inset-inline-end:10px;background:var(--lanterne);color:var(--nuit);font-weight:700;font-size:.8rem;padding:3px 10px;border-radius:99px}
-@container (min-width:340px){.affiche h3{font-size:1.5rem}}
-/* Toits de lune à la une : grande carte en tête des jeux (pleine largeur sur ordinateur) */
+/* Jeux : huit cartes de même format, toutes visibles (liste compacte sur téléphone) */
+.affiches{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:6px 0 18px}
+.affiche{position:relative;border-radius:16px;overflow:hidden;background:var(--nuit);color:#fff;text-decoration:none;display:flex;box-shadow:0 18px 40px -24px #141b3dcc}
+.affiche img{width:104px;flex:none;height:100%;min-height:128px;object-fit:cover;transition:transform .4s;contain:size}
+.affiche .txt{padding:12px 14px;display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+.affiche h3{margin:0;font-size:1.15rem}
+.affiche p{margin:0;color:#c9d0ea;font-size:.92rem;line-height:1.45}
+.affiche .jouer{margin-top:auto;padding-top:6px;font-weight:700;color:var(--lanterne)}
+@media (max-width:619px){.affiche p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}}
+.affiche .une,.affiche .neuf{position:absolute;z-index:1;inset-block-start:8px;inset-inline-start:8px;background:var(--lanterne);color:var(--nuit);font-weight:700;font-size:.75rem;padding:2px 9px;border-radius:99px}
 .affiche.vedette{box-shadow:0 0 0 3px var(--lanterne),0 18px 40px -20px #141b3dcc}
-.affiche .une{position:absolute;z-index:1;inset-block-start:10px;inset-inline-start:10px;background:var(--lanterne);color:var(--nuit);font-weight:700;font-size:.85rem;padding:4px 12px;border-radius:99px}
-.atouts{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:4px;color:#e6e9f7;font-size:.95rem}
-@media (min-width:880px){
-  .affiche.vedette{grid-column:1/-1;flex-direction:row}
-  .affiche.vedette img{width:min(42%,420px);aspect-ratio:1;flex:none}
-  .affiche.vedette .txt{justify-content:center;padding:clamp(20px,3vw,40px);gap:10px}
-  .affiche.vedette h3{font-size:clamp(1.8rem,1.2rem + 1.6vw,2.6rem)}
-  .affiche.vedette p{font-size:1.05rem;max-width:52ch}
-  .affiche.vedette .jouer{margin-top:8px;font-size:1.1rem}
+@media (min-width:620px){
+  .affiches{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .affiche{flex-direction:column}
+  .affiche img{width:100%;height:auto;min-height:0;aspect-ratio:4/3;contain:none}
+  .affiche:hover img{transform:scale(1.04)}
+  .affiche .txt{padding:16px 18px 18px;gap:6px}
+  .affiche h3{font-size:1.35rem}
 }
-@media (min-width:1180px){.affiches:has(.vedette){grid-template-columns:repeat(4,1fr)}}
-/* Dernière carte seule sur sa ligne : en largeur */
-@media (min-width:880px){
-  .affiche.large{grid-column:1/-1;flex-direction:row;min-height:0}
-  .affiche.large img{width:min(42%,360px);flex:none}
-  .affiche.large .txt{justify-content:center;padding:clamp(20px,3vw,40px);gap:10px}
-  .affiche.large .jouer{margin-top:4px}
-  .affiche.large .neuf{inset-block-start:10px}
-}
+@media (min-width:1180px){.affiches{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
 /* Séries flash : chronomètre */
 .bloc-flash{display:grid;gap:18px;align-items:center;background:#fff;border-radius:18px;padding:clamp(18px,3vw,30px);box-shadow:0 0 0 2px var(--encre),8px 8px 0 var(--lanterne)}

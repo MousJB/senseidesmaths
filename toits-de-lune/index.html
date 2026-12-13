@@ -14,7 +14,7 @@
 <script data-goatcounter="https://senseidesmaths.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script src="../fin.js"></script>
 <script src="../tel.js"></script>
-<meta name="claude:search" content="Toits de lune est un petit jeu de plateforme en pixel art : un ninja court et saute de toit en toit sous la lune, ramasse des parchemins pour gagner des mon (une monnaie), s'envoie des défis avec sa rivale, choisit des pouvoirs entre les nuits, débloque de nouveaux pouvoirs d'une partie à l'autre, évite des lanternes hantées, en course contre une ninja rivale pilotée par l'ordinateur. Quatre nuits dont un combat contre un gardien, une question de maths à chaque fin de nuit, à laquelle on répond en sautant sur la lanterne qui porte la bonne réponse, double saut, commandes clavier et tactiles. Ambiance rétro 16 bits, ville japonaise de nuit.">
+<meta name="claude:search" content="Toits de lune est un petit jeu de plateforme en pixel art : un ninja court et saute de toit en toit sous la lune, ramasse des parchemins pour gagner des mon (une monnaie), s'envoie des défis avec sa rivale, choisit des pouvoirs entre les nuits, débloque de nouveaux pouvoirs d'une partie à l'autre, évite des lanternes hantées, en course contre une ninja rivale pilotée par l'ordinateur. Huit nuits dont un combat contre un gardien, une question de maths à chaque fin de nuit, à laquelle on répond en sautant sur la lanterne qui porte la bonne réponse, double saut, commandes clavier et tactiles. Ambiance rétro 16 bits, ville japonaise de nuit.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -30,6 +30,7 @@ header{display:flex;align-items:baseline;justify-content:space-between;flex-wrap
 h1{margin:0;font-size:clamp(26px,5vw,40px);line-height:1.05;font-weight:700;color:var(--lune);text-shadow:3px 3px 0 var(--laque)}
 header p{margin:0;font-size:13px;opacity:.75}
 .retour-site{flex-basis:100%;font-size:13px;color:var(--lune)}
+body:has(#panneau:not([hidden])) header :is(h1,p){visibility:hidden}
 .boitier{max-width:1000px;margin:0 auto;padding:0 16px}
 .ecran{position:relative;background:var(--laque);padding:10px;border-radius:6px;box-shadow:0 0 0 4px #7a1820,0 18px 40px #0009}
 #jeu{position:relative;aspect-ratio:5/3;background:#000;overflow:hidden;border-radius:2px}
@@ -185,7 +186,7 @@ footer{max-width:1000px;margin:0 auto;padding:0 16px 24px;font-size:12px;opacity
 </head>
 <body>
 <header>
-  <a class="retour-site" href="../">← Sensei des Maths</a>
+  <a class="retour-site" href="../#jeux">← Tous les jeux</a>
   <h1>Toits de lune</h1>
   <p>Un ninja, huit nuits, des lanternes à réponses et une course en direct contre Hana.</p>
 </header>
