@@ -1380,6 +1380,10 @@ const compteSite=ev=>{if(window.SenseiFin)SenseiFin.compter('toits-'+ev)};
   compteSite(/gardien/.test(titre)?'fin-gagne':'fin-perdu');
   const rates={};for(const q of etat.ratees)if(q.chap)rates[q.chap]=(rates[q.chap]||0)+1;
   const b=SenseiFin.bloc({jeu:'toits',rates});b.id='finSite';$('pTexte').after(b)}}
+// Course du jour : même bloc, placé sous le classement pour laisser « Rejouer » à l'écran
+{const _bc=bilanCourse;bilanCourse=function(){const p=_bc();if(window.SenseiFin){compteSite('fin-course');
+  const rates={};for(const q of etat.ratees)if(q.chap)rates[q.chap]=(rates[q.chap]||0)+1;
+  const b=SenseiFin.bloc({jeu:'toits',rates});b.id='finSite';$('course').after(b)}return p}}
 
 // Course du jour : avec un serveur, elle prend la place du défi du jour, qui passe dans les options. ?course=2 l'ouvre directement.
 if(SERVEUR){$('bCourse').hidden=false;$('options').append($('bJour'));

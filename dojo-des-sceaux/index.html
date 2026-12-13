@@ -23,6 +23,7 @@
   <header class="topbar">
     <div class="top-row">
       <div class="brand-pill">
+        <a class="retour-mini" href="../#jeux" aria-label="Tous les jeux">←</a>
         <span class="lvl-badge" id="hudLvl">NIV. 1</span>
         <span>DOJO DES SCEAUX</span>
       </div>
@@ -105,6 +106,7 @@
 <script>document.getElementById('btnStart').addEventListener('click', () => {
   try { window.goatcounter.count({ path: 'dojo-partie', title: 'dojo-partie', event: true }); } catch {}
 });</script>
+<script src="../fin.js"></script>
 <script src="jeu.js"></script>
 </body>
 </html>

@@ -160,19 +160,40 @@ const BANQUE = {
   }
 };
 
+// Notion de chaque modèle (familles des Séries flash, dans l'ordre de BANQUE) : bilan commun « sdm-bilan » et écran de fin
+const FAMILLES = {
+  auto: { 1: ['', 'auto-puissances', 'auto-pourcentage'], 2: ['auto-pourcentage', 'auto-puissances', 'auto-equation'], 3: ['auto-successives', 'auto-identites', 'auto-successives'] },
+  second: { 1: ['sd-nombre', 'sd-racines'], 2: ['sd-discriminant', 'sd-sommet'], 3: ['sd-racines', 'sd-sommet'] },
+  deriv: { 1: ['der-usuelles', 'der-variations'], 2: ['der-polynome', 'der-nombre'], 3: ['der-tangente', 'der-variations'] },
+  suites: { 1: ['sui-arith', 'sui-geom'], 2: ['sui-arith', 'sui-geom'], 3: ['sui-somme', 'sui-recurrence'] },
+};
+const CHAPITRE = { auto: 'automatismes', second: 'second-degre', deriv: 'derivation', suites: 'suites' };
+let rates = {}; // chapitres ratés depuis le dernier bilan
+function noter(q, juste) {
+  if (!juste) { const c = CHAPITRE[q.theme]; if (c) rates[c] = (rates[c] || 0) + 1; }
+  if (!q.fam) return;
+  try {
+    let b = JSON.parse(localStorage.getItem('sdm-bilan')); if (!b || !b.f) b = { f: {}, series: [] };
+    const s = b.f[q.fam] || (b.f[q.fam] = { ok: 0, ko: 0, revoir: false, suite: 0 });
+    if (juste) { s.ok++; s.suite++; if (s.suite >= 2) s.revoir = false; } else { s.ko++; s.suite = 0; s.revoir = true; }
+    localStorage.setItem('sdm-bilan', JSON.stringify(b));
+  } catch {}
+}
+
 function tirerQuestion(theme, niv) {
   const cle = theme === 'mix' ? pick(['auto', 'second', 'deriv', 'suites']) : theme;
   const T = BANQUE[cle] || BANQUE.auto;
-  const liste = T[clamp(niv, 1, 3)] || T[1];
+  const rang = T[clamp(niv, 1, 3)] ? clamp(niv, 1, 3) : 1, liste = T[rang];
+  const fams = (FAMILLES[cle] || FAMILLES.auto)[rang];
   for (let essai = 0; essai < 15; essai++) {
-    const o = pick(liste)();
+    const k = ri(0, liste.length - 1), o = liste[k]();
     const all = [o.bonne, ...o.pieges];
     if (new Set(all).size < 4) continue;
     const opts = [...all].sort(() => Math.random() - 0.5);
-    return { ...o, opts, theme: cle, niv };
+    return { ...o, opts, theme: cle, niv, fam: fams[k] };
   }
   const o = liste[0]();
-  return { ...o, opts: [o.bonne, ...o.pieges].sort(() => Math.random() - 0.5), theme: cle, niv };
+  return { ...o, opts: [o.bonne, ...o.pieges].sort(() => Math.random() - 0.5), theme: cle, niv, fam: fams[0] };
 }
 
 // ---------- Arènes & Récompenses variables (plafonnées pour garder l'équilibre) ----------
@@ -346,7 +367,7 @@ function allerZone(z, idxArene) {
 }
 
 function demarrerSalleTemps() {
-  zone = 'temps'; tempsT = 60; tempsKOs = 0;
+  zone = 'temps'; tempsT = 60; tempsKOs = 0; rates = {};
   $('zoneTag').textContent = 'SALLE DU TEMPS & DE L\'ESPRIT';
   $('timeHud').hidden = false;
   lancerDuel({ nom: 'Ombre du Temps #1', img: 'rival', theme: 'mix', pv: 45, atk: 10, xp: 50, temps: true });
@@ -515,6 +536,7 @@ function repondreDuel(idx) {
   if (!duel || duel.etape !== 'question') return;
   duel.etape = 'anim';
   const q = duel.q, m = duel.move, juste = q.opts[idx] === q.bonne;
+  noter(q, juste);
   $('dock').querySelectorAll('.ans-btn').forEach((b, i) => {
     b.disabled = true;
     b.classList.add(q.opts[i] === q.bonne ? 'ok' : i === idx ? 'ko' : 'dim');
@@ -558,7 +580,7 @@ function repondreDuel(idx) {
   } else {
     S.streak = 0;
     if (!q.estFantome && S.fantomes.length < 6 && !S.fantomes.some(f => f.q === q.q)) {
-      S.fantomes.push({ q: q.q, bonne: q.bonne, opts: q.opts, expl: q.expl, aide: q.aide, theme: q.theme, niv: q.niv });
+      S.fantomes.push({ q: q.q, bonne: q.bonne, opts: q.opts, expl: q.expl, aide: q.aide, theme: q.theme, niv: q.niv, fam: q.fam });
       sauver();
     }
     SFX.hit(); majHud();
@@ -623,7 +645,7 @@ function finDuel(victoire) {
     }
     sauver(); majHud();
     if (badgeDebloque || npc.boss || npc.rev || Math.random() < 0.55) {
-      ouvrirLoot(gain, badgeDebloque);
+      ouvrirLoot(gain, badgeDebloque, null, !!npc.boss);
     } else {
       toast(`Victoire contre ${npc.nom} ! +${gain} XP`, 'ok');
       allerZone(zone, areneIdx);
@@ -639,12 +661,18 @@ function terminerSalleTemps() {
   const ko = tempsKOs;
   $('timeHud').hidden = true;
   duel = null; mode = 'explore';
-  if (ko > 0) ouvrirLoot(ko * 100, null, `Salle du Temps : ${ko} K.O. (XP ×2) !`);
+  if (ko > 0) ouvrirLoot(ko * 100, null, `Salle du Temps : ${ko} K.O. (XP ×2) !`, true);
   else { toast('Fin de la Salle du Temps !', ''); allerZone('hub'); }
 }
 
-function ouvrirLoot(xpGain, badgeDebloque, titrePerso) {
+function ouvrirLoot(xpGain, badgeDebloque, titrePerso, bilan) {
   mode = 'loot';
+  $('finSite')?.remove();
+  // Champion d'arène et Salle du Temps : écran de fin commun du site (../fin.js, absent hors site)
+  if (bilan && window.SenseiFin) {
+    const b = SenseiFin.bloc({ jeu: 'dojo', rates }); b.id = 'finSite';
+    $('btnLootOk').after(b); rates = {};
+  }
   const r = Math.random();
   const loot = badgeDebloque ? LOOTS[3] : r < .12 ? LOOTS[3] : r < .36 ? LOOTS[2] : r < .7 ? LOOTS[1] : LOOTS[0];
   loot.fn(S); sauver(); majHud(); SFX.loot();

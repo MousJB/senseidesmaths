@@ -23,7 +23,7 @@ window.Tel = function (jeu, { scene, surPause, surReprise }) {
   const bouton = creer('button', 'telPause', '❚❚'); bouton.setAttribute('aria-label', 'Pause');
   const menu = creer('div', 'telMenu'); menu.hidden = true;
   const suite = creer('button', 'reprendre', 'Reprendre'), son = creer('button', '');
-  menu.append(suite, son, Object.assign(creer('a', '', 'Quitter'), { href: '../' }));
+  menu.append(suite, son, Object.assign(creer('a', '', 'Quitter'), { href: '../#jeux' }));
   document.body.append(bouton, menu);
   const enCours = () => jeu.scene.isActive(scene) && $('#panneau').hidden;
   function pause() { if (!mq.matches || !menu.hidden || !enCours()) return; jeu.scene.pause(scene); surPause && surPause(); son.textContent = $('#son').textContent; menu.hidden = false }

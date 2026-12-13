@@ -58,16 +58,19 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 }
 .top-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .brand-pill{
-  display:flex;align-items:center;gap:6px;
-  font-family:var(--font-display);font-weight:800;font-size:13px;letter-spacing:.3px;
+  display:flex;align-items:center;gap:6px;flex:1;min-width:0;
+  font-family:var(--font-display);font-weight:700;font-size:11px;letter-spacing:0;
   color:var(--gold);
 }
+.brand-pill>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.retour-mini{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#231a48;border:1px solid #3c2e73;color:var(--ink);text-decoration:none;font:700 15px var(--font-ui)}
+@media (max-width:440px){.brand-pill>span:last-child{display:none}}
 .lvl-badge{
   background:linear-gradient(135deg,var(--red),#ff6b4a);
-  color:#fff;font-size:11px;font-weight:800;padding:2px 7px;border-radius:99px;white-space:nowrap;
+  color:#fff;font-family:var(--font-ui);font-size:11px;font-weight:800;padding:2px 7px;border-radius:99px;white-space:nowrap;flex:none;
   box-shadow:0 2px 8px #e6394666;
 }
-.stats-pills{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700}
+.stats-pills{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;flex:none}
 .pill{
   display:inline-flex;align-items:center;gap:4px;
   padding:3px 8px;border-radius:99px;background:#231a48;border:1px solid #3c2e73;
@@ -124,14 +127,14 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
 .time-hud{
   position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:4;
-  display:flex;align-items:center;gap:10px;white-space:nowrap;
-  padding:5px 14px;border-radius:99px;
+  display:flex;align-items:center;gap:8px;white-space:nowrap;
+  padding:5px 12px;border-radius:99px;
   background:#ffffffeb;color:#140d2b;
-  font-family:var(--font-display);font-weight:900;font-size:14px;
+  font-family:var(--font-display);font-weight:700;font-size:12px;
   box-shadow:0 4px 20px #ffffff66;
   pointer-events:none;
 }
-.time-hud span.x2{background:var(--red);color:#fff;font-size:11px;padding:1px 7px;border-radius:99px}
+.time-hud span.x2{background:var(--red);color:#fff;font-size:10px;padding:1px 7px;border-radius:99px;white-space:nowrap}
 .stage:has(.time-hud:not([hidden])) :is(.zone-tag,.badges-row){display:none}
 
 .toast{
@@ -292,12 +295,14 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .btn-cta{
   width:100%;min-height:44px;padding:10px 14px;border-radius:11px;
   background:linear-gradient(180deg,#ffe07d,#f5b82e);color:#170f2e;
-  font-family:var(--font-display);font-weight:900;font-size:15px;letter-spacing:.3px;
+  font-family:var(--font-display);font-weight:700;font-size:13px;letter-spacing:0;line-height:1.25;
   box-shadow:0 4px 0 var(--gold-dark);transition:transform .08s;
 }
 .btn-cta:active{transform:translateY(2px);box-shadow:0 2px 0 var(--gold-dark)}
-.btn-cta.sec{background:#261c4f;color:var(--ink);box-shadow:0 4px 0 #0c081c;font-size:13px}
-.btn-row{display:flex;gap:8px}
+.btn-cta.sec{background:#261c4f;color:var(--ink);box-shadow:0 4px 0 #0c081c;font-size:12px}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+.btn-row .btn-cta{flex:1 1 170px}
+.btn-row .btn-cta.sec{flex:0 0 auto;white-space:nowrap}
 
 /* ---------- MODALES (ACCUEIL / ARÈNES / COFFRE) ---------- */
 .modal{
@@ -315,8 +320,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 }
 @keyframes popCard{from{opacity:0;transform:scale(.93) translateY(10px)}to{opacity:1;transform:none}}
 .modal-card h1,.modal-card h2{
-  margin:0;font-family:var(--font-display);font-weight:900;
-  font-size:24px;line-height:1.1;color:var(--gold);
+  margin:0;font-family:var(--font-display);font-weight:700;
+  font-size:20px;line-height:1.22;color:var(--gold);
 }
 .tag{
   align-self:flex-start;font-size:11px;font-weight:800;letter-spacing:.6px;
@@ -334,7 +339,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .arena-item:disabled{opacity:.48;cursor:not-allowed}
 .arena-item strong{display:block;font-size:14px;color:var(--ink)}
 .arena-item small{display:block;font-size:12px;color:var(--muted)}
-.arena-badge{font-size:12px;font-weight:800;padding:4px 9px;border-radius:99px;background:#120d26;color:var(--gold);white-space:nowrap}
+.arena-badge{flex:none;font-size:12px;font-weight:800;padding:4px 9px;border-radius:99px;background:#120d26;color:var(--gold);white-space:nowrap}
 .arena-badge.done{background:#14532d;color:#86efac}
 
 /* Coffre récompense variable */

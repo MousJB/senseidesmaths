@@ -485,6 +485,7 @@ input[type=range].pente-slider{
       <div class="coeurs" id="hudCoeurs" aria-label="Vies restantes">♥♥♥</div>
       <div class="etage" id="hudPhase">SCEAU I</div>
       <div class="hud-btns">
+        <a class="btn-mini" href="../#jeux" aria-label="Quitter et revenir aux jeux" onclick="return confirm('Quitter le combat ?')" style="display:grid;place-items:center;text-decoration:none;min-width:34px">←</a>
         <span class="score-hud" id="hudScore">0 PTS</span>
         <button class="btn-mini actif" id="btnSon" type="button" aria-label="Activer ou couper le son">SON</button>
       </div>
@@ -708,6 +709,17 @@ const CLE_RECORD = "tourDesSceaux_v1";
 function lireRecord() {
   try { return JSON.parse(localStorage.getItem(CLE_RECORD) || "{}"); } catch { return {}; }
 }
+// Bilan local partagé avec les Séries flash (localStorage « sdm-bilan », même format)
+function noterBilan(fam, juste) {
+  try {
+    let b = JSON.parse(localStorage.getItem("sdm-bilan")); if (!b || !b.f) b = { f: {}, series: [] };
+    const s = b.f[fam] || (b.f[fam] = { ok: 0, ko: 0, revoir: false, suite: 0 });
+    if (juste) { s.ok++; s.suite++; if (s.suite >= 2) s.revoir = false; } else { s.ko++; s.suite = 0; s.revoir = true; }
+    localStorage.setItem("sdm-bilan", JSON.stringify(b));
+  } catch {}
+}
+const FAMILLES = { tangente: "der-nombre", derivee: "der-polynome", signe: "der-variations", variations: "der-variations" };
+
 function sauverRecord(score, rang, victoire) {
   try {
     const r = lireRecord();
@@ -1453,6 +1465,7 @@ function validerParade() {
     impulsionPerso("hero", 0.82, 1.24, 0.14);
     impulsionPerso("boss", 1.22, 0.82, -0.12);
     sfx.paradeOk();
+    noterBilan(FAMILLES.tangente, true);
     const cx = canvas.clientWidth * 0.5, cy = canvas.clientHeight * 0.45;
     ondeChoc(cx, cy, "#4cd98a", 62, 0.34);
     emettreParticules(cx, cy, "#4cd98a", 24);
@@ -1462,6 +1475,7 @@ function validerParade() {
     setTimeout(() => { etat.paradeIndex++; lancerCombo(); }, 900);
   } else {
     etat.stats.erreurs.tangente++;
+    noterBilan(FAMILLES.tangente, false);
     etat.serie = 0;
     etat.vies--;
     etat.anim.heroHit = 0.42;
@@ -1576,6 +1590,7 @@ function afficherEtapeCombo() {
           impulsionPerso("hero", 0.86, 1.18, 0.1);
           emettreParticules(canvas.clientWidth * 0.24, canvas.clientHeight - 60, "#4cd98a", 10);
           sfx.coupOk();
+          noterBilan(FAMILLES.derivee, true);
           etat.comboEtape = 1;
           setTimeout(() => { etat.verrou = false; afficherEtapeCombo(); }, 320);
         } else {
@@ -1614,6 +1629,7 @@ function afficherEtapeCombo() {
         impulsionPerso("hero", 0.84, 1.22, 0.12);
         emettreParticules(canvas.clientWidth * 0.24, canvas.clientHeight - 60, "#ffe9a8", 12);
         sfx.coupOk();
+        noterBilan(FAMILLES.signe, true);
         etat.comboEtape = 2;
         setTimeout(() => { etat.verrou = false; afficherEtapeCombo(); }, 280);
       } else {
@@ -1653,6 +1669,7 @@ function afficherEtapeCombo() {
 }
 
 function reussiteCombo() {
+  noterBilan(FAMILLES.variations, true);
   const degats = etat.bonusLameDouble ? 3 : 2;
   etat.bonusLameDouble = false;
   etat.bossPv = Math.max(0, etat.bossPv - degats);
@@ -1697,6 +1714,7 @@ function reussiteCombo() {
 
 function echecCombo(type, msg) {
   etat.stats.erreurs[type]++;
+  noterBilan(FAMILLES[type], false);
   etat.serie = 0;
   etat.vies--;
   etat.anim.heroHit = 0.45;
