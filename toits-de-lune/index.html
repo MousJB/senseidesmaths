@@ -42,7 +42,35 @@ header p{margin:0;font-size:13px;opacity:.75}
 .course-bar i{position:absolute;top:50%;width:10px;height:10px;border-radius:50%;transform:translate(-50%,-50%);transition:left .08s linear}
 .course-bar .c-moi{background:var(--lune);border:2px solid #1b1530;box-shadow:0 0 6px var(--lune);z-index:2}
 .course-bar .c-hana{background:#3d7bff;border:2px solid #1b1530;box-shadow:0 0 6px #3d7bff;z-index:1}
-@media(max-width:600px){.course-bar{top:24px;height:6px}.course-bar i{width:8px;height:8px}}
+/* Course du jour */
+body.tel .course-bar{top:62px;width:min(70%,240px)}
+.course-bar .c-fant{background:#8d86c9;width:7px;height:7px;opacity:.85}
+.course{max-width:420px;margin:0 auto 10px;font-size:13px}.course[hidden],.course .ligneC[hidden],#hRouleaux[hidden],#hChrono[hidden],#hVies[hidden]{display:none}
+.course .ligneC{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin:0 0 8px}
+.course .ligneC button{font:inherit;min-height:32px;padding:4px 10px;background:#2e2a52;color:#fff;border:2px solid #4d4888;border-radius:4px;cursor:pointer}
+.course .ligneC button[aria-pressed=true]{border-color:var(--lune);color:var(--lune)}
+.course ol{list-style:none;margin:0;padding:0;max-height:min(34vh,190px);overflow:auto;text-align:left}
+.course li{display:flex;gap:8px;padding:3px 8px;border-radius:3px}.course li:nth-child(odd){background:#ffffff0d}
+.course li.moi{background:#ffd16633;color:var(--lune);font-weight:700}.course li span:first-child{width:3.2em}.course li span:last-child{margin-left:auto}
+.course .vide{margin:6px 0;opacity:.85;font-size:13px}
+@media(max-width:600px){
+  .course-bar{top:24px;height:6px}.course-bar i{width:8px;height:8px}
+  .panneau:has(#course:not([hidden])){padding:6px 8px;align-items:flex-start}
+  .panneau:has(#course:not([hidden]))>div{margin:0 auto;width:100%}
+  .panneau:has(#course:not([hidden])) h2{font-size:17px;margin-bottom:2px}
+  .panneau:has(#course:not([hidden])) #pTexte{font-size:11px;line-height:1.25;margin-bottom:6px}
+  .panneau:has(#course:not([hidden])) .choixNinja{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;gap:4px;margin-bottom:6px;padding-bottom:2px}
+  .panneau:has(#course:not([hidden])) .choixNinja button{flex:none;padding:3px 5px;min-width:38px;font-size:9px;gap:1px}
+  .panneau:has(#course:not([hidden])) .choixNinja i{height:calc(24px * var(--s,1))}
+  .panneau:has(#course:not([hidden])) .boutons{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-bottom:6px}
+  .panneau:has(#course:not([hidden])) .go{font-size:12px;padding:6px 11px;min-height:32px;margin:0;box-shadow:0 3px 0 #b39a4a}
+  .panneau:has(#course:not([hidden])) .go.jour{font-size:11px;box-shadow:0 3px 0 #0b0818}
+  .panneau:has(#course:not([hidden])) .course{font-size:11px;margin-bottom:4px}
+  .panneau:has(#course:not([hidden])) .course .ligneC{gap:4px;margin-bottom:4px}
+  .panneau:has(#course:not([hidden])) .course .ligneC button{min-height:26px;padding:2px 7px;font-size:10px}
+  .panneau:has(#course:not([hidden])) .course .vide{margin:3px 0;font-size:11px}
+  .panneau:has(#course:not([hidden])) .course ol{max-height:90px}
+}
 .panneau{position:absolute;inset:10px;z-index:4;display:grid;place-items:center;background:#0d0a1ecc;text-align:center;padding:16px}
 .panneau[hidden]{display:none}
 .panneau.titre{background:linear-gradient(90deg,#0d0a1e 30%,#0d0a1ecc 48%,#0d0a1e33 75%),linear-gradient(#0d0a1e00 60%,#0d0a1ecc),url(images/titre.webp) right center/auto 100% no-repeat,#0d0a1e}
@@ -170,6 +198,7 @@ footer{max-width:1000px;margin:0 auto;padding:0 16px 24px;font-size:12px;opacity
       <span id="hDefis" hidden></span>
       <span id="hBoss" hidden></span>
       <span class="coeurs" id="hVies">♥♥♥</span>
+      <span id="hChrono" aria-live="off" hidden></span>
     </div>
     <div class="course-bar" id="courseBar" hidden aria-hidden="true"><i class="c-hana" id="cHana" style="left:0%"></i><i class="c-moi" id="cMoi" style="left:0%"></i></div>
     <div class="etiquettes" id="etiquettes"></div>
@@ -179,7 +208,13 @@ footer{max-width:1000px;margin:0 auto;padding:0 16px 24px;font-size:12px;opacity
         <h2 id="pTitre">Toits de lune</h2>
         <p id="pTexte">Cours sur les toits. Saute sur la lanterne de la bonne réponse.</p>
         <div class="choixNinja" id="choixNinja" role="radiogroup" aria-label="Ton ninja"><button data-n="kumo" role="radio">Kumo</button><button data-n="momo" role="radio">Momo</button><button data-n="yoru" role="radio">Yoru</button><button data-n="kitsu" role="radio">Kitsu</button><button data-n="ren" role="radio">Ren</button><button data-n="kaen" role="radio">Kaen</button><button data-n="rin" role="radio">Rin</button></div>
-        <div class="boutons"><button class="go" id="pBouton">Jouer</button><button class="go jour" id="bJour">Défi du jour</button><button class="go jour" id="pPartage" hidden>Partager mon score</button></div>
+        <div class="boutons"><button class="go" id="pBouton">Jouer</button><button class="go jour" id="bCourse" hidden>Course du jour</button><button class="go jour" id="bJour">Défi du jour</button><button class="go jour" id="pPartage" hidden>Partager mon score</button><button class="go jour" id="bMenu" hidden>Menu</button></div>
+        <div class="course" id="course" hidden>
+          <div class="ligneC" id="cReglages"><button data-niv="1">★ facile</button><button data-niv="2">★★ moyen</button><button id="cPseudo" title="Changer de pseudo"></button></div>
+          <div class="ligneC"><button data-vue="jour">Aujourd'hui</button><button data-vue="semaine">Cette semaine</button></div>
+          <p class="vide" id="cInfo" role="status"></p>
+          <ol id="cListe"></ol>
+        </div>
         <div class="recap" id="recap" hidden></div>
         <div class="cartes" id="cartes" hidden></div>
         <details class="options" id="options"><summary>Options</summary>
@@ -465,7 +500,7 @@ const etat={niveau:0,vies:3,viesMax:3,total:0,sceaux:0,sceauxRival:0,mon:0,pouvo
 const lireLS=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},ecrireLS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const banque=()=>lireLS('tdl-mon',0),debloques=()=>lireLS('tdl-debloques',[]),pv=k=>etat.pouvoirs[k]||0;
 // jour : défi du jour (mêmes questions pour tous, 3 cœurs, pouvoirs de base, Hana en moyen)
-function nouvellePartie(jour=null){const vm=!jour&&debloques().includes('coeurDepart')?4:3;niveauRival=jour?'moyen':rivalChoisi;
+function nouvellePartie(jour=null){etat.course=null;const vm=!jour&&debloques().includes('coeurDepart')?4:3;niveauRival=jour?'moyen':rivalChoisi;
   Object.assign(etat,{niveau:0,vies:vm,viesMax:vm,total:0,sceaux:0,sceauxRival:0,mon:0,pouvoirs:{},debut:Date.now(),jour,bonnes:0,questions:0,ratees:[],vues:new Set(),palier:1,suiteQ:0})}
 const aujourdhui=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 // Score du défi du jour : 100 par bonne lanterne, 10 par parchemin, bonus de vitesse
@@ -527,11 +562,11 @@ const TACTILE=matchMedia('(pointer:coarse)').matches;
 const RECHARGE_HANA={facile:[16000,22000],moyen:[11000,16000],difficile:[7000,11000]};
 // Défis de Hana par nuit (chacun sonne Kumo un instant)
 const LANCES_HANA={facile:1,moyen:3,difficile:4};
-function hud(s){$('hNiveau').textContent=`Nuit ${etat.niveau+1}/${NIVEAUX.length}`+(etat.jour?' · défi du jour':'');
+function hud(s){$('hNiveau').textContent=etat.course?`Course · nuit ${etat.niveau+1}`:`Nuit ${etat.niveau+1}/${NIVEAUX.length}`+(etat.jour?' · défi du jour':'');$('hRouleaux').hidden=!!etat.course;$('hVies').hidden=!!etat.course;$('hChrono').hidden=!etat.course;
   $('hRouleaux').textContent=`Parchemins ${s?s.pris:0}/${s?s.nb:0} · ${etat.mon} mon`;
-  const duel=!!(s&&s.rival);$('hDefis').hidden=!duel;if(duel)$('hDefis').textContent=`Défis ${s.defis}/3`;
+  const duel=!!(s&&s.rival)&&!etat.course;$('hDefis').hidden=!duel;if(duel)$('hDefis').textContent=`Défis ${s.defis}/3`;
   const bd=document.querySelector('.tactile .defi');bd.hidden=!duel;bd.classList.toggle('vide',!duel||s.defis<1);$('hVies').textContent='♥'.repeat(Math.max(0,etat.vies))+'♡'.repeat(Math.max(0,etat.viesMax-etat.vies))}
-function panneau(titre,texte,bouton,action,choix=false){musique.stop();$('banniere').hidden=true;$('panneau').classList.remove('titre','aube');$('choixRival').hidden=!choix;$('choixChap').hidden=!choix;$('choixNinja').hidden=!choix;$('options').hidden=!choix;$('options').open=false;$('bJour').hidden=!choix;if(choix)majJour();$('recap').hidden=true;$('pPartage').hidden=true;$('boutique').hidden=!choix;if(choix)majBoutique();$('cartes').hidden=true;$('pBouton').hidden=false;$('pTitre').textContent=titre;$('pTexte').textContent=texte;$('pBouton').textContent=bouton;
+function panneau(titre,texte,bouton,action,choix=false){musique.stop();$('banniere').hidden=true;$('panneau').classList.remove('titre','aube');$('choixRival').hidden=!choix;$('choixChap').hidden=!choix;$('choixNinja').hidden=!choix;$('options').hidden=!choix;$('options').open=false;$('bJour').hidden=!choix;$('bCourse').hidden=!choix||!SERVEUR;$('bMenu').hidden=true;$('course').hidden=true;$('cReglages').hidden=false;$('pBouton').disabled=false;if(choix)majJour();$('recap').hidden=true;$('pPartage').hidden=true;$('boutique').hidden=!choix;if(choix)majBoutique();$('cartes').hidden=true;$('pBouton').hidden=false;$('pTitre').textContent=titre;$('pTexte').textContent=texte;$('pBouton').textContent=bouton;
   $('panneau').hidden=false;$('pBouton').onclick=()=>{$('panneau').hidden=true;action()};$('pBouton').focus()}
 // Questions ratées de la partie, avec leur correction
 function montrerRecap(){const r=$('recap');r.textContent='';if(!etat.ratees.length)return;
@@ -767,7 +802,21 @@ const TRI={nom:'Trigonométrie',gens:[
   N(1,()=>{const [e,x]=pick([['1/2','π/3'],['√2/2','π/4'],['√3/2','π/6'],['0','π/2'],['−1/2','2π/3'],['−√2/2','3π/4']]),pool=['π/3','π/4','π/6','π/2','2π/3','3π/4'].filter(v=>v!==x);
     return{q:`Solution de cos x = ${e} dans [0 ; π] ?`,bonne:x,pieges:melanger(pool).slice(0,3),expl:`Sur [0 ; π], cos prend chaque valeur une seule fois : cos(${x}) = ${e}.`}}),
   N(2,()=>{const d=pick([3,4,6]),a=pick(d===3?[1,2]:d===4?[1,3]:[1,5]),k=pick([1,2]),n=a+2*k*d;
-    return{q:`Mesure principale (dans ]−π ; π]) de ${piF(n,d)===`${n}π/${d}`?`${n}π/${d}`:piF(n,d)} ?`.replace('Mesure','Mesure'),bonne:piF(a,d),pieges:[piF(a+d,d),piF(-a,d),piF(a,2*d)],expl:`On retire des tours complets (2π = ${2*d}π/${d}) : ${n}π/${d} − ${2*k}π = ${a}π/${d}.`.replace(`${a}π/${d}`,piF(a,d))}})]};
+    return{q:`Mesure principale (dans ]−π ; π]) de ${piF(n,d)===`${n}π/${d}`?`${n}π/${d}`:piF(n,d)} ?`.replace('Mesure','Mesure'),bonne:piF(a,d),pieges:[piF(a+d,d),piF(-a,d),piF(a,2*d)],expl:`On retire des tours complets (2π = ${2*d}π/${d}) : ${n}π/${d} − ${2*k}π = ${a}π/${d}.`.replace(`${a}π/${d}`,piF(a,d))}}),
+  N(2,()=>{const c=pick(['1/3','2/5','3/4','1/4']),[f,t,g,s]=pick([['sin','π/2 − x','cos',1],['cos','π/2 − x','sin',1],['sin','π/2 + x','cos',-1],['cos','π/2 + x','sin',1]]),
+      av=s<0?'−'+c:c,ap=s<0?c:'−'+c;
+    return{q:`On sait que ${f}(x) = ${c}. Alors ${g}(${t}) = ?`,bonne:av,pieges:[ap,'1 − '+c,'0'],expl:`${g}(${t}) = ${s<0?'−':''}${f}(x) = ${av}.`}}),
+  N(2,()=>{const [e,x]=pick([['1/2','π/6'],['√2/2','π/4'],['√3/2','π/3'],['−1/2','−π/6'],['−√2/2','−π/4'],['−√3/2','−π/3']]),pool=['π/6','π/4','π/3','−π/6','−π/4','−π/3'].filter(v=>v!==x);
+    return{q:`Solution de sin x = ${e} dans [−π/2 ; π/2] ?`,bonne:x,pieges:melanger(pool).slice(0,3),expl:`Sur [−π/2 ; π/2], sin est strictement croissante et sin(${x}) = ${e}.`}}),
+  N(2,()=>{const [a,f,bonne,expl]=pick([
+      ['2π/3','cos','−1/2','2π/3 = π − π/3, donc cos(2π/3) = −cos(π/3) = −1/2.'],
+      ['2π/3','sin','√3/2','2π/3 = π − π/3, donc sin(2π/3) = sin(π/3) = √3/2.'],
+      ['3π/4','cos','−√2/2','3π/4 = π − π/4, donc cos(3π/4) = −cos(π/4) = −√2/2.'],
+      ['5π/6','cos','−√3/2','5π/6 = π − π/6, donc cos(5π/6) = −cos(π/6) = −√3/2.'],
+      ['−π/3','cos','1/2','cos est pair : cos(−π/3) = cos(π/3) = 1/2.'],
+      ['−π/4','sin','−√2/2','sin est impair : sin(−π/4) = −sin(π/4) = −√2/2.']]),
+      pool=['1/2','−1/2','√2/2','−√2/2','√3/2','−√3/2'].filter(v=>v!==bonne);
+    return{q:`Que vaut ${f}(${a}) ?`,bonne,pieges:melanger(pool).slice(0,3),expl}})]};
 const PS={nom:'Produit scalaire',gens:[
   N(1,()=>{const a=nz(-5,6),b=nz(-5,6),c=nz(-5,6),d=nz(-5,6),r=a*c+b*d;return{q:`u${vec(a,b)} et v${vec(c,d)}. Que vaut u · v ?`,bonne:nb(r),pieges:[nb(a*c-b*d),nb(a*d+b*c),nb((a+c)*(b+d))],expl:`u · v = xx′ + yy′ = ${par(a)}×${par(c)} + ${par(b)}×${par(d)} = ${nb(r)}.`}}),
   N(1,()=>{const a=pick([2,3,4]),t=pick([-3,-2,-1,1,2,3]),c=pick([-4,-3,-2,-1,1,2,3,4]),b=a*t,m=-t*c;
@@ -807,7 +856,7 @@ const FAMS={
   probabilites:['pro-equiprobabilite','pro-loi','pro-loi','pro-intersection','pro-conditionnelle','pro-reunion','pro-totales','pro-independance','pro-conditionnelle','pro-independance'],
   exponentielle:['auto-images','auto-images','exp-proprietes','exp-equation','exp-calcul','exp-proprietes','exp-proprietes','exp-derivee','exp-derivee','auto-definition','auto-affine','auto-affine',
     'exp-equation','auto-monotonie','exp-equation','auto-images','exp-equation'],
-  trigonometrie:['tri-valeurs','tri-radians','tri-associes','tri-pythagore','tri-equation','tri-reduire'],
+  trigonometrie:['tri-valeurs','tri-radians','tri-associes','tri-pythagore','tri-equation','tri-reduire','tri-associes','tri-equation','tri-valeurs'],
   'produit-scalaire':['ps-coordonnees','ps-orthogonal','ps-angle','ps-alkashi','ps-proprietes','ps-proprietes'],
   'geometrie-reperee':['geo-normal','geo-directeur','geo-cercle','geo-cercle','geo-distance','geo-milieu']};
 CHAPS.forEach(t=>t.gens.forEach((g,j)=>{g.fam=FAMS[g.chap][j]??null}));
@@ -824,7 +873,7 @@ function themeDe(niv){const c=etat.jour?'prog':chapitre;
 function melanger(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(hasard()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 // Niveau de la question : celui de l'élève ; au défi du jour, il monte avec les nuits (le même pour tous)
 const PALIER_MAX=2; // questions un peu plus faciles : pas de ★★★ (raisonnement et pièges) sauf si on remonte ce plafond
-const palierDe=niv=>etat.jour?Math.min(PALIER_MAX,1+Math.floor(niv/3)):etat.palier;
+const palierDe=niv=>etat.course?etat.course.niv:etat.jour?Math.min(PALIER_MAX,1+Math.floor(niv/3)):etat.palier;
 function noterReponse(ok){if(etat.jour)return;
   if(ok){if(++etat.suiteQ>=3&&etat.palier<PALIER_MAX){etat.palier++;etat.suiteQ=0}}else{etat.suiteQ=0;if(etat.palier>1)etat.palier--}}
 const etoiles=n=>'★'.repeat(n)+'☆'.repeat(3-n);
@@ -835,6 +884,80 @@ function question(niv,cle=''){const th=themeDe(niv),ins=x=>x.replace(/ %/g,' %'
   try{for(let essai=0;;essai++){const G=pick(gens),g=G(),o=[g.bonne,...g.pieges].map(ins);
     if(new Set(o).size===4&&(!etat.vues.has(g.q)||essai>30)){etat.vues.add(g.q);return{q:ins(g.q),expl:ins(g.expl),bonne:ins(g.bonne),opts:melanger(o),theme:th.nom,niv:G.niv,chap:G.chap,fam:G.fam}}}}
   finally{RND=null}}
+
+// ---------- Course du jour : même nuit et mêmes questions pour tous, contre les fantômes des autres ----------
+// Serveur dans serveur/ (Cloudflare). En local : npx wrangler dev. Vide = le bouton reste caché.
+const SERVEUR=['localhost','127.0.0.1'].includes(location.hostname)?'http://127.0.0.1:8787':'https://toits-de-lune.senseidesmaths.workers.dev';
+const FAUTE=5000,PAS=100,DEPART=3000,COURSE_MAX=600000;
+const ANIMAUX=['Renard','Loup','Tigre','Hibou','Corbeau','Dragon','Panda','Lynx','Faucon','Requin','Cobra','Gecko','Koala','Ours','Singe','Moineau'];
+const ADJECTIFS=['Rapide','Agile','Masqué','Discret','Lunaire','Rusé','Calme','Doré','Argenté','Furtif','Volant','Zen','Brave','Farceur','Nocturne','Vif'];
+const pseudo=n=>ANIMAUX[n>>4&15]+' '+ADJECTIFS[n&15];
+const chrono=ms=>{const s=Math.floor(Math.max(0,ms)/100);return Math.floor(s/600)+':'+String(Math.floor(s/10)%60).padStart(2,'0')+','+s%10};
+const hasardHexa=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),o=>o.toString(16).padStart(2,'0')).join('');
+// Identité : un numéro tiré au hasard, gardé sur cet appareil. Ni compte, ni vrai nom.
+const coureur=lireLS('tdl-coureur',null)||{id:hasardHexa(),nom:Math.floor(Math.random()*256),niv:1};ecrireLS('tdl-coureur',coureur);
+let salon=null,vueC='jour',demande=0;
+async function appeler(options){const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
+  try{const r=await fetch(`${SERVEUR}/course?niv=${coureur.niv}&id=${coureur.id}`,{...options,signal:c.signal});if(!r.ok)throw Object.assign(new Error('http '+r.status),{refus:r.status<500});return await r.json()}finally{clearTimeout(t)}}
+function peindreCourse(){
+  $('course').hidden=false;$('cPseudo').textContent='🎲 '+pseudo(coureur.nom);
+  document.querySelectorAll('#course [data-niv]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.niv===coureur.niv));
+  document.querySelectorAll('#course [data-vue]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.vue===vueC));
+  const L=$('cListe');L.textContent='';if(!salon)return;const C=salon[vueC];
+  for(const j of C.lignes){const li=document.createElement('li');if(j.moi)li.className='moi';
+    for(const t of[j.rang+(j.rang===1?'er':'e'),pseudo(j.nom)+(j.moi?' (toi)':''),vueC==='jour'?chrono(j.score):j.points+' pts']){const s=document.createElement('span');s.textContent=t;li.append(s)}L.append(li)}
+  $('cInfo').textContent=!C.total?"Personne n'a encore couru. À toi d'ouvrir le classement !":vueC==='jour'?`${C.total} ninja${C.total>1?'s':''} aujourd'hui`:"100 points au 1er de chaque jour, 99 au 2e, et ainsi de suite."}
+async function chargerCourse(){const n=++demande;salon=null;peindreCourse();$('cInfo').textContent='Recherche des autres ninjas…';$('pBouton').disabled=true;
+  try{const r=await appeler();if(n!==demande)return;salon=r;$('pTexte').textContent=`Nuit ${salon.nuit+1} · ${CHAPS[salon.nuit].nom}. Même nuit, mêmes questions pour tous. Une erreur = +5 s.`;$('pBouton').disabled=false;peindreCourse()}
+  catch(e){if(n!==demande)return;$('cInfo').textContent='Le classement ne répond pas. Vérifie ta connexion.'}}
+function menuTitre(){demande++;panneau('Toits de lune','Cours sur les toits. Saute sur la lanterne de la bonne réponse.','Jouer',()=>{nouvellePartie();lancerNuit()},true);$('pBouton').disabled=false}
+function ouvrirCourse(){panneau('Course du jour','Même nuit, mêmes questions pour tous. Une erreur = +5 s.','Partir',partirCourse);$('bMenu').hidden=false;$('choixNinja').hidden=false;vueC='jour';chargerCourse()}
+function partirCourse(){
+  const cle=salon.date+'|'+coureur.niv,vu=lireLS('tdl-essais',{}),essai=(vu.cle===cle?vu.n:0)+1;ecrireLS('tdl-essais',{cle,n:essai});
+  // Questions : les mêmes pour tous au 1er essai, d'autres (encore les mêmes pour tous) au 2e… Les retenir par cœur ne sert à rien.
+  nouvellePartie('course|'+cle+'|'+essai);niveauRival=salon.fantomes.length?'aucun':'moyen';etat.niveau=salon.nuit;
+  etat.course={date:salon.date,niv:coureur.niv,ms:-DEPART,t0:null,tJeu:null,fautes:0,trace:[],fantomes:salon.fantomes,perso:ninja};lancerNuit()}
+const b36=(v,n)=>Math.max(0,Math.min(36**n-1,Math.round(v))).toString(36).padStart(n,'0');
+function preparerCourse(s){const C=etat.course;s.txtDepart=null;if(s.rival)s.rival.lances=0;
+  s.fantomes=C.fantomes.map(f=>{const cle=f.perso in PERSOS&&s.anims.exists(f.perso+'-repos')?f.perso:'ninja',P=[];
+    for(let i=0;i+5<=f.trace.length;i+=5)P.push([parseInt(f.trace.slice(i,i+3),36),parseInt(f.trace.slice(i+3,i+5),36)]);
+    const point=document.createElement('i');point.className='c-fant';$('courseBar').prepend(point);
+    return{P,cle,point,s:s.add.sprite(0,0,cle).setAlpha(.55).setTint(0xa9b8ff).setTintMode(Phaser.TintModes.FILL).setDepth(4),
+      nom:s.add.text(0,0,pseudo(f.nom),{fontFamily:'Silkscreen,monospace',fontSize:'7px',color:'#cfd6ff'}).setOrigin(.5,1).setAlpha(.75).setDepth(4).setResolution(4)}})}
+// Le chrono suit l'horloge : mettre en pause pour chercher la réponse ne l'arrête pas
+function avancerCourse(s,t){const C=etat.course,h=performance.now();if(C.t0===null){C.t0=h;C.tJeu=t}
+  if(!s.fini){C.ms=h-C.t0-DEPART;while(C.ms>=0&&C.trace.length*PAS<=C.ms&&C.trace.length*PAS<COURSE_MAX)C.trace.push(b36(s.moi.s.x,3)+b36(s.moi.s.y,2))}
+  $('hChrono').textContent='⏱ '+chrono(C.ms+C.fautes*FAUTE);
+  const n=C.ms<0?String(Math.ceil(-C.ms/1000)):C.ms<700?'Partez !':'';
+  if(n!==(s.compte||'')){s.compte=n;if(s.txtDepart)s.txtDepart.destroy();s.txtDepart=null;if(n){bip(C.ms<0?440:880,.12);
+    s.txtDepart=s.add.text(s.cameras.main.width/2,80,n,{fontFamily:'Silkscreen,monospace',fontSize:'28px',color:'#ffd166',stroke:'#1b1530',strokeThickness:5}).setOrigin(.5).setScrollFactor(0).setDepth(10).setResolution(4)}}
+  for(const f of s.fantomes){const k=Math.max(0,C.ms)/PAS,i=Math.min(Math.floor(k),f.P.length-1),a=f.P[i];if(!a)continue;const b=f.P[Math.min(i+1,f.P.length-1)];
+    const dx=b[0]-a[0],dy=b[1]-a[1],u=Math.abs(dx)+Math.abs(dy)>60?0:Math.min(1,k-i),x=a[0]+dx*u,y=a[1]+dy*u;
+    f.s.setPosition(x,y);f.nom.setPosition(x,y-11).setVisible(C.ms>1500);if(dx)f.s.setFlipX(dx<0);
+    if(Math.abs(dy)>3){f.s.anims.stop();f.s.setFrame(dy<0?6:7)}else f.s.anims.play(f.cle+(Math.abs(dx)>1&&C.ms>0?'-court':'-repos'),true);
+    f.point.style.left=Phaser.Math.Clamp(x/Math.max(1,s.L-40)*100,2,98).toFixed(1)+'%'}
+  return t-C.tJeu}
+function arreterCourse(s,ok){const C=etat.course;if(!ok)C.fautes++;C.ms=Math.max(1,Math.round(performance.now()-C.t0-DEPART));$('hChrono').textContent='⏱ '+chrono(C.ms+C.fautes*FAUTE);
+  if(C.ms<=COURSE_MAX)while(C.trace.length*PAS<=C.ms)C.trace.push(b36(s.moi.s.x,3)+b36(s.moi.s.y,2))}
+async function bilanCourse(){const C=etat.course,score=C.ms+C.fautes*FAUTE,n=++demande;
+  panneau('🏁 '+chrono(score),C.fautes?`${chrono(C.ms)} de course + ${C.fautes*FAUTE/1000} s pour ${C.fautes} erreur${C.fautes>1?'s':''}.`:'Aucune erreur, bravo !','Rejouer',partirCourse);
+  $('bMenu').hidden=false;montrerRecap();salon=null;vueC='jour';peindreCourse();$('cReglages').hidden=true;$('pBouton').disabled=true;$('cInfo').textContent='Envoi de ta course…';
+  if(C.ms>COURSE_MAX){$('cInfo').textContent='Course trop longue pour le classement (10 minutes maximum).';$('pBouton').onclick=ouvrirCourse;$('pBouton').disabled=false;return}
+  const corps=JSON.stringify({date:C.date,niv:C.niv,id:coureur.id,nom:coureur.nom,perso:C.perso,ms:C.ms,fautes:C.fautes,trace:C.trace.join('')});
+  const envoyer=()=>appeler({method:'POST',body:corps,headers:{'Content-Type':'application/json'}});
+  let r=null,refus=false;for(let i=0;i<2&&!r&&!refus;i++)try{if(i)await new Promise(f=>setTimeout(f,1500));r=await envoyer()}catch(e){refus=!!e.refus}
+  if(n!==demande)return;$('pBouton').disabled=false;
+  if(!r){$('cInfo').textContent=refus?"Cette course n'a pas pu être classée (le jour a peut-être changé).":"Course pas envoyée : le classement ne répond pas.";$('pBouton').onclick=ouvrirCourse;return}
+  salon=r;peindreCourse();const moi=r.jour.lignes.find(l=>l.moi);
+  if(moi)$('cInfo').textContent=(r.record?'':'Ton record du jour tient toujours. ')+`Tu es ${moi.rang}${moi.rang===1?'er':'e'} sur ${r.jour.total}.`;
+  const b=$('pPartage');b.hidden=false;b.textContent='Défier un ami';
+  b.onclick=async()=>{const url=location.origin+location.pathname+'?course='+C.niv,text=`Toits de lune, course du jour ${'★'.repeat(C.niv)} : ${chrono(score)}. Essaie de me battre ! ${url}`;
+    try{if(navigator.share){await navigator.share({text});return}await navigator.clipboard.writeText(text);b.textContent='Lien copié !'}catch(e){}}}
+document.querySelectorAll('#course [data-niv]').forEach(b=>b.onclick=()=>{coureur.niv=+b.dataset.niv;ecrireLS('tdl-coureur',coureur);chargerCourse()});
+document.querySelectorAll('#course [data-vue]').forEach(b=>b.onclick=()=>{vueC=b.dataset.vue;peindreCourse()});
+$('cPseudo').onclick=()=>{coureur.nom=Math.floor(Math.random()*256);ecrireLS('tdl-coureur',coureur);$('cPseudo').textContent='🎲 '+pseudo(coureur.nom)};
+$('bCourse').onclick=ouvrirCourse;$('bMenu').onclick=menuTitre;
+
 
 // ---------- Scène de jeu ----------
 // Chaque ninja reçoit des commandes {g, d, saut, appui} : le clavier pour toi, le cerveau du bot pour la rivale.
@@ -952,7 +1075,8 @@ class Nuit extends Phaser.Scene{
     musique.jouer(etat.niveau);
     const cam=this.cameras.main;cam.setBounds(0,0,L,H);cam.startFollow(this.moi.s,true,.12,.12);cam.setDeadzone(40,30);
     this.clavier=this.input.keyboard.addKeys('LEFT,RIGHT,UP,SPACE,Q,A,D,Z,W,E,X');
-    this.fini=false;cam.fadeIn(300);hud(this);
+    this.fini=false;cam.fadeIn(300);hud(this);document.querySelectorAll('#courseBar .c-fant').forEach(e=>e.remove());
+    if(etat.course)preparerCourse(this);
   }
   creerNinja(cle,x,y){const s=this.physics.add.sprite(x,y,cle).play(cle+'-repos');
     const g=s.height>16;s.body.setSize(9,14).setOffset(g?8:4,g?8:2);s.setDepth(5);s.setCollideWorldBounds(true);
@@ -962,7 +1086,7 @@ class Nuit extends Phaser.Scene{
   // Un parchemin ne fige plus le jeu : des mon tout de suite, et un défi tous les deux parchemins
   prendre(o){if(this.fini)return;o.disableBody(true,true);this.pris++;etat.total++;SON.rouleau();this.eclat(o.x,o.y,6);this.onde(o.x,o.y,0xffd166,14,200);this.squash(this.moi.s,1.14,.88,120);
     const gain=Math.round(5*(1+.5*pv('bourse')));etat.mon+=gain;ecrireLS('tdl-mon',banque()+gain);
-    const defi=this.rival&&this.pris%2===0&&this.defis<3;if(defi)this.defis++;hud(this);
+    const defi=this.rival&&!etat.course&&this.pris%2===0&&this.defis<3;if(defi)this.defis++;hud(this);
     const t=this.add.text(o.x,o.y-6,'+'+gain+(defi?' +1 défi':''),{fontFamily:'Silkscreen,monospace',fontSize:'8px',color:'#ffd166'}).setOrigin(.5).setDepth(8).setResolution(4);
     this.tweens.add({targets:t,y:o.y-22,alpha:0,duration:900,onComplete:()=>t.destroy()})}
   // ---------- Duel de défis avec Hana ----------
@@ -1015,7 +1139,7 @@ class Nuit extends Phaser.Scene{
     this.squash(j,1.3,.72);this.flashBlanc(j,120);
     if(n!==this.moi)return;
     if(this.bouclier>0){this.bouclier--;this.eclat(j.x,j.y,10);this.onde(j.x,j.y,0x7fe0ff,26,260);bip(700,.15,'triangle',300);return}
-    etat.vies--;SON.aie();hud(this);this.cameras.main.shake(150,.01);this.onde(j.x,j.y,0xff5a6a,24,250);this.hitstop(55);
+    if(!etat.course)etat.vies--;SON.aie();hud(this);this.cameras.main.shake(150,.01);this.onde(j.x,j.y,0xff5a6a,24,250);this.hitstop(55);
     if(etat.vies<=0){this.fini=true;this.physics.pause();j.setTint(0xff4444);
       panneau('Plus de cœurs',`Tu gardes tes pouvoirs.`,`Reprendre la nuit ${etat.niveau+1}`,
         ()=>{const r=JSON.parse(etat.reprise);Object.assign(etat,r,{vies:r.viesMax,vues:etat.vues});this.scene.restart()});montrerRecap()}}
@@ -1066,6 +1190,7 @@ class Nuit extends Phaser.Scene{
       return
     }
     if(n===this.rival){
+      if(etat.course)return;
       n.dehors=true;n.s.setVelocityY(-160);
       if(!ok){
         l.setTint(0xff5555).setAlpha(.5);l.body.enable=false;l.getData('etiq').classList.add('ko');
@@ -1075,7 +1200,7 @@ class Nuit extends Phaser.Scene{
       etat.sceauxRival++;this.hanaGagne=true;this.eclat(l.x,l.y,12);this.onde(l.x,l.y,0x3d7bff,28,300);SON.ecrase();
       $('bTheme').textContent='⚡ Hana a pris le sceau ! Finis quand même la question (+10 mon).';return
     }
-    this.fini=true;this.physics.pause();
+    this.fini=true;this.physics.pause();if(etat.course)arreterCourse(this,ok);
     this.reponses.getChildren().forEach(r=>{const bon=r.getData('txt')===this.Q.bonne;if(bon){r.setTint(0x66ff99).setAlpha(1);r.getData('etiq').classList.add('ok')}
       else if(r===l){r.setTint(0xff5555);r.getData('etiq').classList.add('ko')}else if(r.body.enable)r.setAlpha(.35)});
     const res=ok?(this.hanaGagne?'ok-tard':'ok'):'ko';etat.questions++;noterReponse(ok);noterBilan(this.Q.fam,ok);
@@ -1090,17 +1215,17 @@ class Nuit extends Phaser.Scene{
       l.setData('eteinte',true).setAlpha(.25);l.body.enable=false;l.getData('etiq').classList.add('ko')});
     if(this.rival)this.rival.decision=null}
   choisirM(l){const P=this.porteM;if(!P||P.faite||this.fini||!l.body.enable||!this.tombe(this.moi,l.body.top+10))return;
-    P.faite=true;const ok=l.getData('txt')===P.Q.bonne;etat.questions++;noterReponse(ok);noterBilan(P.Q.fam,ok);this.ajusterQ();this.moi.s.setVelocityY(-200);this.moi.sauts=1;
+    P.faite=true;const ok=l.getData('txt')===P.Q.bonne;etat.questions++;if(etat.course&&!ok)etat.course.fautes++;noterReponse(ok);noterBilan(P.Q.fam,ok);this.ajusterQ();this.moi.s.setVelocityY(-200);this.moi.sauts=1;
     this.repM.getChildren().forEach(r=>{r.body.enable=false;const bon=r.getData('txt')===P.Q.bonne;
       if(bon){r.setTint(0x66ff99).setAlpha(1);r.getData('etiq').classList.add('ok')}else if(r===l){r.setTint(0xff5555);r.getData('etiq').classList.add('ko')}else r.setAlpha(.35)});
     if(ok){etat.bonnes++;etat.mon+=10;ecrireLS('tdl-mon',banque()+10);SON.gagne();this.eclat(l.x,l.y,16)}
     else{etat.ratees.push({q:P.Q.q,bonne:P.Q.bonne,expl:P.Q.expl,chap:P.Q.chap});SON.aie();this.cameras.main.shake(100,.005)}
-    hud(this);$('bTheme').textContent=ok?"Bonne lanterne ! +10 mon. La porte s'ouvre.":"Pas la bonne lanterne. La porte s'ouvre quand même.";
+    hud(this);$('bTheme').textContent=ok?"Bonne lanterne ! +10 mon. La porte s'ouvre.":(etat.course?'Pas la bonne lanterne : +5 secondes.':"Pas la bonne lanterne. La porte s'ouvre quand même.");
     $('bQuestion').textContent=(ok?'':`Réponse : ${P.Q.bonne}. `)+P.Q.expl;$('banniere').hidden=false;
     P.col.destroy();P.mur.destroy();this.tweens.add({targets:[P.porte,P.rayon],alpha:0,y:'-=24',duration:700});
     this.time.delayedCall(1500,()=>this.repM.getChildren().forEach(r=>this.tweens.add({targets:[r,r.halo],alpha:0,duration:600,onComplete:()=>{r.setVisible(false);r.halo.setVisible(false)}})));
     this.time.delayedCall(ok?3500:6500,()=>{if(!this.question&&!this.fini)$('banniere').hidden=true})}
-  bilan(res){$('banniere').hidden=true;const fin=etat.niveau>=NIVEAUX.length-1,Q=this.Q;
+  bilan(res){$('banniere').hidden=true;if(etat.course){bilanCourse();return}const fin=etat.niveau>=NIVEAUX.length-1,Q=this.Q;
     const sceau=res==='ok'?'✅ Bonne lanterne !':res==='ok-tard'?'✅ Bonne réponse (+10 mon) · Hana a été plus rapide.':res==='rival'?`⚡ Hana a été plus rapide. Réponse : ${Q.bonne}.`:`❌ Réponse : ${Q.bonne}.`;
     const lunes='🌕'.repeat(etat.niveau+1)+'🌑'.repeat(NIVEAUX.length-etat.niveau-1);
     if(!fin){choixPouvoir(`🌙 Nuit ${etat.niveau+1} terminée ✨`,`${lunes} · ${sceau}`,()=>{etat.niveau++;this.scene.restart()});return}
@@ -1125,7 +1250,7 @@ class Nuit extends Phaser.Scene{
   cerveau(n,dt){const j=n.s,b=j.body,R=RIVAUX[niveauRival],c={g:false,d:false,saut:false,appui:false};
     const sol=b.blocked.down||b.touching.down,reps=this.reponses.getChildren();let cible=this.L-24;
     if(this.boss&&this.boss.active)cible=this.boss.x;
-    else if(this.question&&!n.dehors){
+    else if(this.question&&!n.dehors&&!etat.course){
       if(!n.decision){n.pense-=dt;if(n.pense<=0){const libres=reps.filter(l=>l.body.enable),juste=Math.random()<R.juste;
         const cand=libres.filter(l=>(l.getData('txt')===this.Q.bonne)===juste);n.decision=pick(cand.length?cand:libres)}}
       cible=n.decision?n.decision.x:this.premiereX-34}
@@ -1175,6 +1300,7 @@ class Nuit extends Phaser.Scene{
   // Téléphone : la question n'apparaît qu'à l'entrée des lanternes, pour que les quatre réponses tiennent à l'écran.
   seuil(x,g){return document.body.classList.contains('tel')&&!this.boss?g.getChildren()[0].x-20:x}
   update(t,dt){
+    if(etat.course)t=avancerCourse(this,t); // mêmes lanternes volantes au même instant pour tous
     const cam=this.cameras.main;if(this.v1)this.v1.tilePositionX=cam.scrollX*.15;this.v2.tilePositionX=cam.scrollX*.35;
     if(pv('aimant'))this.rouleaux.getChildren().forEach(o=>{if(!o.active)return;const dx=this.moi.s.x-o.x,dy=this.moi.s.y-o.y,d=Math.hypot(dx,dy);
       if(d<56&&d>1){this.tweens.killTweensOf(o);const p=Math.min(d,dt*.12);o.x+=dx/d*p;o.y+=dy/d*p;o.body.updateFromGameObject()}});
@@ -1198,7 +1324,7 @@ class Nuit extends Phaser.Scene{
      cam.followOffset.x+=(cibleOff-cam.followOffset.x)*Math.min(1,dt/160);
      if(Math.abs(cibleOff-cam.followOffset.x)<.25)cam.followOffset.x=cibleOff;
      cam.setDeadzone(l?8:40,30)}
-    const placerEtiq=(l,cache)=>{const d=l.getData('etiq'),yRef=l.getData('y0')??l.y,bas=yRef-cam.scrollY<56;d.hidden=!l.visible||cache;d.classList.toggle('bas',bas);
+    const placerEtiq=(l,cache)=>{const d=l.getData('etiq'),yRef=l.getData('y0')??l.y,bas=yRef-cam.scrollY<56,hors=l.x<cam.scrollX-24||l.x>cam.scrollX+cam.width+24;d.hidden=!l.visible||cache||hors;d.classList.toggle('bas',bas);
       const px=Phaser.Math.Clamp((l.x-cam.scrollX)/cam.width*100,11,89),py=Phaser.Math.Clamp((l.y+(bas?15:-14)-cam.scrollY)/192*100,4,94);
       d.style.left=px.toFixed(2)+'%';d.style.top=py.toFixed(2)+'%'};
     this.repM.getChildren().forEach((l,i)=>{l.y=l.getData('y0')+Math.sin(t/400+i)*3;if(l.body.enable)l.body.updateFromGameObject();if(l.visible)l.halo.setPosition(l.x,l.y);
@@ -1222,12 +1348,12 @@ class Nuit extends Phaser.Scene{
     const lance=JD(k.E)||JD(k.X)||JD(k.SPACE)||appuis.x;appuis.x=false;const tapSaut=appuis.s;appuis.s=false;
     if(lance&&this.rival&&this.moi.gele<=0){if(this.defis>0){this.defis--;this.lancer(this.moi,this.rival,true);hud(this)}else bip(140,.1,'square')}
     const sonne=this.moi.gele>0;
-    this.piloter(this.moi,sonne?{g:false,d:false,saut:false}:{g:k.LEFT.isDown||k.Q.isDown||k.A.isDown||touches.g,d:k.RIGHT.isDown||k.D.isDown||touches.d,
+    this.piloter(this.moi,sonne||(etat.course&&etat.course.ms<0)?{g:false,d:false,saut:false}:{g:k.LEFT.isDown||k.Q.isDown||k.A.isDown||touches.g,d:k.RIGHT.isDown||k.D.isDown||touches.d,
       saut:k.UP.isDown||k.Z.isDown||k.W.isDown||touches.s,appui:tapSaut},t,dt,100*(1+.15*pv('vent')));
     if(this.moi.gele>0)this.moi.s.setAlpha(Math.floor(t/90)%2?.5:1);
-    if(this.rival&&!this.fini){const fige=this.rival.gele>0;
+    if(this.rival&&!this.fini){const fige=this.rival.gele>0||!!(etat.course&&etat.course.ms<0);
       this.piloter(this.rival,fige?{g:false,d:false,saut:false}:this.cerveau(this.rival,dt),t,dt,100*RIVAUX[niveauRival].vit);
-      if(fige)this.rival.s.setAlpha(Math.floor(t/90)%2?.5:1)}
+      if(this.rival.gele>0)this.rival.s.setAlpha(Math.floor(t/90)%2?.5:1)}
   }
 }
 
@@ -1235,6 +1361,7 @@ const jeu=new Phaser.Game({type:Phaser.AUTO,parent:'jeu',width:320,height:192,pi
   physics:{default:'arcade',arcade:{gravity:{y:640}}},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},
   scene:[]});
 window.Tel&&Tel(jeu,{scene:'nuit',surPause:()=>musique.stop(),surReprise:()=>{if(sonOn)musique.jouer(etat.niveau)}});
+const lancerNuit=()=>{if(jeu.scene.keys.nuit)jeu.scene.keys.nuit.scene.restart();else jeu.scene.add('nuit',Nuit,true);$('jeu').focus?.()};
 $('pBouton').onclick=()=>{$('panneau').hidden=true;bip(1,.01);nouvellePartie();
   const nTest=+new URLSearchParams(location.search).get('nuit');if(nTest>=1&&nTest<=NIVEAUX.length)etat.niveau=nTest-1; // test : ?nuit=3
  
@@ -1246,13 +1373,16 @@ $('bJour').onclick=()=>{$('panneau').hidden=true;bip(1,.01);nouvellePartie(aujou
 window.addEventListener('keydown',e=>{if(e.code==='ArrowDown')e.preventDefault()});
 // ---------- Site : écran de fin commun et compteurs ----------
 const compteSite=ev=>{if(window.SenseiFin)SenseiFin.compter('toits-'+ev)};
-{const _np=nouvellePartie;nouvellePartie=function(...a){compteSite(a[0]?'partie-jour':'partie');return _np(...a)}}
+{const _np=nouvellePartie;nouvellePartie=function(...a){compteSite(a[0]?(a[0].startsWith('course|')?'course':'partie-jour'):'partie');return _np(...a)}}
 {const _panneau=panneau;panneau=function(titre,...r){_panneau(titre,...r);const v=$('finSite');if(v)v.remove();
   if(!/Plus de cœurs|Fin de la nuit|gardien est vaincu/.test(titre)||!window.SenseiFin)return;
   compteSite(/gardien/.test(titre)?'fin-gagne':'fin-perdu');
   const rates={};for(const q of etat.ratees)if(q.chap)rates[q.chap]=(rates[q.chap]||0)+1;
   const b=SenseiFin.bloc({jeu:'toits',rates});b.id='finSite';$('pTexte').after(b)}}
 
+// Course du jour : avec un serveur, elle prend la place du défi du jour, qui passe dans les options. ?course=2 l'ouvre directement.
+if(SERVEUR){$('bCourse').hidden=false;$('options').append($('bJour'));
+  const inv=new URLSearchParams(location.search).get('course');if(inv!==null){if(inv==='1'||inv==='2')coureur.niv=+inv;ouvrirCourse()}}
 // Flèche du haut : appuie sur le bouton principal du panneau affiché (Jouer, Rejouer, nuit suivante…)
 window.addEventListener('keydown',e=>{if(e.code!=='ArrowUp'||e.repeat||$('panneau').hidden||$('pBouton').hidden)return;
   if(e.target.closest&&e.target.closest('select,input,textarea'))return;e.preventDefault();$('pBouton').click()});
