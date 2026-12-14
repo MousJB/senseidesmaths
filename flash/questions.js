@@ -725,6 +725,11 @@
   });
 
   // ---------- chapitres ----------
+  // Difficulté des familles (1 facile, 2 moyen, 3 dur) : les séries vont du plus simple au plus dur
+  const NIVEAU = {};
+  'auto-coef auto-puissances auto-pourcentage auto-images auto-definition sd-racines sd-forme der-usuelles sui-arith sui-geom exp-proprietes tri-valeurs tri-radians ps-coordonnees geo-distance geo-milieu geo-directeur pro-equiprobabilite pro-loi pro-intersection'.split(' ').forEach((id) => { NIVEAU[id] = 1; });
+  'auto-successives auto-monotonie sd-signe der-tangente der-regles der-variations der-extremum der-cube sui-recurrence sui-somme sui-somme-geom exp-equation exp-derivee exp-suite tri-equation tri-reduire ps-angle ps-alkashi geo-cercle pro-totales pro-conditionnelle pro-esperance'.split(' ').forEach((id) => { NIVEAU[id] = 3; });
+  const parNiveau = (qs) => qs.slice().sort((a, b) => (NIVEAU[a.famille] || 2) - (NIVEAU[b.famille] || 2));
   const CHAPITRES = [
     ['automatismes', '🧮', 'Automatismes'], ['second-degre', '🔥', 'Second degré'], ['derivation', '⚡', 'Dérivation et variations'],
     ['suites', '🌊', 'Suites'], ['exponentielle', '📈', 'Exponentielle'], ['trigonometrie', '🌀', 'Trigonométrie'],
@@ -780,7 +785,7 @@
     return v === null ? null : egal(v, q.valeur);
   }
 
-  const api = { FAMILLES: F, CHAPITRES, question, questionCourte, valeur, verifier, outils: { num, fr, piF, poly } };
+  const api = { parNiveau, FAMILLES: F, CHAPITRES, question, questionCourte, valeur, verifier, outils: { num, fr, piF, poly } };
   global.SenseiQuestions = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

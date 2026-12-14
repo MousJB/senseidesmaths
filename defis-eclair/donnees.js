@@ -69,10 +69,18 @@
     return sortie;
   }
   const famillesDe = (chap, rapides) => global.SenseiQuestions.FAMILLES.filter((f) => (chap === 'tout' || f.chap === chap) && (!rapides || RAPIDES.includes(f.id)));
-  const serie = (graine, chap) => avecGraine(graine, () => tirer(famillesDe(chap, true), 10));
+  const serieBrute = (graine, chap) => avecGraine(graine, () => tirer(famillesDe(chap, true), 10));
+  const serie = (graine, chap) => avecGraine(graine, () => global.SenseiQuestions.parNiveau(tirer(famillesDe(chap, true), 10)));
   function empreinte(qs) {
     let h = 5381; for (const c of qs.map((q) => q.q + q.choix.join()).join()) h = (Math.imul(h, 33) ^ c.charCodeAt(0)) >>> 0;
     return (h % 46656).toString(36);
+  }
+  function serieDuel(d) {
+    if (!d) return null;
+    const qs = serie(d.graine, d.chap);
+    if (empreinte(qs) === d.empreinte) return qs;
+    const brute = serieBrute(d.graine, d.chap);
+    return empreinte(brute) === d.empreinte ? brute : null;
   }
 
   // ---------- code d'un duel : graine.chapitre.durée.empreinte[.réponses] ----------
@@ -98,7 +106,7 @@
   const bilan = (reponses, duree) => ({ score: reponses.filter((x) => x.ok).length, temps: reponses.length === 10 ? Math.round(reponses[9].t * 10) / 10 : duree });
   const comparer = (a, b) => Math.sign(a.score - b.score) || Math.sign(b.temps - a.temps);
 
-  const api = { PAIRES, RAPIDES, DECORS, melange, tirer, famillesDe, serie, empreinte, coder, decoder, bilan, comparer };
+  const api = { PAIRES, RAPIDES, DECORS, melange, tirer, famillesDe, serieBrute, serie, serieDuel, empreinte, coder, decoder, bilan, comparer };
   global.DefisDonnees = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

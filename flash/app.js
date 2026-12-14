@@ -152,7 +152,7 @@
       out.push(une(f));
     }
     while (out.length < combien) out.push(une(pool[out.length % pool.length]));
-    return out;
+    return window.SenseiQuestions.parNiveau(out);
   }
   function melange(t) { t = t.slice(); for (let i = t.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [t[i], t[j]] = [t[j], t[i]]; } return t; }
 

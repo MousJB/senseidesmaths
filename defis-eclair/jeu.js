@@ -123,6 +123,10 @@
   for (const id of ['chapCourse', 'chapPuzzle']) {
     for (const c of ['tout', ...CHAPITRES.map((x) => x.id)]) { const o = creer('option', '', NOM[c]); o.value = c; $(id).append(o); }
   }
+  { // chapitre demandé par l'adresse (accueil du site : ?chap=derivation)
+    const c = new URLSearchParams(location.search).get('chap');
+    if (CHAPITRES.some((x) => x.id === c)) $('chapCourse').value = $('chapPuzzle').value = c;
+  }
 
   function reglages() {
     montrer('reglages');
@@ -149,7 +153,7 @@
 
   function course(d) {
     montrer('course');
-    const qs = D.serie(d.graine, d.chap); d.empreinte = D.empreinte(qs);
+    const qs = d.recu ? D.serieDuel(d) : D.serie(d.graine, d.chap); d.empreinte = D.empreinte(qs);
     C = { d, qs, i: 0, reponses: [], ecoule: 0, depuis: null };
     for (const id of ['pisteMoi', 'pisteRival']) $(id).replaceChildren(...qs.map(() => creer('li')));
     $('ligneRival').hidden = !d.reponses; $('nomRival').textContent = d.nom || 'Ami';
@@ -261,8 +265,8 @@
   function ouvrirLien() {
     const p = new URLSearchParams(location.hash.slice(1));
     if (!p.has('d')) return false;
-    const d = D.decoder(p.get('d')), qs = d && D.serie(d.graine, d.chap);
-    if (!d || D.empreinte(qs) !== d.empreinte) {
+    const d = D.decoder(p.get('d')), qs = D.serieDuel(d);
+    if (!qs) {
       accueil();
       bulle(d ? 'Les questions ont changé depuis ce défi. Lance une nouvelle série et renvoie-la.' : 'Ce lien de défi est incomplet. Demande qu\'on te le renvoie.');
       return true;
